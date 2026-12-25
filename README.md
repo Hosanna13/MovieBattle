@@ -1,22 +1,25 @@
 # MovieBattle
 
-Pick movies you genuinely love, compare them head-to-head, and reveal your personalized top four.
-
 **[Play MovieBattle](https://hosanna13.github.io/MovieBattle/)**
 
-- 617 named entries from the original catalogue.
-- Keyless Wikidata movie discovery and search supplement the original films with titles and release years.
-- Quick (100), Detailed (200), and Deep (400) comparisons followed by a final forced-choice ranking.
-- Profiles and progress are saved locally per browser.
+A head-to-head movie ranking game with 645 starting movies. The full catalog is automatically entered; no upfront selection or mode picker.
 
-## Catalog and deployment
+## How to play
 
-No account, API token, or developer application is needed. The site automatically fetches additional movies from Wikidata when it has no cached supplemental catalog. Search online and Discover more also work directly from the browser. Movie cards are title-based.
+- Choose which of two films you prefer. Every known film is inserted into your personal ranking using binary insertion sorting, with no Elo or initial scoring stage.
+- Use **Haven't seen** to keep unfamiliar films out of the ranking, **Undo** to reverse the last decision, and **End / view ranking** to review the placed movies whenever you want.
+- Review the live leaders, wins, losses, win rate, and current rank. Win rate is descriptive only; placement is determined by forced choices.
+- The starting round is complete after all films have been placed or skipped. Add extra online films and resume at any point. A full 645-film run may take roughly 5,000 comparisons.
+- Each new profile saves progress locally. Export results as JSON.
 
-GitHub Pages can serve the repository directly from main. To prebuild a larger catalog and refresh it weekly, choose **GitHub Actions** as the source in [Pages settings](https://github.com/Hosanna13/MovieBattle/settings/pages) and run the **Deploy MovieBattle** workflow once. This is optional for live discovery.
+## Online movies and artwork
 
-## Local development
+Wikidata supplements the starting catalog without an API key or account. Up to 24 unique API movies are added to a new session when available, and optional extra batches add up to 30 films. The app requests available Commons film posters, logos, or related images for visible contenders, displays credits, and uses a title card when a suitable freely licensed image cannot be found. Online services may be temporarily unavailable.
 
-Serve with `python3 -m http.server 8000` and open http://localhost:8000. The app reads `original.json` and `api-movies.json` alongside the HTML. Run `node scripts/refresh-catalog.mjs` to generate a static deployment in `dist/` using public Wikidata APIs. If Wikidata is unavailable, the original catalog remains usable.
+## Deployment
 
-Sources: [Wikidata](https://www.wikidata.org/).
+GitHub Pages can serve the repository directly from main. To prebuild the supplemental catalog weekly, choose **GitHub Actions** in [Pages settings](https://github.com/Hosanna13/MovieBattle/settings/pages) and run **Deploy MovieBattle**. No secret is required.
+
+Serve locally with `python3 -m http.server 8000`. Run `node scripts/refresh-catalog.mjs` to generate the production build in `dist/`.
+
+Sources: [Wikidata](https://www.wikidata.org/) and [Wikimedia Commons](https://commons.wikimedia.org/).
