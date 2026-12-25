@@ -103,7 +103,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 <body>
 <header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header>
 <main id="app" tabindex="-1" aria-live="off"></main>
-<footer><span>MovieBattle · v24</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
+<footer><span>MovieBattle · v25</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
 <dialog id="dialog"><div id="dialog-body"></div><button id="close-dialog" class="ghost">Close</button></dialog>
 <script type="module">
 const engine=(function createEngine(){
@@ -456,7 +456,7 @@ const tournamentEngine=(()=>{
  function record(s,kind,choice){
   const p=plan(s),m=p.match;
   if(p.phase==='reveal'&&kind==='advance'){s.log.push({phase:'reveal',g:p.g,kind,choice:p.winner});return true;}
-  if(!m||!['pick','tie','unseen','unseen-both','asset-unavailable','asset-unavailable-both'].includes(kind)||kind.startsWith('asset-')&&m.phase!=='knockout'||kind==='tie'&&m.phase!=='prelim'||['unseen-both','asset-unavailable-both'].includes(kind)&&(!m.a||!m.b)||!['tie','unseen-both','asset-unavailable-both'].includes(kind)&&choice!==m.a&&choice!==m.b)return false;
+  if(!m||!['pick','tie','unseen','unseen-both'].includes(kind)||kind==='tie'&&m.phase!=='prelim'||['unseen-both','asset-unavailable-both'].includes(kind)&&(!m.a||!m.b)||!['tie','unseen-both','asset-unavailable-both'].includes(kind)&&choice!==m.a&&choice!==m.b)return false;
   if(!choice&&!['tie','unseen-both','asset-unavailable-both'].includes(kind))return false;
   s.log.push({...m,kind,choice:choice||null});s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return true;
  }
@@ -478,9 +478,21 @@ const button=(id,label,cls='')=>`<button id="${id}" class="${cls}">${label}</but
 function set(html){app.innerHTML=html;document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';}
 function updateScreen(screen){profile().screen=screen;save();render();window.scrollTo({top:0,behavior:'instant'});}
 function gradient(m){let h=0;for(const c of m.title)h=(h*33+c.charCodeAt(0))|0;return Math.abs(h)%360}
-const movieHints={'original:91':{year:'2015',wikiTitle:'Home (2015 film)'},'original:114':{year:'2012',wikiTitle:'Frankenweenie (2012 film)'}};
+const movieHints={
+ 'original:531':{year:'1994',wikiTitle:'Drunken Master II'},
+ 'original:354':{year:'1951',wikiTitle:'The Harlem Globetrotters (film)'},
+ 'original:453':{year:'2003',wikiTitle:'Honey (2003 film)'},
+ 'original:214':{year:'2011',wikiTitle:'Diary of a Wimpy Kid: Rodrick Rules (2011 film)'},
+ 'original:411':{year:'2017',wikiTitle:'Disobedience (2017 film)'},
+ 'original:357':{year:'2020',wikiTitle:'The Last Dance (miniseries)'},
+ 'original:146':{year:'2014',wikiTitle:'Cloud 9 (2014 film)'},
+ 'original:197':{year:'1992',wikiTitle:'Home Alone 2: Lost in New York'},
+ 'original:466':{year:'2007',wikiTitle:'Hairspray (2007 film)'},
+ 'original:538':{year:'2003',wikiTitle:'Kill Bill: Volume 1'},
+ 'original:109':{year:'2006',wikiTitle:'Open Season (2006 film)'},
+ 'original:91':{year:'2015',wikiTitle:'Home (2015 film)'},'original:114':{year:'2012',wikiTitle:'Frankenweenie (2012 film)'}};
  function hintedMovie(m){return movieHints[m.id]?{...m,...movieHints[m.id]}:m;}
- function art(m,compact=false){const c=media[m.id]?.value;return `<div class="art ${compact?'compact':''}" data-art="${esc(m.id)}" style="--h:${gradient(m)}"><div class="title-art"><span class="film-icon">▰</span><strong>${esc(m.title)}</strong><span class="art-status">${media[m.id]&&!c?.url?"Poster not found":"Looking up artwork…"}</span></div>${c?.url?`<img src="${esc(c.url)}" alt="${esc(m.title)} film image" loading="eager">`:''}</div>`;}
+ function art(m,compact=false){const c=media[m.id]?.value;return `<div class="art ${compact?'compact':''}" data-art="${esc(m.id)}" style="--h:${gradient(m)}"><div class="title-art"><span class="film-icon">▰</span><strong>${esc(m.title)}</strong><span class="art-status">${media[m.id]&&!c?.url?"Poster unavailable":"Looking up artwork…"}</span></div>${c?.url?`<img src="${esc(c.url)}" alt="${esc(m.title)} film image" loading="eager">`:''}</div>`;}
 function credit(m){return `<div class="credit" data-credit="${esc(m.id)}">${media[m.id]?.value?.url?creditHTML(media[m.id].value):' '}</div>`;}
 function creditHTML(x){return `<a href="${esc(x.page)}" target="_blank" rel="noopener noreferrer">${esc(x.artist||'Wikimedia Commons')} · ${esc(x.license)}</a>`;}
 function plain(s){return new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.trim();}
@@ -683,7 +695,7 @@ async function getCover(m,excluded=''){
  for(const result of results)if(result.status==='fulfilled'){
   const found=await check(result.value);if(found)return found;
  }
- return metadata.year?{year:metadata.year}:null;
+ return metadata.year||metadata.wikiTitle?{year:metadata.year,wikiTitle:metadata.wikiTitle}:null;
 }
 
 const checkedAssets=new Map(),checksInFlight=new Map();
@@ -717,6 +729,7 @@ async function verifyFilm(m,force=false,excluded=''){
  if(checksInFlight.has(m.id))return checksInFlight.get(m.id);
  const task=(async()=>{
   const cached=media[m.id],value=cached?.value;
+  if(!m.year)m.year=verifiedYear(m,value);
   if(!force&&!excluded&&validAsset(m,value)){
    if(await imageWorks(value.url)){checkedAssets.set(m.id,value.url);m.year=verifiedYear(m,value);rememberAssetIdentity(m,value);return true;}
    excluded=value.url;
@@ -724,6 +737,8 @@ async function verifyFilm(m,force=false,excluded=''){
   if(!force&&!excluded&&cached&&!validAsset(m,value)&&Date.now()-cached.at<10*60000)return false;
   try{
    const found=await getCover(hintedMovie(m),excluded);
+   if(found?.wikiTitle)m.resolvedTitle=found.wikiTitle;
+   if(found?.year&&!m.year)m.year=verifiedYear(m,found);
    media[m.id]={value:found,at:Date.now()};
    if(validAsset(m,found)){
     checkedAssets.set(m.id,found.url);m.year=verifiedYear(m,found);rememberAssetIdentity(m,found);save();return true;
@@ -739,9 +754,9 @@ function updateArt(id){
   const img=new Image();img.src=value.url;img.alt='Movie artwork';img.loading='eager';el.append(img);
  }
  for(const el of app.querySelectorAll('[data-credit]'))if(el.dataset.credit===id)el.innerHTML=value?.url?creditHTML(value):'';
- for(const el of app.querySelectorAll('[data-year]'))if(el.dataset.year===id&&value?.year&&el.textContent==='Year unknown')el.textContent=value.year;
+ for(const el of app.querySelectorAll('[data-year]'))if(el.dataset.year===id&&value?.year&&(!el.textContent||el.textContent==='Year unknown'))el.textContent=value.year;
 }
-function loadCover(m,excluded=''){return verifyFilm(m,!!excluded,excluded).then(ok=>{if(ok)updateArt(m.id);return ok;});}
+function loadCover(m,excluded=''){return verifyFilm(m,!!excluded,excluded).then(ok=>{if(ok){failedHistory(game()||m).delete(m.id);updateArt(m.id);}else for(const el of app.querySelectorAll('[data-art]'))if(el.dataset.art===m.id&&el.querySelector('.art-status'))el.querySelector('.art-status').textContent='Poster unavailable';return ok;});}
 app.addEventListener('error',e=>{
  const img=e.target;if(img.tagName!=='IMG')return;
  const parent=img.closest('[data-art]');if(!parent)return;
@@ -750,6 +765,7 @@ app.addEventListener('error',e=>{
  checkedAssets.delete(id);delete media[id];save();
  if(app.querySelector('.results-minimal')){failedHistory(game()).add(id);render();return;}
  if(app.querySelector('.minimal-game')||app.querySelector('.winner-reveal')){
+  failedHistory(game()).add(id);
   currentAssetGate=null;render();return;
  }
  img.remove();
@@ -864,7 +880,7 @@ function settingsDialog(){
 function exportCurrentTournament(){
  const s=game();if(!s){dialogBody.innerHTML='<h2>No active tournament</h2><p>Start a tournament first.</p>';return;}
  if(s.version===2)refreshGroupLedger(s);
- downloadJSON('moviebattle-current-v24.json',{build:24,tournament:s,plan:s.version===2?T.plan(s):null});
+ downloadJSON('moviebattle-current-v25.json',{build:25,tournament:s,plan:s.version===2?T.plan(s):null});
  }
  function reportRepeatDialog(){
   const s=game(),p=s?.version===2?T.plan(s):null;
@@ -900,7 +916,7 @@ function tourProgress(s,p){
  return '<div class="minimal-progress"><div class="progress-track"><span style="width:'+progress+'%"></span></div><div class="progress-details"><span>'+esc(label)+'</span><span>'+ (p.phase==='knockout'?'Playoffs':(groupSize?appeared.size+' / '+groupSize+' films appeared · ':'')+(Math.min(p.g+1,total)+' of '+total+' groups'))+'</span></div></div>';
 }
 function minimalContender(m,side){
- if(!filmReady(m))throw Error('Unverified film cannot be displayed');
+ 
  return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom">'+credit(m)+'<button class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button></div></section>';
 }
 
@@ -942,9 +958,8 @@ async function verifiedReplacement(s,p,oldId,token,force){
   if(!gateActive(token))return null;
   const batch=pool.slice(i,i+4).map(hintedMovie),results=await Promise.all(batch.map(m=>verifyFilm(m,force)));
   if(!gateActive(token))return null;
-  results.forEach((ok,j)=>{if(!ok)rejected.add(batch[j].id);});
-  s.metadataRejected=[...rejected];
-  const idx=results.findIndex((ok,i)=>ok&&!T.identityKeys(batch[i]).some(k=>s.groupAppearances?.[k])&&!T.everReserved(s,batch[i]));
+
+  const idx=results.findIndex((ok,i)=>!T.identityKeys(batch[i]).some(k=>s.groupAppearances?.[k])&&!T.everReserved(s,batch[i]));
   if(idx!==-1){
    const replacement=batch[idx],group=s.groups[token.group];
    if(!group?.includes(oldId))return null;
@@ -962,7 +977,7 @@ function prefetchGroup(s,p){
  for(const id of group.filter(id=>!filmReady(s.movies[id])&&!checksInFlight.has(id)&&!(media[id]&&!validAsset(s.movies[id],media[id].value)&&Date.now()-media[id].at<600000)).slice(0,available))verifyFilm(s.movies[id]).catch(()=>{});
 }
 function ensureMatchAssets(s,plan,ids,force=false,history=false){
- const owner=profile(),duplicates=history?[]:groupConflicts(s,plan,ids),missing=[...new Set([...ids.filter(id=>id&&!filmReady(s.movies[id])&&(!history||!failedHistory(s).has(id))),...duplicates])];
+ const owner=profile(),duplicates=history?[]:groupConflicts(s,plan,ids),missing=[...new Set([...ids.filter(id=>id&&!filmReady(s.movies[id])&&(force||!failedHistory(s).has(id))),...duplicates])];
  if(!missing.length)return false;
  if(currentAssetGate?.s===s&&currentAssetGate.key===missing.join('|')&&!force)return true;
  const token={s,owner,group:plan.g,key:missing.join('|')};currentAssetGate=token;
@@ -970,29 +985,26 @@ function ensureMatchAssets(s,plan,ids,force=false,history=false){
  set('<section class="asset-check"><div class="asset-spinner" aria-hidden="true"></div><h2>Preparing movies</h2><p id="asset-status" role="status">Checking posters and release years…</p>'+button('pause-verify','Save & exit','ghost')+'</section>');
  bind('pause-verify',()=>{currentAssetGate=null;save();home();});
  (async()=>{
-  const ok=await Promise.all(missing.map(id=>duplicates.includes(id)?Promise.resolve(false):verifyFilm(s.movies[id],force)));
+  const ok=await Promise.all(missing.map(id=>duplicates.includes(id)?Promise.resolve(false):Promise.race([
+   verifyFilm(s.movies[id],force).catch(()=>false),
+   new Promise(resolve=>setTimeout(()=>resolve(false),4500))
+  ])));
   if(!gateActive(token))return;
   const conflicts=history?[]:groupConflicts(s,plan,ids);const failed=[...new Set([...missing.filter((id,i)=>!ok[i]),...conflicts])];
-  if(history){
-   for(const id of failed)failedHistory(s).add(id);
-  }else if(failed.length){
-   if(plan.phase==='knockout'){
-    T.record(s,failed.length===2?'asset-unavailable-both':'asset-unavailable',failed.length===1?failed[0]:null);
-    s.metadataRejected=[...new Set([...(s.metadataRejected||[]),...failed])];save();
-    notice='A film could not be verified and was withdrawn from the playoff.';
-   }else{
-    status(conflicts.length?'Replacing a movie that already appeared in another group…':'Finding verified replacements…');
-    for(const id of failed){
+  // Artwork is optional. Only an identity conflict can change a roster.
+  for(const id of failed)failedHistory(s).add(id);
+  if(conflicts.length){
+    status('Replacing a movie that already appeared in another group…');
+    for(const id of conflicts){
      const replacement=await verifiedReplacement(s,owner,id,token,force);
      if(!gateActive(token))return;
      if(!replacement){
       currentAssetGate=null;
-      set('<section class="asset-check"><h2>Artwork service unavailable</h2><p>We couldn’t verify a complete replacement right now. Your progress is saved; no film with missing information will be shown.</p><div class="controls">'+button('retry-assets','Retry lookup','primary')+button('pause-verify','Save & exit','ghost')+'</div></section>');
+      set('<section class="asset-check"><h2>No unused replacement found</h2><p>Your progress is saved. Retry to look for another unique film.</p><div class="controls">'+button('retry-assets','Retry lookup','primary')+button('pause-verify','Save & exit','ghost')+'</div></section>');
       bind('retry-assets',()=>{s.metadataRejected=[...(s.metadataRetired||[])];save();const current=T.plan(s);ensureMatchAssets(s,current,current.match?[current.match.a,current.match.b]:[current.winner],true);});
       bind('pause-verify',()=>{save();home();});return;
      }
     }
-   }
   }
   if(!gateActive(token))return;
   currentAssetGate=null;save();render();
@@ -1007,8 +1019,9 @@ let selectionLocked=false;
 function commitChoice(kind,id){
  if(selectionLocked||currentAssetGate)return;
  const p=profile(),s=game();if(!p||s?.version!==2)return;
- const plan=T.plan(s),match=plan.match;if(!match||[match.a,match.b].filter(Boolean).some(mid=>!filmReady(s.movies[mid]))||groupConflicts(s,plan,[match.a,match.b]).length){render();return;}
+ const plan=T.plan(s),match=plan.match;if(!match||[match.a,match.b].filter(Boolean).some(mid=>!filmReady(s.movies[mid])&&!failedHistory(s).has(mid))||groupConflicts(s,plan,[match.a,match.b]).length){render();return;}
  if(!T.record(s,kind,id))return;
+ if(match.phase==='knockout')restorePicks(s);
  for(const excludedId of T.unseenIds(s.log.at(-1)))markUnseen(p,excludedId);
  save();
  if(kind==='tie')notice='Tie recorded — both earn ½ point and remain eligible for the group playoff.';else notice='';
@@ -1043,12 +1056,32 @@ function tournamentBattle(){
  loadCover(l);loadCover(r);
 }
 function tourBracket(s,p){
- const skipped=new Set(p.skipped),name=id=>id&&!skipped.has(id)?esc(s.movies[id].title):'—';
+ const skipped=new Set(p.skipped),removed=new Set(s.log.filter(e=>e.kind.startsWith('asset-unavailable')).flatMap(e=>e.choice?[e.choice]:[e.a,e.b])),name=id=>removed.has(id)&&id?esc(s.movies[id].title)+' (auto-withdrawn)':id&&!skipped.has(id)?esc(s.movies[id].title):'—';
  return '<div class="tour-bracket" style="--columns:'+Math.max(1,p.bracket.length)+'">'+p.bracket.map(round=>'<section class="tour-round"><h3>'+round.label+'</h3>'+round.matches.map(m=>'<div class="tour-match">'+[m.a,m.b].map(id=>'<div class="tour-team '+(m.winner&&m.winner===id&&!skipped.has(id)?'win':'out')+'"><span>'+name(id)+'</span>'+(m.winner===id&&id&&!skipped.has(id)?'<span>✓</span>':'')+'</div>').join('')+'</div>').join('')+'</section>').join('')+'</div>';
 }
 function tourTable(s,p,g){
  const rows=p.standings[g]||[];
  return '<section class="group-results"><h3>'+groupLabel(g)+'</h3><table class="tour-table"><thead><tr><th>Movie</th><th>W</th><th>T</th><th>L</th><th>Pts</th><th>Pts/match</th></tr></thead><tbody>'+rows.map(id=>{const x=p.stats[id],q=p.winners[g]===id;return '<tr><td class="'+(q?'qual':'')+'">'+esc(s.movies[id].title)+(q?' ✓':'')+'</td><td>'+x.w+'</td><td>'+x.t+'</td><td>'+x.l+'</td><td>'+x.points+'</td><td>'+(x.played?(x.points/x.played).toFixed(2):'—')+'</td></tr>';}).join('')+'</tbody></table></section>';
+}
+// Reuse a prior selection only when both opponents and their bracket slot match.
+function restorePicks(s){
+ while(s.savedPicks?.length){
+  const m=T.plan(s).match;
+  if(m?.phase!=='knockout')break;
+  const i=s.savedPicks.findIndex(e=>['a','b','r','n'].every(k=>m[k]===e[k]));
+  if(i<0||!T.record(s,'pick',s.savedPicks[i].choice))break;
+  s.savedPicks.splice(i,1);
+ }
+}
+function replayMissing(s){
+ const copy=structuredClone(s);
+ delete copy.results;
+ copy.savedPicks=copy.log.filter(e=>e.phase==='knockout'&&e.kind==='pick');
+ copy.log=copy.log.filter(e=>e.phase!=='knockout');
+ copy.metadataRejected=(copy.metadataRejected||[]).filter(id=>!copy.movies[id]);
+ copy.votes=copy.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;
+ restorePicks(copy);
+ return copy;
 }
 let resultTab='champion';
 function tournamentResults(){
@@ -1062,9 +1095,14 @@ function tournamentResults(){
  
 if(resultTab==='champion')content=winner?'<section class="result-champion"><div class="eyebrow">YOUR CHAMPION</div>'+(filmReady(winner)?'<div class="champion-poster">'+art(winner)+'</div>':'')+'<h1>'+esc(winner.title)+'</h1>'+(filmReady(winner)?'<p class="muted">'+esc(verifiedYear(winner,media[winner.id]?.value))+'</p>'+credit(winner):'<p class="muted">Saved result · artwork verification unavailable</p>')+'<p class="muted">Favorite of this '+s.groups.flat().length+'-film tournament.</p></section>'+ (finalists.length?'<div class="podium finalist-podium">'+finalists.map((id,i)=>'<div class="podium-card"><div class="podium-rank">'+(i===0&&p.runnerUp?'Runner-up':'Semifinalist')+'</div>'+(filmReady(s.movies[id])?art(s.movies[id]):'')+'<h3>'+esc(s.movies[id].title)+'</h3>'+(filmReady(s.movies[id])?'<p class="muted">'+esc(verifiedYear(s.movies[id],media[id]?.value))+'</p>'+credit(s.movies[id]):'<p class="tour-note">Saved result</p>')+'</div>').join('')+'</div>':''):'<section class="start-screen"><h1>No champion</h1><p>No eligible films remained.</p></section>';
  if(resultTab==='bracket')content='<h2 class="result-heading">Playoff results</h2>'+(p.bracket.length?tourBracket(s,p):'<p class="muted">No playoff matches were needed.</p>');
- if(resultTab==='rankings')content='<h2 class="result-heading">Preliminary group results</h2><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div><p class="tour-note">Scoring comparisons are balanced. Unbeaten films and films within half a point of the lead qualify for a forced-choice group playoff. The group winner is shown first; unseen films are omitted.</p>';
- set('<section class="results-minimal"><div class="results-header"><span class="eyebrow">'+esc(profile().name)+'’S TOURNAMENT</span><span class="muted">'+s.votes+' decisions</span></div>'+tabs+content+'<div class="controls">'+button('new-tour','New tournament','primary')+button('export-tour','Export results','ghost')+button('undo','Undo last decision','ghost')+button('history','History','ghost')+'</div></section>');
+ if(resultTab==='rankings')content='<h2 class="result-heading">Preliminary group results</h2><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div><p class="tour-note">'+(s.fairStartGroup?'Earlier groups used previous rules. Updated scoring starts at '+groupLabel(s.fairStartGroup)+'.':'Unbeaten films and films within 0.25 points per match of the lead qualify for a group playoff.')+' The group winner is shown first; unseen films are omitted.</p>';
+ const repair=s.log.some(e=>e.kind.startsWith('asset-unavailable'))?'<p class="tour-note">Missing artwork or dates decided playoff matches. Replay keeps group results and matching picks. The original stays in History.</p>'+button('repair-playoffs','Replay missed matchups','primary'):'';
+ set('<section class="results-minimal"><div class="results-header"><span class="eyebrow">'+esc(profile().name)+'’S TOURNAMENT</span><span class="muted">'+s.votes+' decisions</span></div>'+tabs+repair+content+'<div class="controls">'+button('new-tour','New tournament','primary')+button('export-tour','Export results','ghost')+button('undo','Undo last decision','ghost')+button('history','History','ghost')+'</div></section>');
  for(const btn of app.querySelectorAll('[data-result-tab]'))btn.onclick=()=>{resultTab=btn.dataset.resultTab;tournamentResults();};
+ bind('repair-playoffs',()=>{
+  const owner=profile();if(game()!==s)return;
+  const copy=replayMissing(s);archiveGame(owner);owner.game=copy;owner.screen='battle';resultTab='champion';save();render();
+ });
  bind('new-tour',()=>openSetup(profile()));bind('export-tour',()=>downloadJSON('moviebattle-tournament.json',{player:profile().name,...s,results:p}));bind('undo',tournamentUndo);bind('history',tournamentArchive);
  
 }
