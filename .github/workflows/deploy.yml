@@ -11,7 +11,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -21,11 +21,36 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
+      - name: Restore latest movie catalog
+        uses: actions/cache/restore@v4
+        with:
+          path: .movie-cache/api-movies.json
+          key: movie-catalog-${{ github.run_id }}
+          restore-keys: movie-catalog-
+      - name: Prepare static files immediately
+        run: |
+          mkdir -p dist
+          cp index.html original.json api-movies.json dist/
+          if [ -s .movie-cache/api-movies.json ]; then
+            cp .movie-cache/api-movies.json dist/api-movies.json
+            cp .movie-cache/api-movies.json api-movies.json
+          fi
       - uses: actions/setup-node@v4
+        if: github.event_name != 'push'
         with:
           node-version: 24
-      - name: Refresh public Wikidata catalog
-        run: node scripts/refresh-catalog.mjs
+      - name: Refresh public Wikidata catalog on demand or weekly
+        if: github.event_name != 'push'
+        run: |
+          node scripts/refresh-catalog.mjs
+          mkdir -p .movie-cache
+          cp dist/api-movies.json .movie-cache/api-movies.json
+      - name: Cache the refreshed catalog
+        if: github.event_name != 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: .movie-cache/api-movies.json
+          key: movie-catalog-${{ github.run_id }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
