@@ -9,12 +9,12 @@
 @media(max-width:1000px){.game-layout{grid-template-columns:1fr}.live{position:static}.leaders{display:grid;grid-template-columns:repeat(2,1fr);column-gap:18px}.live-foot{display:none}.art{aspect-ratio:2/3;max-height:460px}.intro{min-height:500px}}
 @media(max-width:600px){.top{height:60px;padding:0 14px}.head-right{gap:8px}.head-right #header-progress{display:none}.head-right button{padding:8px 10px;font-size:12px}.logo{font-size:19px;gap:7px}.logo-mark{width:28px;height:28px;font-size:13px}main{padding:23px 13px 38px}.intro{grid-template-columns:1fr;gap:0;min-height:0}.intro-copy h1{font-size:76px}.intro-visual{height:310px}.intro-card{width:44%;max-width:175px;font-size:23px;padding:13px}.vs-big{width:60px;height:60px;font-size:24px}.game-head h1{font-size:31px}.game-head p{font-size:12px}.round{padding:8px 10px;min-width:67px}.round b{font-size:24px}.progress-panel{padding:12px;margin-bottom:15px}.progress-label b{font-size:12px}.progress-details{font-size:10px}.battle-grid{gap:9px}.contender{border-radius:12px}.versus{width:36px;height:36px;font-size:13px;top:31%;border-width:2px}.art{aspect-ratio:2/3}.title-art{padding:10px;gap:7px}.title-art strong{font-size:20px;letter-spacing:-.05em}.title-art span{font-size:9px}.choice-label{padding:9px;min-height:77px}.choice-label h2{font-size:16px}.choice-label span{font-size:9px;margin-top:4px}.choice-arrow{min-width:17px;font-size:12px}.choice-arrow span{font-size:14px}.performance{gap:3px;padding:8px 6px}.stat b{font-size:15px}.stat span{font-size:7px;letter-spacing:0}.meter{margin:0 6px 8px}.card-bottom{padding:7px 6px;min-height:44px;flex-direction:column-reverse;align-items:stretch;justify-content:center}.unseen{font-size:10px;padding:6px 3px;text-align:center}.credit{max-width:100%;font-size:8px}.results-head{align-items:flex-start;flex-direction:column}.podium{gap:8px;grid-template-columns:repeat(2,1fr)}.ranking-heading{align-items:flex-start;flex-direction:column}.ranking-heading input{width:100%}.rank-row{grid-template-columns:minmax(0,1fr) 32px 40px 40px;gap:5px;padding:11px 8px;font-size:11px}.rank-header{font-size:8px}.rank-movie{gap:7px}.rank-no{min-width:18px;font-size:12px}.rank-movie small{font-size:9px}.leaders{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.profile-row{display:flex;gap:8px;align-items:stretch}.profile-row .profile-option{flex:1;min-width:0;align-items:center}.profile-row .profile-option b{overflow-wrap:anywhere}.profile-row .delete-profile{color:#ff9ba6;border-color:#57313b;background:#2a1d27;font-size:12px;padding:10px 12px}.profile-row .delete-profile:hover{background:#54313b;border-color:#a54f62}</style>
+.profile-row{display:flex;gap:8px;align-items:stretch}.profile-row .profile-option{flex:1;min-width:0;align-items:center}.profile-row .profile-option b{overflow-wrap:anywhere}.profile-row .delete-profile{color:#ff9ba6;border-color:#57313b;background:#2a1d27;font-size:12px;padding:10px 12px}.profile-row .delete-profile:hover{background:#54313b;border-color:#a54f62}.choice-label .movie-year{display:inline;margin:0;font-size:inherit;color:inherit}.art .title-art{justify-content:center;align-items:center;text-align:center;gap:9px}.art-status{font-size:12px!important;text-transform:none;letter-spacing:0!important;color:#dedce5}.choice .art{aspect-ratio:2/3;max-height:490px}.card-bottom{min-height:47px}.choice-label{min-height:78px}.versus{top:42%}@media(max-width:600px){.choice .art{max-height:none}.versus{top:36%}}</style>
 </head>
 <body>
 <header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="profiles" class="ghost">Profiles</button></div></header>
 <main id="app" tabindex="-1" aria-live="off"></main>
-<footer><span>MovieBattle · Your movies. Your rules.</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Artwork from <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> where available.</span></footer>
+<footer><span>MovieBattle · Your movies. Your rules.</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
 <dialog id="dialog"><div id="dialog-body"></div><button id="close-dialog" class="ghost">Close</button></dialog>
 <script type="module">
 const engine=(function createEngine(){
@@ -80,16 +80,16 @@ const starterMovies=[{"id":"starter:1","title":"The Lion King","year":"1994","so
 const E=engine, app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), dialogBody=document.querySelector('#dialog-body');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v2-images',{}),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=0,rankFilter='',rankLimit=60;
+let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v3-images',{}),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=0,rankFilter='',rankLimit=60;
 const decades=[2000,2010,1990,2020,1980,1970,1960,1950];
 const profile=()=>profiles[active], game=()=>profile()?.game;
-function save(){try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v2-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
+function save(){try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v3-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn);}
 const button=(id,label,cls='')=>`<button id="${id}" class="${cls}">${label}</button>`;
 function set(html){app.innerHTML=html;document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';}
 function updateScreen(screen){profile().screen=screen;save();render();window.scrollTo({top:0,behavior:'instant'});}
 function gradient(m){let h=0;for(const c of m.title)h=(h*33+c.charCodeAt(0))|0;return Math.abs(h)%360}
-function art(m,compact=false){const c=media[m.id]?.value;return `<div class="art ${compact?'compact':''}" data-art="${esc(m.id)}" style="--h:${gradient(m)}"><div class="title-art"><span class="film-icon">▰</span><strong>${esc(m.title)}</strong><span>${esc(m.year||'MOVIE')}</span></div>${c?.url?`<img src="${esc(c.url)}" alt="${esc(m.title)} film image" loading="lazy">`:''}</div>`;}
+function art(m,compact=false){const c=media[m.id]?.value;return `<div class="art ${compact?'compact':''}" data-art="${esc(m.id)}" style="--h:${gradient(m)}"><div class="title-art"><span class="film-icon">▰</span><span class="art-status">${media[m.id]&&!c?"Artwork unavailable":"Looking up artwork…"}</span></div>${c?.url?`<img src="${esc(c.url)}" alt="${esc(m.title)} film image" loading="lazy">`:''}</div>`;}
 function credit(m){return `<div class="credit" data-credit="${esc(m.id)}">${media[m.id]?.value?creditHTML(media[m.id].value):' '}</div>`;}
 function creditHTML(x){return `<a href="${esc(x.page)}" target="_blank" rel="noopener noreferrer">${esc(x.artist||'Wikimedia Commons')} · ${esc(x.license)}</a>`;}
 function plain(s){return new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.trim();}
@@ -101,7 +101,52 @@ async function wiki(params,commons=false){
 }
 function filmClaim(e){return e?.claims?.P31?.some(c=>['Q11424','Q202866','Q24869','Q506240','Q229390'].includes(c.mainsnak?.datavalue?.value?.id));}
 function releaseYear(e){return e.claims?.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5)||''}
+async function wikipediaCover(m){
+ const u='https://en.wikipedia.org/w/api.php';
+ async function req(params){
+  const q=new URL(u);
+  for(const [k,v] of Object.entries({action:'query',prop:'pageimages|pageprops|pageterms|info',piprop:'thumbnail|name',pithumbsize:'400',pilicense:'any',wbptterms:'description',inprop:'url',format:'json',origin:'*',redirects:'1',...params}))q.searchParams.set(k,v);
+  const r=await fetch(q,{signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw Error('Wikipedia unavailable');return r.json();
+ }
+ function matchPages(data){
+  const target=E.normalize(m.title),wd=/^wd:Q\d+$/.test(m.id)?m.id.slice(3):'';
+  const pages=Object.values(data.query?.pages||{}).filter(p=>p.pageid&&p.ns===0&&p.pageprops?.disambiguation===undefined&&p.thumbnail?.source);
+  const candidates=pages.map(p=>{
+   const desc=p.terms?.description?.[0]||'';
+   const suffix=p.title.match(/\((?:(\d{4})\s+)?(?:[^()]*)film\)$/i);
+   const release=desc.match(/\b(?:18|19|20)\d{2}\b/)?.[0]||suffix?.[1]||'';
+   const bare=p.title.replace(/\s*\((?:[^()]*)film\)$/i,'');
+   const exact=E.normalize(bare)===target;
+   const same=wd&&p.pageprops?.wikibase_item===wd;
+   const film=/\bfilm\b|\bmovie\b/i.test(desc)||!!suffix||same;
+   if((!exact&&!same)||!film||/film series|film franchise|list of films|fictional character/i.test(desc)||m.year&&release&&release!==m.year)return null;
+   if(p.thumbnail.height<p.thumbnail.width*.9)return null;
+   const score=(same?100:0)+(exact?30:0)+(m.year&&release===m.year?20:0)+(/poster|cover/i.test(p.pageimage||'')?10:0)+(suffix?5:0);
+   return {p,release,score};
+  }).filter(Boolean).sort((a,b)=>b.score-a.score);
+  if(!candidates.length)return null;
+  const {p,release}=candidates[0];
+  if(!m.year&&!wd&&candidates.length>1&&release&&candidates[1].release&&release!==candidates[1].release)return null;
+  const image=safeURL(p.thumbnail.source,['upload.wikimedia.org']);
+  const article=safeURL(p.fullurl,['en.wikipedia.org']);
+  const file='https://en.wikipedia.org/wiki/File:'+encodeURIComponent(String(p.pageimage||'').replace(/ /g,'_'));
+  if(!image||!article)return null;
+  return {url:image,page:p.pageimage?file:article,article,license:'Reference thumbnail',artist:'Wikipedia',year:release};
+ }
+ try{
+  const titles=[m.title,m.title+' (film)',...(m.year?[m.title+' ('+m.year+' film)']:[])].join('|');
+  const direct=matchPages(await req({titles}));if(direct)return direct;
+  const clean=m.title.replace(/["|]/g,' ');
+  return matchPages(await req({generator:'search',gsrsearch:'"'+clean+'" film',gsrnamespace:'0',gsrlimit:'10'}));
+ }catch{return null;}
+}
 async function getCover(m){
+ const fromWikipedia=await wikipediaCover(m);
+ if(fromWikipedia)return fromWikipedia;
+ return await commonsCover(m);
+}
+async function commonsCover(m){
  let matches=[];
  if(/^wd:Q\d+$/.test(m.id))matches=[{id:m.id.slice(3),label:m.title}];
  else{
@@ -135,11 +180,13 @@ function updateArt(id){
   const img=new Image();img.src=value.url;img.alt='Movie artwork';img.loading='lazy';img.onerror=()=>img.remove();el.append(img);
  }
  for(const el of app.querySelectorAll('[data-credit]'))if(el.dataset.credit===id)el.innerHTML=value?creditHTML(value):'';
+ for(const el of app.querySelectorAll('[data-year]'))if(el.dataset.year===id&&value?.year&&el.textContent==='Year unknown')el.textContent=value.year;
+ if(media[id]&&!value)for(const el of app.querySelectorAll('[data-art]'))if(el.dataset.art===id){const label=el.querySelector('.art-status');if(label)label.textContent='Artwork unavailable';}
 }
 function loadCover(m){
- const cached=media[m.id];if(cached&&Date.now()-cached.at<14*86400000){updateArt(m.id);return;}
+ const cached=media[m.id];if(cached&&Date.now()-cached.at<(cached.value?14*86400000:10*60000)){updateArt(m.id);return;}
  if(pending.has(m.id))return;
- const task=getCover(m).then(value=>{media[m.id]={value,at:Date.now()};save();updateArt(m.id);}).catch(()=>{}).finally(()=>pending.delete(m.id));pending.set(m.id,task);
+ const task=getCover(m).then(value=>{media[m.id]={value,at:Date.now()};save();updateArt(m.id);}).catch(()=>{media[m.id]={value:null,at:Date.now()};save();updateArt(m.id);}).finally(()=>pending.delete(m.id));pending.set(m.id,task);
 }
 function profileDialog(){
  dialogBody.innerHTML=`<h2>Who's playing?</h2><p class="muted">Your rankings are saved on this device.</p><div class="profiles">${Object.entries(profiles).map(([id,p])=>`<div class="profile-row"><button class="profile-option" data-profile="${esc(id)}"><b>${esc(p.name)}</b><span>${p.game.votes.toLocaleString()} battles</span></button><button class="delete-profile" data-delete-profile="${esc(id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')}</div><form id="profile-form"><label for="name">New player</label><div class="inline"><input id="name" maxlength="40" required placeholder="Enter your name" autocomplete="off"><button class="primary" ${ready?'':'disabled'}>Start</button></div></form>`;
@@ -155,7 +202,7 @@ function home(){
  document.getElementById('start').disabled=!ready;bind('start',()=>profile()?render():profileDialog());bind('switch',profileDialog);
 }
 function statHTML(s,id){const st=s.stats[id],games=st.w+st.l,rate=games?Math.round(st.w/games*100):null,index=s.order.indexOf(id);return `<div class="performance"><div class="stat"><b>${st.w}</b><span>WINS</span></div><div class="stat"><b>${st.l}</b><span>LOSSES</span></div><div class="stat"><b>${rate===null?'—':rate+'%'}</b><span>WIN RATE</span></div><div class="stat"><b>${index>=0?'#'+(index+1):'—'}</b><span>RANK</span></div></div><div class="meter" aria-label="Win rate"><span style="width:${rate||0}%"></span></div>`;}
-function contender(s,m,side){return `<section class="contender ${side}"><button class="choice" data-pick="${esc(m.id)}" aria-label="Choose ${esc(m.title)}">${art(m)}<div class="choice-label"><div><h2>${esc(m.title)}</h2><span>${esc(m.year||'Year unknown')} · ${esc(m.source)}</span></div><div class="choice-arrow">${side==='left'?'1':'2'} <span>↗</span></div></div></button>${statHTML(s,m.id)}<div class="card-bottom">${credit(m)}<button class="unseen" data-unseen="${esc(m.id)}">Haven't seen</button></div></section>`;}
+function contender(s,m,side){return `<section class="contender ${side}"><button class="choice" data-pick="${esc(m.id)}" aria-label="Choose ${esc(m.title)}">${art(m)}<div class="choice-label"><div><h2>${esc(m.title)}</h2><span><span class="movie-year" data-year="${esc(m.id)}">${esc(m.year||media[m.id]?.value?.year||'Year unknown')}</span> · ${esc(m.source)}</span></div><div class="choice-arrow">${side==='left'?'1':'2'} <span>↗</span></div></div></button><div class="card-bottom">${credit(m)}<button class="unseen" data-unseen="${esc(m.id)}">Haven't seen</button></div></section>`;}
 function topList(s,n=5){return s.order.slice(0,n).map((id,i)=>{const m=s.movies[id],st=s.stats[id];return `<div class="standing"><span class="place ${i===0?'first':''}">${String(i+1).padStart(2,'0')}</span><div class="standing-name"><b>${esc(m.title)}</b><small>${st.w}W · ${st.l}L</small></div>${i===0?'<span class="crown">★</span>':''}</div>`;}).join('');}
 function battle(){
  const s=game(), ids=E.pair(s);if(!ids){updateScreen('results');return;}
