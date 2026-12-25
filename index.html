@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111210">
+<title>MovieBattle — Find your favorite films</title>
+<style>:root{color-scheme:dark;--bg:#111210;--panel:#1c1e1b;--raised:#252824;--white:#f8f6ed;--muted:#a3a89c;--accent:#e5ff75;--line:#363a32;--radius:18px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 82% 10%,#262c1d 0,transparent 42%),var(--bg);color:var(--white)}button,input,select,textarea{font:inherit}button,a{ -webkit-tap-highlight-color:transparent }button{cursor:pointer;border:1px solid var(--line);background:var(--raised);color:var(--white);border-radius:10px;padding:11px 16px;font-weight:650;transition:background .15s,transform .15s}button:hover{background:#41463a}button:active{transform:scale(.98)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--accent);border-color:var(--accent);color:#17190f}.primary:hover{background:#f2ffb6}.quiet{background:transparent;color:var(--muted)}a{color:inherit;text-decoration:none}.top{height:76px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 max(5vw,20px)}.logo{font-size:22px;font-weight:850;letter-spacing:-1px;display:flex;align-items:center;gap:9px}.logo-mark{background:var(--accent);color:#10120c;border-radius:7px;padding:5px 6px;font-size:15px;letter-spacing:-2px}.logo-mark span{font-weight:400}.dot{color:var(--accent);margin-left:-9px}.header-actions{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}main{max-width:1180px;padding:48px 24px 70px;margin:auto;min-height:calc(100vh - 150px)}h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,7vw,76px);line-height:.98;letter-spacing:-.065em;font-weight:850}h2{font-size:clamp(26px,4vw,46px);letter-spacing:-.045em}h3{font-size:20px;letter-spacing:-.03em}p{line-height:1.55;color:var(--muted)}.eyebrow{font-size:11px;color:var(--accent);font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin-bottom:12px}.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;min-height:390px}.hero h1{margin:16px 0 20px}.hero p{max-width:500px;font-size:17px}.hero .primary{margin-top:24px;padding:15px 24px}.hero-art{position:relative;height:340px;display:flex;align-items:center;justify-content:center;gap:9px}.hero-art .poster{width:42%;max-width:180px;box-shadow:0 20px 45px #0008}.hero-art .poster:first-child{transform:rotate(-9deg)}.hero-art .poster:last-child{transform:rotate(9deg)}.vs{display:grid;place-items:center;position:absolute;z-index:2;width:58px;height:58px;border-radius:50%;background:var(--accent);color:#17190f;font-size:17px;font-weight:900;box-shadow:0 5px 18px #0008}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}.panel,.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}.step h3{margin:8px 0}.step .eyebrow{margin:0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}.section-head p{margin-top:10px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0}.toolbar input{flex:1;min-width:190px}.field,input,textarea,select{color:var(--white);border:1px solid var(--line);background:#191b18;border-radius:10px;padding:12px 14px;min-width:0}textarea{width:100%;min-height:140px;resize:vertical}input::placeholder{color:#888e80}.filters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 20px}.filter{font-size:12px;border-radius:999px;padding:7px 13px}.filter.active{color:#17190f;background:var(--accent);border-color:var(--accent)}.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}.movie{padding:0;display:block;overflow:hidden;border-radius:13px;text-align:left;position:relative;background:var(--panel);border:2px solid transparent}.movie.selected{border-color:var(--accent);background:#2c3421}.poster{aspect-ratio:2/3;background:linear-gradient(135deg,var(--a,#3d4a3d),var(--b,#171a16));display:flex;align-items:flex-end;justify-content:flex-start;position:relative;overflow:hidden;border-radius:8px}.movie .poster{border-radius:10px 10px 0 0}.poster img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.poster .fallback-title{font-weight:850;font-size:clamp(16px,2vw,27px);line-height:1.05;letter-spacing:-.06em;text-transform:uppercase;padding:14px;text-shadow:0 1px 4px #000;overflow-wrap:anywhere}.poster .fallback-title:before{content:"";display:block;width:34px;height:6px;background:var(--accent);margin-bottom:12px}.movie-meta{padding:10px 11px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px}.movie-meta small{font-size:11px;color:var(--muted)}.check{position:absolute;top:9px;right:9px;z-index:3;border-radius:50%;height:29px;width:29px;display:grid;place-items:center;background:#191a18dd;color:white;border:1px solid #bbb}.selected .check{background:var(--accent);color:#17190f;border-color:var(--accent)}.sticky{position:sticky;bottom:14px;background:#20251cec;backdrop-filter:blur(18px);padding:14px;border:1px solid #454e38;border-radius:14px;margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;box-shadow:0 10px 35px #0007}.sticky strong{color:var(--accent)}.empty{text-align:center;padding:40px 10px;color:var(--muted)}.progress{height:6px;background:#30352a;border-radius:20px;overflow:hidden;margin:16px 0 30px}.progress div{height:100%;background:var(--accent);transition:width .2s}.battle-wrap{max-width:800px;margin:auto;text-align:center}.battle-wrap h2{margin:8px 0}.match{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:24px auto;max-width:620px}.match .movie{border:1px solid var(--line);padding:10px;background:var(--panel);border-radius:15px}.match .movie:hover{border-color:var(--accent);background:#28301e}.match .movie .poster{border-radius:8px}.match .movie-meta{text-align:center;font-size:18px;padding:15px 5px 7px}.match .movie-meta small{font-size:12px}.match .vs{top:43%;left:50%;transform:translate(-50%,-50%)}.match .fallback-title{font-size:clamp(19px,3.5vw,36px)}.match-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}.mode{text-align:left;padding:20px;border-radius:14px}.mode.active{border-color:var(--accent);background:#2e3722}.mode strong{display:block;font-size:23px;margin-bottom:6px;color:var(--accent)}.mode p{font-size:13px}.ranking{display:grid;gap:8px;margin-top:20px}.rank-item{display:flex;align-items:center;gap:14px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.rank-item .poster{width:46px;flex-shrink:0}.rank-item .poster .fallback-title{font-size:7px;padding:4px}.rank-item .poster .fallback-title:before{display:none}.rank-num{min-width:28px;text-align:center;font-size:23px;font-weight:800;color:var(--muted)}.rank-item:first-child .rank-num{color:var(--accent)}.rank-item p{font-size:12px}.rank-info{flex:1}.top-four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 35px}.top-four .poster{max-height:255px}.top-four h3{font-size:15px;margin-top:9px}.profile-list{display:grid;gap:8px;margin-top:15px}.profile-card{text-align:left;display:flex;justify-content:space-between;align-items:center}.notice{padding:12px 14px;background:#293223;color:#cbd5b9;border:1px solid #49593a;border-radius:10px;font-size:13px;margin:12px 0}.notice.error{background:#392320;color:#fec8bb;border-color:#73483e}footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:20px max(5vw,20px);font-size:12px;color:var(--muted)}dialog{color:var(--white);background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:min(560px,calc(100vw - 30px));width:100%;padding:24px}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}dialog h2{font-size:30px;margin-bottom:12px}dialog #close-modal{margin-top:16px;width:100%}.modal-form{display:flex;gap:8px;margin-top:16px}.modal-form input{flex:1}#status{min-height:20px;color:var(--muted);font-size:13px;margin-bottom:10px}.subtle{font-size:12px;color:var(--muted)}@media(max-width:650px){.top{height:62px;padding:0 14px}.logo{font-size:18px}.header-actions{gap:7px}.header-actions button{padding:8px 10px}main{padding:30px 14px 60px}.hero{grid-template-columns:1fr;gap:10px;min-height:0}.hero-art{height:270px}.hero-art .poster{max-width:145px}.steps{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.match{gap:12px}.match .movie{padding:6px}.match .movie-meta{font-size:15px}.match .vs{width:39px;height:39px;font-size:12px}.top-four{gap:6px}.top-four h3{font-size:11px}.modes{grid-template-columns:1fr}.sticky{padding:11px}.sticky button{font-size:12px}.toolbar button{font-size:13px}.hero h1{font-size:52px}.poster .fallback-title{font-size:21px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="#home"><span class="logo-mark">M<span>B</span></span> MovieBattle<span class="dot">.</span></a><div class="header-actions"><span id="profile-pill"></span><button id="profiles" class="quiet">Profiles</button></div></header>
+<main id="app" tabindex="-1"></main>
+<footer><span>MovieBattle · Your taste, not the critics'.</span><span id="source-note">Movie information from the catalog and Wikidata.</span></footer>
+<dialog id="modal"><div id="modal-inner"></div><button class="quiet" id="close-modal">Close</button></dialog>
+<script type="module">
+const normalize = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const identity = m => normalize(m.title) + '|' + (m.year || '');
+function mergeMovies(...lists){
+ const result=[], byKey=new Map(), byTitle=new Map();
+ for(const m of lists.flat()){
+  if(!m || typeof m.title!=='string'||!m.title.trim())continue;
+  const item={id:String(m.id || ('local:'+identity(m))),title:m.title.trim(),year:String(m.year||''),poster:m.poster||'',source:m.source||'Imported'};
+  const key=identity(item), t=normalize(item.title);
+  let prev=byKey.get(key);
+  if(!prev && byTitle.has(t)){const matches=byTitle.get(t);if(matches.length===1 && (!item.year||!matches[0].year))prev=matches[0];}
+  if(prev){if(!prev.year)prev.year=item.year;if(!prev.poster)prev.poster=item.poster;byKey.set(identity(prev),prev);continue;}
+  result.push(item);byKey.set(key,item);if(!byTitle.has(t))byTitle.set(t,[]);byTitle.get(t).push(item);
+ }
+ return result;
+}
+function parseTitles(text){
+ let rows;try{const j=JSON.parse(text);if(Array.isArray(j))rows=j;}catch{}
+ if(!rows)rows=text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ return mergeMovies(rows.map(row=>{
+  if(row&&typeof row==='object')return {title:String(row.title||row.name||''),year:row.year||'',poster:row.poster||'',source:'Original catalog'};
+  const s=String(row).replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim();
+  const match=s.match(/^(.*?)\s*\((\d{4})\)\s*$/);
+  return {title:match?match[1]:s,year:match?match[2]:'',source:'Original catalog'};
+ }));
+}
+function createStage(movies,limit){
+ return {movies:movies.map(m=>({...m})),limit,ratings:Object.fromEntries(movies.map(m=>[m.id,1500])),games:Object.fromEntries(movies.map(m=>[m.id,0])),points:Object.fromEntries(movies.map(m=>[m.id,0])),history:[],pair:null};
+}
+function choosePair(stage){
+ const ids=stage.movies.map(m=>m.id);
+ if(ids.length<2)return null;
+ const played=new Set(stage.history.map(h=>[h.a,h.b].sort().join('|')));
+ const total=ids.length*(ids.length-1)/2;
+ const pool=ids.slice().sort((a,b)=>stage.games[a]-stage.games[b]||Math.random()-.5);
+ let best=null,bestScore=Infinity;
+ for(const a of pool.slice(0,Math.min(pool.length,16))){
+  for(const b of ids){if(a===b|| (played.size<total&&played.has([a,b].sort().join('|'))))continue;
+   const score=stage.games[a]*300+stage.games[b]*200+Math.abs(stage.ratings[a]-stage.ratings[b])*.45+Math.random()*20;
+   if(score<bestScore){best=[a,b];bestScore=score;}
+  }
+ }
+ if(!best){for(const a of ids)for(const b of ids){if(a!==b&&!played.has([a,b].sort().join('|')))return [a,b];}}
+ return best;
+}
+function vote(stage,a,b,outcome){
+ const expected=1/(1+10**((stage.ratings[b]-stage.ratings[a])/400));
+ const delta=32*(outcome-expected);
+ stage.ratings[a]+=delta;stage.ratings[b]-=delta;
+ stage.games[a]++;stage.games[b]++;stage.points[a]+=outcome;stage.points[b]+=1-outcome;
+ stage.history.push({a,b,outcome,delta});stage.pair=null;
+}
+function undoVote(stage){
+ const h=stage.history.pop();if(!h)return false;
+ stage.ratings[h.a]-=h.delta;stage.ratings[h.b]+=h.delta;
+ stage.games[h.a]--;stage.games[h.b]--;stage.points[h.a]-=h.outcome;stage.points[h.b]-=1-h.outcome;
+ stage.pair=[h.a,h.b];return true;
+}
+function ranked(stage){return [...stage.movies].sort((a,b)=>stage.ratings[b.id]-stage.ratings[a.id]||stage.games[b.id]-stage.games[a.id]||a.title.localeCompare(b.title));}
+function createFinal(movies){const ids=movies.map(m=>m.id);return {movies,order:ids.slice(0,1),remaining:ids.slice(1),lo:0,hi:Math.min(1,ids.length),votes:0,history:[]};}
+function finalPair(f){if(!f.remaining.length)return null; return [f.remaining[0],f.order[Math.floor((f.lo+f.hi)/2)]];}
+function finalVote(f,firstWins){
+ if(!f.remaining.length)return;
+ f.history.push({order:[...f.order],remaining:[...f.remaining],lo:f.lo,hi:f.hi,votes:f.votes});
+ const mid=Math.floor((f.lo+f.hi)/2);
+ if(firstWins)f.hi=mid;else f.lo=mid+1;
+ f.votes++;
+ if(f.lo>=f.hi){f.order.splice(f.lo,0,f.remaining.shift());f.lo=0;f.hi=f.order.length;}
+}
+function undoFinal(f){const old=f.history.pop();if(old)Object.assign(f,old);}
+
+const app=document.querySelector('#app'), modal=document.querySelector('#modal'), modalInner=document.querySelector('#modal-inner');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
+let profiles=get('mb-profiles-v1',{}), current=get('mb-current-v1',null), imported=get('mb-import-v1',[]), base=[], api=get('mb-api-cache-v1',[]), catalog=[], filter='all', search='', page=1, mode=200, status='', loading=false, storageWarning=false;
+const p=()=>profiles[current];
+function save(){try{localStorage.setItem('mb-profiles-v1',JSON.stringify(profiles));localStorage.setItem('mb-current-v1',JSON.stringify(current));localStorage.setItem('mb-import-v1',JSON.stringify(imported));localStorage.setItem('mb-api-cache-v1',JSON.stringify(api));}catch{storageWarning=true;document.querySelector('#source-note').textContent='Device storage unavailable — progress may not be saved.';}}
+function updateCatalog(){catalog=mergeMovies(base,imported,api);}
+function safePoster(url){try{const u=new URL(url);return u.protocol==='https:'&&['image.tmdb.org','commons.wikimedia.org','upload.wikimedia.org'].includes(u.hostname)?u.href:'';}catch{return '';}}
+function poster(m){let hash=0;for(const c of m.title)hash=(hash*31+c.charCodeAt(0))|0;const h=Math.abs(hash)%360;const src=safePoster(m.poster);return `<div class="poster" style="--a:hsl(${h} 30% 32%);--b:hsl(${h} 38% 11%)"><span class="fallback-title">${esc(m.title)}</span>${src?`<img loading="lazy" alt="" src="${esc(src)}">`:''}</div>`;}
+function card(m,selected=false,side=''){return `<button class="movie ${selected?'selected':''}" data-${side?'vote':'select'}="${esc(side||m.id)}" aria-label="${side?'Choose ':selected?'Remove ':'Select '}${esc(m.title)}" ${side?'':`aria-pressed="${selected}"`}>${side?'':`<span class="check">${selected?'✓':'+'}</span>`}${poster(m)}<span class="movie-meta"><strong>${esc(m.title)}</strong><small>${esc(m.year||m.source||'Film')}</small></span></button>`;}
+function scrollTop(){window.scrollTo({top:0,behavior:'instant'});}
+function go(stage){if(p())p().screen=stage;save();scrollTop();render();}
+function setContent(html){app.innerHTML=html;for(const img of app.querySelectorAll('img'))img.addEventListener('error',()=>img.remove(),{once:true});document.querySelector('#profile-pill').textContent=p()?.name||'';}
+function btn(id,txt,cls=''){return `<button id="${id}" class="${cls}">${txt}</button>`;}
+function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn);}
+function profileDialog(){
+ modalInner.innerHTML=`<h2>Who's playing?</h2><p>Each profile saves its own selections and battles on this device.</p><div class="profile-list">${Object.entries(profiles).map(([id,u])=>`<button class="profile-card" data-profile="${esc(id)}"><strong>${esc(u.name)}</strong><span class="subtle">${u.selected.length} favorites · ${esc(u.screen)}</span></button>`).join('')}</div><form class="modal-form" id="profile-form"><input id="new-name" placeholder="Name" maxlength="40" required><button class="primary">Create profile</button></form>`;
+ modal.showModal();modalInner.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{current=b.dataset.profile;modal.close();save();scrollTop();render();});
+ modalInner.querySelector('form').onsubmit=e=>{e.preventDefault();const name=modalInner.querySelector('input').value.trim();if(!name)return;current=crypto.randomUUID();profiles[current]={name,selected:[],screen:'catalog',stage:null,final:null};modal.close();save();scrollTop();render();};
+}
+function home(){
+ const films=[catalog.find(m=>normalize(m.title)==='shrek')||catalog[0]||{title:'Your favorites'},catalog.find(m=>normalize(m.title)==='interstellar')||catalog[1]||{title:'Your contenders'}];
+ setContent(`<div class="hero"><section><div class="eyebrow">Find your all-time #1</div><h1>Two movies.<br>One choice<span style="color:var(--accent)">.</span></h1><p>Pick the films you genuinely love. Battle them head-to-head until your personal top four emerges.</p>${btn('start','Start ranking','primary')}</section><div class="hero-art">${poster(films[0])}<span class="vs">VS</span>${poster(films[1])}</div></div><div class="steps"><div class="step"><span class="eyebrow">Select</span><h3>Build your shortlist</h3><p>Explore the catalog and choose only the movies you love.</p></div><div class="step"><span class="eyebrow">Battle</span><h3>Pick your winner</h3><p>Compare two favorites at a time. Equal favorites can tie.</p></div><div class="step"><span class="eyebrow">Rank</span><h3>Reveal your top four</h3><p>Decide the final order through direct comparisons.</p></div></div>`);
+ bind('start',()=>p()?go('catalog'):profileDialog());
+}
+function importDialog(){
+ modalInner.innerHTML=`<h2>Add movies</h2><p>Paste one movie per line (optionally add a year in parentheses), or paste a JSON array of titles. They will be added to the catalog on this device.</p><textarea id="import-area" placeholder="The Lion King (1994)&#10;Shrek (2001)"></textarea><div class="row" style="margin-top:12px"><button id="import-btn" class="primary">Add to catalog</button></div><p id="import-status" class="subtle"></p>`;
+ modal.showModal();modalInner.querySelector('#import-btn').onclick=()=>{const rows=parseTitles(modalInner.querySelector('textarea').value);if(!rows.length){modalInner.querySelector('#import-status').textContent='Enter at least one title.';return;}imported=mergeMovies(imported,rows);updateCatalog();save();modal.close();status=rows.length+' titles added or merged.';page=1;render();};
+}
+const genres=['all','selected','original','api'];
+function catalogScreen(){
+ const sel=new Set(p().selected.map(m=>m.id));
+ const filtered=(filter==='selected'?mergeMovies(p().selected):catalog).filter(m=>(filter==='all'||filter==='selected'||(filter==='original'&&m.source==='Original catalog')||(filter==='api'&&['TMDB','Wikidata'].includes(m.source)))&&normalize(m.title+' '+m.year).includes(normalize(search)));
+ setContent(`<div class="section-head"><div><div class="eyebrow">Choose favorites</div><h2>What movies do you love?</h2><p>Select only films you genuinely love, not every film you've seen.</p></div>${btn('add','+ Add movies','quiet')}</div><div class="toolbar"><input id="search" value="${esc(search)}" placeholder="Search movies by title or year…" aria-label="Search the catalog"><button id="online" ${loading?'disabled':''}>${loading?'Searching…':'Search online'}</button><button id="discover" ${loading?'disabled':''}>Discover more</button></div><div class="filters">${genres.map(f=>`<button data-filter="${f}" class="filter ${filter===f?'active':''}">${{all:'All movies',selected:'My picks',original:'Original catalog',api:'API movies'}[f]}</button>`).join('')}</div><div id="status" role="status">${esc(status||filtered.length+' movies · '+catalog.length+' in catalog')}</div><div class="catalog">${filtered.slice(0,page*48).map(m=>card(m,sel.has(m.id)||p().selected.some(s=>normalize(s.title)===normalize(m.title)&&(!s.year||!m.year||s.year===m.year)))).join('')}</div>${filtered.length===0?'<div class="empty">No matches. Try searching online or adding a movie manually.</div>':''}${filtered.length>page*48?`<div style="text-align:center;margin:22px">${btn('more','Load more movies')}</div>`:''}<div class="sticky"><div><strong>${p().selected.length}</strong> <span>favorites selected</span></div><button id="continue" class="primary" ${p().selected.length<2?'disabled':''}>Continue to battles →</button></div>`);
+ bind('add',importDialog);bind('more',()=>{page++;catalogScreen();});
+ bind('continue',()=>{if(p().selected.length>=2)go('setup');});
+ document.getElementById('search').oninput=e=>{search=e.target.value;page=1;status='';const cursor=e.target.selectionStart;catalogScreen();const i=document.getElementById('search');i.focus();i.setSelectionRange(cursor,cursor);};
+ document.getElementById('search').onkeydown=e=>{if(e.key==='Enter')onlineSearch();};
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;page=1;status='';render();});
+ document.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{const m=mergeMovies(p().selected,catalog).find(x=>x.id===b.dataset.select)||catalog.find(x=>x.id===b.dataset.select);if(!m)return;const i=p().selected.findIndex(s=>s.id===m.id||(normalize(s.title)===normalize(m.title)&&(!s.year||!m.year||s.year===m.year)));if(i>=0)p().selected.splice(i,1);else p().selected.push(m);save();catalogScreen();});
+ bind('online',onlineSearch);bind('discover',discoverMore);
+}
+async function wiki(params){
+ const url=new URL('https://www.wikidata.org/w/api.php');Object.entries({...params,format:'json',origin:'*'}).forEach(([k,v])=>url.searchParams.set(k,v));
+ const r=await fetch(url,{signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error('Movie catalog unavailable');return await r.json();
+}
+async function onlineSearch(){
+ const q=search.trim();if(!q){status='Enter a title to search online.';render();return;}
+ loading=true;status='Looking for films in Wikidata…';render();
+ try{
+ const hits=await wiki({action:'wbsearchentities',search:q,language:'en',limit:'30',type:'item'});
+ const matches=hits.search||[];if(!matches.length){status='No online matches.';return;}
+ const data=await wiki({action:'wbgetentities',ids:matches.map(x=>x.id).join('|'),props:'labels|claims',languages:'en'});
+ const films=Object.values(data.entities||{}).filter(e=>e.claims?.P31?.some(c=>['Q11424','Q202866','Q24869','Q506240'].includes(c.mainsnak?.datavalue?.value?.id))||e.claims?.P345&&matches.some(m=>m.id===e.id&&/\bfilm\b|\bmovie\b/i.test(m.description||'')&&!/series|episode|short film/i.test(m.description||''))).map(e=>({id:'wd:'+e.id,title:e.labels?.en?.value,year:e.claims?.P577?.[0]?.mainsnak?.datavalue?.value?.time?.slice(1,5)||'',source:'Wikidata'})).filter(m=>m.title);
+ api=mergeMovies(api,films);save();updateCatalog();filter='all';page=1;status=films.length+' online films found. Select the ones you love.';
+ }catch{status='Online search failed. Try again or add the film manually.';}finally{loading=false;render();}
+}
+const decades=[2000,2010,1990,2020,1980,1970,1960,1950];let decadeIndex=0;
+async function discoverMore(){
+ loading=true;const decade=decades[decadeIndex++%decades.length];status='Discovering popular films from the '+decade+'s…';render();
+ const query=`SELECT ?film ?filmLabel (YEAR(MIN(?date)) AS ?year) (MAX(?links) AS ?popularity) WHERE { ?film wdt:P31 wd:Q11424; wdt:P577 ?date; wdt:P345 ?imdb; wikibase:sitelinks ?links . FILTER(?date >= "${decade}-01-01T00:00:00Z"^^xsd:dateTime && ?date < "${decade+10}-01-01T00:00:00Z"^^xsd:dateTime && ?links >= 30) SERVICE wikibase:label {bd:serviceParam wikibase:language "en".} } GROUP BY ?film ?filmLabel ORDER BY DESC(?popularity) LIMIT 120`;
+ try{const url='https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(query);const r=await fetch(url,{headers:{Accept:'application/sparql-results+json'},signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('API error');const j=await r.json();const rows=j.results.bindings.map(b=>({id:'wd:'+b.film.value.split('/').pop(),title:b.filmLabel.value,year:b.year.value,source:'Wikidata'})).filter(m=>!/^Q\d+$/.test(m.title));api=mergeMovies(api,rows);save();updateCatalog();filter='api';search='';page=1;status=rows.length+' API films loaded from the '+decade+'s.';}catch{status='Discovery timed out. Try another decade, search a title, or add a film manually.';}finally{loading=false;render();}
+}
+function setup(){
+ const n=p().selected.length;
+ setContent(`<div class="battle-wrap"><div class="eyebrow">Set your pace</div><h2>Ready to battle?</h2><p>${n} favorites on your shortlist. More decisions make the preliminary ranking more useful.</p><div class="modes">${[100,200,400].map((v,i)=>`<button class="mode ${mode===v?'active':''}" data-mode="${v}"><strong>${['Quick','Detailed','Deep'][i]}</strong><h3>${v} battles</h3><p>${['A fast shortlist','A balanced ranking','The original deep-dive'][i]}</p></button>`).join('')}</div><div class="row" style="justify-content:center">${btn('back','Back to movies','quiet')}${btn('begin','Begin battles','primary')}</div><p class="subtle" style="margin-top:20px">Every film receives opportunities to compete. Very small shortlists use fewer comparisons.</p></div>`);
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=Number(b.dataset.mode);setup();});
+ bind('back',()=>go('catalog')); bind('begin',()=>{const limit=Math.min(mode,n*(n-1)/2);p().stage=createStage(p().selected,limit);p().final=null;go('battle');});
+}
+function battle(){
+ const s=p().stage;if(!s){go('setup');return;}
+ if(s.history.length>=s.limit){go('preliminary');return;}
+ if(!s.pair){s.pair=choosePair(s);save();}
+ if(!s.pair){go('preliminary');return;}
+ const [a,b]=s.pair.map(id=>s.movies.find(m=>m.id===id));
+ setContent(`<div class="battle-wrap"><div class="eyebrow">Head-to-head · ${s.history.length+1} of ${s.limit}</div><div class="progress" aria-label="Battle progress"><div style="width:${s.history.length/s.limit*100}%"></div></div><h2>Which movie do you prefer?</h2><p>Choose based on your personal taste, not their reviews.</p><div class="match">${card(a,false,'left')}<span class="vs">VS</span>${card(b,false,'right')}</div><div class="match-controls">${btn('tie','Equally good')}${btn('undo','↶ Undo','quiet')}${btn('pause','View standings','quiet')}</div><p class="subtle" style="margin-top:18px">Keyboard: 1 / 2 to choose · T to tie</p></div>`);
+ const choose=o=>{vote(s,a.id,b.id,o);save();battle();};document.querySelectorAll('[data-vote]').forEach(el=>el.onclick=()=>choose(el.dataset.vote==='left'?1:0));
+ bind('tie',()=>choose(.5));bind('undo',()=>{undoVote(s);save();battle();});bind('pause',()=>go('preliminary'));
+}
+function rankList(movies,stage=null){return `<div class="ranking">${movies.map((m,i)=>`<div class="rank-item"><span class="rank-num">${i+1}</span>${poster(m)}<div class="rank-info"><strong>${esc(m.title)}</strong><p>${esc(m.year||'')}</p></div>${stage?`<span class="subtle">${Math.round(stage.ratings[m.id])} Elo · ${stage.games[m.id]} battles</span>`:''}</div>`).join('')}</div>`;}
+function preliminary(){
+ const s=p().stage;if(!s){go('setup');return;}const movies=ranked(s),done=s.history.length>=s.limit;
+ setContent(`<div class="section-head"><div><div class="eyebrow">Preliminary ranking</div><h2>Your current standings</h2><p>${s.history.length} / ${s.limit} comparisons · Approximate Elo ranking</p></div>${done?btn('finalize','Rank the final contenders','primary'):btn('resume','Resume battles','primary')}</div><div class="notice">${done?'Your preliminary round is complete. The final round uses forced choices to order the contenders.':'You can resume your battles, or move to the final round now. Movies with fewer comparisons have less reliable ranks.'}</div>${!done?`<div class="row">${btn('finalize','Start final round early','quiet')}</div>`:''}${rankList(movies,s)}`);
+ bind('resume',()=>go('battle'));bind('finalize',()=>{p().final=createFinal(movies.slice(0,Math.min(43,movies.length)));go('final');});
+}
+function finalScreen(){
+ const f=p().final;if(!f){go('preliminary');return;}const pair=finalPair(f);if(!pair){go('results');return;}const [a,b]=pair.map(id=>f.movies.find(m=>m.id===id));
+ setContent(`<div class="battle-wrap"><div class="eyebrow">Final ranking · ${f.votes} decisions</div><div class="progress"><div style="width:${f.order.length/f.movies.length*100}%"></div></div><h2>Which ranks higher?</h2><p>${f.order.length} of ${f.movies.length} contenders placed · No ties this round.</p><div class="match">${card(a,false,'left')}<span class="vs">VS</span>${card(b,false,'right')}</div><div class="match-controls">${btn('undo','↶ Undo','quiet')}${btn('partial','View provisional ranking','quiet')}</div></div>`);
+ document.querySelectorAll('[data-vote]').forEach(el=>el.onclick=()=>{finalVote(f,el.dataset.vote==='left');save();finalScreen();});
+ bind('undo',()=>{undoFinal(f);save();finalScreen();});bind('partial',()=>go('results'));
+}
+function results(){
+ const f=p().final;if(!f){go('preliminary');return;}
+ const movies=f.order.map(id=>f.movies.find(m=>m.id===id)),done=f.remaining.length===0;
+ setContent(`<div class="section-head"><div><div class="eyebrow">${done?'Final results':'Provisional results'}</div><h2>${esc(p().name)}’s favorite movies.</h2><p>${done?'Your personal ranking is complete.':'The final round is still in progress.'} ${f.votes} final decisions.</p></div><div class="row">${done?btn('copy','Copy top 4','primary'):btn('return-final','Resume final round','primary')}${btn('export','Export results','quiet')}</div></div><h3>${done?'Your top four':'Current top four'}</h3><div class="top-four">${movies.slice(0,4).map((m,i)=>`<div>${poster(m)}<h3><span style="color:var(--accent)">${i+1}.</span> ${esc(m.title)}</h3></div>`).join('')}</div><h3>${done?'Final ranking':'Films placed so far'}</h3>${rankList(movies)}<div class="row" style="margin-top:24px">${btn('restart','Start a new ranking','quiet')}${btn('another','Another profile','quiet')}</div>`);
+ bind('return-final',()=>go('final'));bind('copy',async()=>{const txt=movies.slice(0,4).map((m,i)=>`${i+1}. ${m.title}${m.year?' ('+m.year+')':''}`).join('\n');try{await navigator.clipboard.writeText(txt);document.querySelector('#copy').textContent='Copied!';}catch{window.prompt('Copy your top four',txt);}});
+ bind('export',()=>{const payload={name:p().name,complete:done,ranked:movies.map((m,i)=>({rank:i+1,title:m.title,year:m.year})),preliminary:ranked(p().stage).map(m=>({title:m.title,year:m.year,elo:p().stage.ratings[m.id],games:p().stage.games[m.id]}))};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='moviebattle-results.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ bind('restart',()=>{if(confirm('Replace this ranking? Your favorite selections will be kept.')){p().stage=null;p().final=null;go('catalog');}});bind('another',profileDialog);
+}
+function render(){
+ if(!p()){home();return;}
+ const screens={catalog:catalogScreen,setup,battle,preliminary,final:finalScreen,results};(screens[p().screen]||catalogScreen)();
+}
+document.getElementById('profiles').onclick=profileDialog;document.getElementById('close-modal').onclick=()=>modal.close();
+document.querySelector('.logo').onclick=e=>{e.preventDefault();home();scrollTop();};
+document.addEventListener('keydown',e=>{if(modal.open||/INPUT|TEXTAREA|BUTTON|SELECT/.test(document.activeElement?.tagName))return;if(['battle','final'].includes(p()?.screen)){if(e.key==='1')document.querySelector('[data-vote=left]')?.click();if(e.key==='2')document.querySelector('[data-vote=right]')?.click();if(e.key.toLowerCase()==='t')document.querySelector('#tie')?.click();}});
+async function init(){
+ const read=async file=>{try{const r=await fetch(file);return r.ok?await r.json():[];}catch{return [];}};
+ const [original,starter,remote]=await Promise.all([read('./original.json'),Promise.resolve([
+  {
+    "id": "starter:1",
+    "title": "The Lion King",
+    "year": "1994",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:2",
+    "title": "The Lion King II: Simba’s Pride",
+    "year": "1998",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:3",
+    "title": "The Miracle Season",
+    "year": "2018",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:4",
+    "title": "Shrek",
+    "year": "2001",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:5",
+    "title": "Shrek 2",
+    "year": "2004",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:6",
+    "title": "Gnomeo & Juliet",
+    "year": "2011",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:7",
+    "title": "Bottoms",
+    "year": "2023",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:8",
+    "title": "Interstellar",
+    "year": "2014",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:9",
+    "title": "Spirited Away",
+    "year": "2001",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:10",
+    "title": "The Dark Knight",
+    "year": "2008",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:11",
+    "title": "Black Panther",
+    "year": "2018",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:12",
+    "title": "Everything Everywhere All at Once",
+    "year": "2022",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:13",
+    "title": "The Matrix",
+    "year": "1999",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:14",
+    "title": "Get Out",
+    "year": "2017",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:15",
+    "title": "Inception",
+    "year": "2010",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:16",
+    "title": "Spider-Man: Into the Spider-Verse",
+    "year": "2018",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:17",
+    "title": "Spider-Man: Across the Spider-Verse",
+    "year": "2023",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:18",
+    "title": "The Incredibles",
+    "year": "2004",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:19",
+    "title": "The Devil Wears Prada",
+    "year": "2006",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:20",
+    "title": "Mean Girls",
+    "year": "2004",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:21",
+    "title": "Legally Blonde",
+    "year": "2001",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:22",
+    "title": "The Truman Show",
+    "year": "1998",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:23",
+    "title": "The Shawshank Redemption",
+    "year": "1994",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:24",
+    "title": "Parasite",
+    "year": "2019",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:25",
+    "title": "The Grand Budapest Hotel",
+    "year": "2014",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:26",
+    "title": "Titanic",
+    "year": "1997",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:27",
+    "title": "The Lord of the Rings: The Fellowship of the Ring",
+    "year": "2001",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:28",
+    "title": "Jurassic Park",
+    "year": "1993",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:29",
+    "title": "The Princess and the Frog",
+    "year": "2009",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:30",
+    "title": "Moana",
+    "year": "2016",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:31",
+    "title": "Mulan",
+    "year": "1998",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:32",
+    "title": "Ratatouille",
+    "year": "2007",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:33",
+    "title": "Coco",
+    "year": "2017",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:34",
+    "title": "Toy Story",
+    "year": "1995",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:35",
+    "title": "Finding Nemo",
+    "year": "2003",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:36",
+    "title": "The Parent Trap",
+    "year": "1998",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:37",
+    "title": "Matilda",
+    "year": "1996",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:38",
+    "title": "The Hunger Games",
+    "year": "2012",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:39",
+    "title": "The Social Network",
+    "year": "2010",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:40",
+    "title": "Whiplash",
+    "year": "2014",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:41",
+    "title": "La La Land",
+    "year": "2016",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:42",
+    "title": "Moonlight",
+    "year": "2016",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:43",
+    "title": "The Color Purple",
+    "year": "1985",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:44",
+    "title": "Hidden Figures",
+    "year": "2016",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:45",
+    "title": "Clueless",
+    "year": "1995",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:46",
+    "title": "10 Things I Hate About You",
+    "year": "1999",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:47",
+    "title": "Friday",
+    "year": "1995",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:48",
+    "title": "The Pursuit of Happyness",
+    "year": "2006",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:49",
+    "title": "The Breakfast Club",
+    "year": "1985",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:50",
+    "title": "The Sound of Music",
+    "year": "1965",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:51",
+    "title": "Back to the Future",
+    "year": "1985",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:52",
+    "title": "Jaws",
+    "year": "1975",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:53",
+    "title": "Alien",
+    "year": "1979",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:54",
+    "title": "Rocky",
+    "year": "1976",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:55",
+    "title": "Good Will Hunting",
+    "year": "1997",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:56",
+    "title": "The Godfather",
+    "year": "1972",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:57",
+    "title": "Pulp Fiction",
+    "year": "1994",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:58",
+    "title": "The Silence of the Lambs",
+    "year": "1991",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:59",
+    "title": "The Prestige",
+    "year": "2006",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:60",
+    "title": "The Avengers",
+    "year": "2012",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:61",
+    "title": "Avengers: Endgame",
+    "year": "2019",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:62",
+    "title": "The LEGO Movie",
+    "year": "2014",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:63",
+    "title": "Frozen",
+    "year": "2013",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:64",
+    "title": "Tangled",
+    "year": "2010",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:65",
+    "title": "The Princess Bride",
+    "year": "1987",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:66",
+    "title": "Dune",
+    "year": "2021",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:67",
+    "title": "Dune: Part Two",
+    "year": "2024",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:68",
+    "title": "Barbie",
+    "year": "2023",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:69",
+    "title": "Oppenheimer",
+    "year": "2023",
+    "source": "Starter catalog"
+  },
+  {
+    "id": "starter:70",
+    "title": "Wicked",
+    "year": "2024",
+    "source": "Starter catalog"
+  }
+]
+),read('./api-movies.json')]);base=mergeMovies(original,starter);api=mergeMovies(remote,api);updateCatalog();
+ if(remote.length)document.querySelector('#source-note').innerHTML='Movie data from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> and Wikidata. This product uses the TMDB API but is not endorsed or certified by TMDB.';
+ render();
+}
+init();
+
+</script>
+</body>
+</html>
