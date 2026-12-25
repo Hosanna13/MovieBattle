@@ -98,10 +98,11 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 .format-options{display:grid;gap:9px;margin-bottom:14px}.format-option{display:flex;flex-direction:column;text-align:left;gap:5px;padding:13px}.format-option span,.format-option small{color:var(--muted);font-size:12px;font-weight:500}.format-option small{font-size:10px}
 .profile-option,.profile-row,.delete-profile{color:var(--panel-ink);background:var(--panel);border-color:var(--line)}
 @media(max-width:600px){.top{height:58px}.head-right{gap:7px}.logo{font-size:18px}.player-name{font-size:11px}main{padding:16px 10px 30px}.minimal-heading{margin:16px 0}.minimal-heading h1{font-size:22px}.battle-grid{gap:9px}.choice .art{max-height:none;aspect-ratio:2/3}.choice-label{padding:9px;min-height:65px}.choice-label h2{font-size:16px}.choice-label span{font-size:10px}.pick-key{display:none}.versus{width:27px;height:27px;font-size:10px}.card-bottom{padding:5px;min-height:32px;gap:3px}.credit{font-size:7px;max-width:50%}.unseen{font-size:10px;padding:4px}.controls{margin-top:14px;gap:4px}.controls button.ghost{font-size:12px}.skin-grid{grid-template-columns:repeat(2,1fr)}.tour-summary{grid-template-columns:1fr}.result-tabs button{font-size:11px}.results-header{font-size:11px}.keyhint{display:none}}
-.setup-select{display:block;width:100%;padding:12px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--line);border-radius:9px;font:inherit}.setup-preview{padding:14px 0;font-size:13px;line-height:1.55;color:var(--muted)}.setup-preview strong{color:var(--panel-ink)}.setup-preview small{display:block;color:var(--muted)}#skip-both{border:1px solid var(--line);white-space:nowrap}.tie-feedback{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}.asset-check{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;max-width:600px;margin:auto;padding:30px 10px}.asset-check p{color:var(--muted);line-height:1.5}.asset-spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:asset-spin .9s linear infinite}@keyframes asset-spin{to{transform:rotate(360deg)}}.minimal-game .title-art,.winner-reveal .title-art{visibility:hidden}.podium-card:has(>h3):not(:has(.art)){padding:24px;min-height:96px}.podium-card:has(>h3):not(:has(.art)) .podium-rank{position:static;display:inline-block;margin-bottom:10px}.repeat-report{margin-bottom:16px}.repeat-report .check-setting{margin:0}</style>
+.setup-select{display:block;width:100%;padding:12px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--line);border-radius:9px;font:inherit}.setup-preview{padding:14px 0;font-size:13px;line-height:1.55;color:var(--muted)}.setup-preview strong{color:var(--panel-ink)}.setup-preview small{display:block;color:var(--muted)}#skip-both{border:1px solid var(--line);white-space:nowrap}.tie-feedback{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}.asset-check{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;max-width:600px;margin:auto;padding:30px 10px}.asset-check p{color:var(--muted);line-height:1.5}.asset-spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:asset-spin .9s linear infinite}@keyframes asset-spin{to{transform:rotate(360deg)}}.minimal-game .title-art,.winner-reveal .title-art{visibility:hidden}.podium-card:has(>h3):not(:has(.art)){padding:24px;min-height:96px}.podium-card:has(>h3):not(:has(.art)) .podium-rank{position:static;display:inline-block;margin-bottom:10px}.repeat-report{margin-bottom:16px}.repeat-report .check-setting{margin:0}#cloud-note:empty{display:none}#account-form input{display:block;width:100%;margin:7px 0 16px}#account-links{margin:14px 0;flex-wrap:wrap}#account-form [role=status]{overflow-wrap:anywhere;color:var(--ink)}
+</style>
 </head>
 <body>
-<header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header>
+<header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header><button id="cloud-note" class="ghost wide" role="status"></button>
 <main id="app" tabindex="-1" aria-live="off"></main>
 <footer><span>MovieBattle · v25</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
 <dialog id="dialog"><div id="dialog-body"></div><button id="close-dialog" class="ghost">Close</button></dialog>
@@ -472,8 +473,92 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v6-images',Object.fromEntries(Object.entries(read('mb-v5-images',{})).filter(([,c])=>c?.value?.url&&c.value.year&&c.value.year!=='unknown'))),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=0,rankFilter='',rankLimit=60;
 const decades=[2000,2010,1990,2020,1980,1970,1960,1950];
-const profile=()=>profiles[active], game=()=>profile()?.game;
-function save(){try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v6-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
+let accountApi, cloud=null;
+const cloudNote=document.getElementById('cloud-note');
+function syncAccount(){
+ const owner=cloud;
+ if(!owner||!owner.dirty)return;
+ cloudNote.textContent='Saving…';
+ owner.save().then(()=>{
+  if(owner===cloud&&!owner.dirty)cloudNote.textContent='';
+ }).catch(()=>{
+  if(owner===cloud)cloudNote.textContent=owner.conflict?'Save conflict. Export your game before signing out.':'Cloud save failed. Tap to retry.';
+ });
+}
+cloudNote.onclick=syncAccount;
+window.addEventListener('online',syncAccount);
+window.addEventListener('beforeunload',event=>{
+ if(cloud?.dirty){event.preventDefault();event.returnValue=true;}
+});
+function accountDialog(mode='login',email='',message=''){
+ const titles={login:'Sign in',join:'Create account',request:'Forgot password?',verify:'Check your email',reset:'Choose a new password',logout:'Sign out'};
+ const labels={login:'Sign in',join:'Create account',request:'Send code',verify:'Verify code',reset:'Update password',logout:'Sign out'};
+ const field=(name,label,attrs)=>'<label for="mb-'+name+'">'+label+'</label><input required id="mb-'+name+'" name="'+name+'" '+attrs+'>';
+ const password=field('password','Password','type="password" maxlength="256" '+(mode==='login'?'autocomplete="current-password"':'minlength="10" placeholder="At least 10 characters" autocomplete="new-password"'));
+ const mail=field('email','Email','type="email" autocomplete="email" value="'+esc(email)+'"');
+ const fields={
+  login:field('identifier','Username or email','autocomplete="username" autocapitalize="none" maxlength="254"')+password,
+  join:field('username','Username','autocomplete="username" autocapitalize="none" pattern="[A-Za-z0-9_]{3,24}" placeholder="3–24 letters, numbers or underscores"')+mail+password,
+  request:mail,
+  verify:'<p>If an account exists for '+esc(email)+', enter the code sent to that address.</p>'+field('code','Email code','autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6,10}"'),
+  reset:password+field('repeat','Confirm password','type="password" autocomplete="new-password"'),
+  logout:'<p>'+esc(profile()?.name)+' · '+(cloud?.dirty?'You have unsaved progress.':'Your account will be removed from this tab.')+'</p>'
+ };
+ dialogBody.innerHTML='<h2>'+titles[mode]+'</h2><form id="account-form">'+fields[mode]+'<p role="status">'+esc(message)+'</p><button class="primary wide">'+labels[mode]+'</button></form><div class="inline" id="account-links"></div>';
+ const form=dialogBody.querySelector('form'),status=form.querySelector('[role=status]');
+ const link=(text,action)=>{const b=document.createElement('button');b.className='ghost';b.textContent=text;b.onclick=action;dialogBody.querySelector('#account-links').append(b);};
+ if(mode==='login'){
+  link('Create account',()=>accountDialog('join'));
+  link('Forgot password?',()=>{const id=form.elements.identifier.value;accountDialog('request',id.includes('@')?id:'');});
+  link('Guest & local players',profileDialog);
+ }else if(mode==='verify')link('Request another code',()=>accountDialog('request',email));
+ if(!['login','logout','reset'].includes(mode))link('Back to sign in',()=>accountDialog());
+ if(!dialog.open)dialog.showModal();
+ form.querySelector('input')?.focus();
+ const close=document.getElementById('close-dialog');
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const f=Object.fromEntries(new FormData(form));
+  if(mode==='reset'&&f.password!==f.repeat){status.textContent='Passwords do not match.';return;}
+  const prevent=e=>e.preventDefault();
+  dialog.addEventListener('cancel',prevent);
+  const controls=dialogBody.querySelectorAll('button,input');controls.forEach(b=>b.disabled=true);
+  close.disabled=true;
+  status.textContent='Working…';
+  try{
+   accountApi??=await (await import('./accounts.mjs')).createAccounts();
+   if(mode==='join'){
+    await accountApi.register(f.username,f.email,f.password);
+    accountDialog('login','','Check your email to confirm your account before signing in.');
+   }else if(mode==='request'){
+    await accountApi.requestCode(f.email);accountDialog('verify',f.email);
+   }else if(mode==='verify'){
+    await accountApi.verify(email,f.code);accountDialog('reset');
+   }else if(mode==='reset'){
+    await accountApi.reset(f.password);accountDialog('login','','Password updated. Sign in with your new password.');
+   }else if(mode==='logout'){
+    try{if(cloud.dirty)await cloud.save();}
+    catch{if(!confirm('The latest changes could not be saved. Sign out and discard unsaved changes?')){status.textContent='Still signed in.';return;}}
+    await accountApi.logout();cloud=null;active=null;cloudNote.textContent='';
+    dialog.close();dialogBody.replaceChildren();useProfileTheme();save();home();
+   }else{
+    cloud=await accountApi.login(f.identifier,f.password);
+    active=cloud.profile.userId;notice='';resultTab='champion';
+    dialog.close();dialogBody.replaceChildren();useProfileTheme();save();render();
+   }
+  }catch(error){status.textContent=error instanceof TypeError?'Unable to connect. Please try again.':error.message;}
+  finally{dialog.removeEventListener('cancel',prevent);close.disabled=false;controls.forEach(b=>b.disabled=false);}
+ };
+ dialog.onclose=()=>{
+  if(!form.isConnected||dialog.open)return;
+  form.reset();
+  if(mode==='reset'){accountApi.logout().catch(()=>{});accountApi=null;}
+  dialogBody.replaceChildren();
+ };
+}
+
+const profile=()=>cloud?.profile??profiles[active], game=()=>profile()?.game;
+function save(){syncAccount();try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(cloud?null:active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v6-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn);}
 const button=(id,label,cls='')=>`<button id="${id}" class="${cls}">${label}</button>`;
 function set(html){app.innerHTML=html;document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';}
@@ -918,7 +1003,7 @@ function settingsDialog(){
  const p=profile(),mode=document.documentElement.dataset.theme||'light',custom=prefs.custom?.[mode]||skins.paper[mode];
  dialogBody.innerHTML='<h2>Settings</h2><label>Appearance</label><div class="settings-segment">'+['light','dark','system'].map(x=>'<button data-mode="'+x+'" class="'+(prefs.appearance===x?'selected':'')+'">'+x[0].toUpperCase()+x.slice(1)+'</button>').join('')+'</div><label>Color theme</label><div class="skin-grid">'+Object.entries(skins).map(([id,skin])=>'<button class="skin '+(prefs.skin===id?'selected':'')+'" data-skin="'+id+'"><span class="swatches">'+skin[mode].map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+skin.name+'</span></button>').join('')+'<button class="skin '+(prefs.skin==='custom'?'selected':'')+'" data-skin="custom"><span class="swatches">'+custom.map(c=>'<i style="background:'+esc(c)+'"></i>').join('')+'</span><span>Custom</span></button></div>'+
  '<div id="custom-colors" '+(prefs.skin==='custom'?'':'hidden')+'><label>Custom colors · '+mode+'</label><div class="color-fields">'+['Background','Card surface','Accent','Secondary'].map((name,i)=>'<label>'+name+'<input type="color" data-color="'+i+'" value="'+esc(custom[i])+'"></label>').join('')+'</div><button class="ghost wide" id="reset-colors">Reset custom colors</button></div>'+
- '<label class="check-setting"><span>Selection animations</span><input id="animate-setting" type="checkbox" '+(prefs.animations?'checked':'')+'></label><div class="settings-links">'+(p?'<button class="ghost wide" id="manage-unseen">Manage unseen movies · '+Object.keys(excludedFilms(p)).length+'</button><button class="ghost wide" id="tour-history">Tournament history</button><button class="ghost wide" id="new-tour-setting">New tournament</button><button class="ghost wide" id="export-current">Export current tournament</button><button class="ghost wide" id="report-repeat">Report a repeated movie</button>':'')+'<button class="ghost wide" id="manage-players">Manage profiles</button></div>';
+ '<label class="check-setting"><span>Selection animations</span><input id="animate-setting" type="checkbox" '+(prefs.animations?'checked':'')+'></label><div class="settings-links">'+(p?'<button class="ghost wide" id="manage-unseen">Manage unseen movies · '+Object.keys(excludedFilms(p)).length+'</button><button class="ghost wide" id="tour-history">Tournament history</button><button class="ghost wide" id="new-tour-setting">New tournament</button><button class="ghost wide" id="export-current">Export current tournament</button><button class="ghost wide" id="report-repeat">Report a repeated movie</button>':'')+'<button class="ghost wide" id="manage-players">'+(cloud?'Sign out':'Manage profiles')+'</button></div>';
  if(!dialog.open)dialog.showModal();
  dialogBody.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{prefs.appearance=btn.dataset.mode;applyTheme();settingsDialog();});
  dialogBody.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{prefs.skin=btn.dataset.skin;applyTheme();settingsDialog();});
@@ -1158,8 +1243,10 @@ if(resultTab==='champion')content=winner?'<section class="result-champion"><div 
  
 }
 function profileDialog(){
- dialogBody.innerHTML=`<h2>Who's playing?</h2><p class="muted">Play without an account. Guest progress stays in this browser.</p><button id="play-guest" class="primary wide" ${ready?'':'disabled'}>${profiles['local-guest']?'Continue as guest':'Play as guest'}</button><div class="profiles">${Object.entries(profiles).filter(([id])=>id!=='local-guest').map(([id,p])=>`<div class="profile-row"><button class="profile-option" data-profile="${esc(id)}"><b>${esc(p.name)}</b><span>${(p.game?.votes||0).toLocaleString()} battles</span></button><button class="delete-profile" data-delete-profile="${esc(id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')}</div><form id="profile-form"><label for="name">New player</label><div class="inline"><input id="name" maxlength="40" required placeholder="Enter your name" autocomplete="off"><button class="primary" ${ready?'':'disabled'}>Start</button></div></form>`;
+ if(cloud)return accountDialog("logout");
+ dialogBody.innerHTML=`<h2>Who's playing?</h2><div class="inline"><button id="account-signin">Sign in</button><button id="account-join">Create account</button></div><p class="muted">Play without an account. Guest progress stays in this browser.</p><button id="play-guest" class="primary wide" ${ready?'':'disabled'}>${profiles['local-guest']?'Continue as guest':'Play as guest'}</button><div class="profiles">${Object.entries(profiles).filter(([id])=>id!=='local-guest').map(([id,p])=>`<div class="profile-row"><button class="profile-option" data-profile="${esc(id)}"><b>${esc(p.name)}</b><span>${(p.game?.votes||0).toLocaleString()} battles</span></button><button class="delete-profile" data-delete-profile="${esc(id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')}</div><form id="profile-form"><label for="name">New local player</label><div class="inline"><input id="name" maxlength="40" required placeholder="Enter your name" autocomplete="off"><button class="primary" ${ready?'':'disabled'}>Start</button></div></form>`;
  if(!dialog.open)dialog.showModal();
+ bind('account-signin',()=>accountDialog());bind('account-join',()=>accountDialog('join'));
  dialogBody.querySelector('#play-guest').onclick=()=>{dialog.close();playGuest();};
  dialogBody.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{active=b.dataset.profile;dialog.close();resultTab='champion';useProfileTheme();save();render();});
  dialogBody.querySelectorAll('[data-delete-profile]').forEach(b=>b.onclick=()=>{const id=b.dataset.deleteProfile;const target=profiles[id];if(!target)return;if(!confirm('Delete '+target.name+' and all their saved ranking progress? This cannot be undone.'))return;delete profiles[id];if(active===id){active=null;useProfileTheme();}save();render();profileDialog();});
@@ -1171,8 +1258,8 @@ function startNew(name){active=crypto.randomUUID();profiles[active]={name,kind:'
 
 function home(){
  currentAssetGate=null;const p=profile(),resumable=p?.game?.version===2;
- set('<section class="start-screen"><div class="logo-mark start-mark">MB</div><div class="eyebrow">MOVIEBATTLE</div><h1>Group battles.<br>One favorite<span class="accent">.</span></h1><p>Pick your group winners. Crown your champion.</p><div class="inline">'+button('start',resumable?'Resume tournament':p?'New tournament':'Get started','primary large')+(p?button('switch','Switch player','ghost'):button('switch','Profiles','ghost')+button('quick-guest','Play as guest','ghost'))+'</div></section>');
- document.getElementById('start').disabled=!ready;bind('start',()=>resumable?render():p?openSetup(p):profileDialog());bind('switch',profileDialog);bind('quick-guest',playGuest);if(p){const b=document.createElement('button');b.className='ghost';b.textContent='Hall of Fame';b.onclick=hallOfFame;app.querySelector('.inline').append(b);}
+ set('<section class="start-screen"><div class="logo-mark start-mark">MB</div><div class="eyebrow">MOVIEBATTLE</div><h1>Group battles.<br>One favorite<span class="accent">.</span></h1><p>Pick your group winners. Crown your champion.</p><div class="inline">'+button('start',resumable?'Resume tournament':p?'New tournament':'Get started','primary large')+(p?button('switch',cloud?'Sign out':'Switch player','ghost'):button('switch','Sign in','ghost')+button('quick-guest','Play as guest','ghost'))+'</div></section>');
+ document.getElementById('start').disabled=!ready;bind('start',()=>resumable?render():p?openSetup(p):profileDialog());bind('switch',()=>p?profileDialog():accountDialog());bind('quick-guest',playGuest);if(p){const b=document.createElement('button');b.className='ghost';b.textContent='Hall of Fame';b.onclick=hallOfFame;app.querySelector('.inline').append(b);}
 }
 function statHTML(s,id){const st=s.stats[id],games=st.w+st.l,rate=games?Math.round(st.w/games*100):null,index=s.order.indexOf(id);return `<div class="performance"><div class="stat"><b>${st.w}</b><span>WINS</span></div><div class="stat"><b>${st.l}</b><span>LOSSES</span></div><div class="stat"><b>${rate===null?'—':rate+'%'}</b><span>WIN RATE</span></div><div class="stat"><b>${index>=0?'#'+(index+1):'—'}</b><span>RANK</span></div></div><div class="meter" aria-label="Win rate"><span style="width:${rate||0}%"></span></div>`;}
 function contender(s,m,side){return `<section class="contender ${side}"><button class="choice" data-pick="${esc(m.id)}" aria-label="Choose ${esc(m.title)}">${art(m)}<div class="choice-label"><div><h2>${esc(m.title)}</h2><span><span class="movie-year" data-year="${esc(m.id)}">${esc(m.year||media[m.id]?.value?.year||'Year unknown')}</span> · ${esc(m.source)}</span></div><div class="choice-arrow">${side==='left'?'1':'2'} <span>↗</span></div></div></button><div class="card-bottom">${credit(m)}<button class="unseen" data-unseen="${esc(m.id)}">Haven't seen</button></div></section>`;}
