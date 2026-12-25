@@ -22,7 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   }`});
   if(u.pathname.includes('/rest/v1/'))return route.fulfill({json:route.request().method()==='GET'?[]:[{revision:1}],headers:{'Access-Control-Allow-Origin':'*'}});
   if(u.hostname==='movie.test'&&['/index.html','/accounts.mjs','/player-store.mjs'].includes(u.pathname))
-    return route.fulfill({body:fs.readFileSync('.'+u.pathname),contentType:u.pathname.endsWith('html')?'text/html':'text/javascript'});
+    return route.fulfill({body:fs.readFileSync('.'+u.pathname,'utf8').replace('const emailReady=false;', 'const emailReady=true;'),contentType:u.pathname.endsWith('html')?'text/html':'text/javascript'});
   return route.fulfill({json:[]})
  })
  await p.goto('https://movie.test/index.html');
