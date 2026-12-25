@@ -20,6 +20,7 @@ export function playerStore(session) {
     const url = new URL('/rest/v1/player_state', projectUrl)
     url.searchParams.set('select', 'state,revision,updated_at')
     if (method !== 'POST') url.searchParams.set('user_id', 'eq.' + id)
+    if (method === 'GET' && revision != null) url.searchParams.set('revision', 'gt.' + revision)
     if (method === 'PATCH') url.searchParams.set('revision', 'eq.' + revision)
     const headers = { apikey: publishableKey, Authorization: 'Bearer ' + session.access_token }
     if (state) {
@@ -27,7 +28,7 @@ export function playerStore(session) {
       headers.Prefer = 'return=representation'
     }
     const response = await fetch(url, {
-      method, headers, cache: 'no-store',
+      method, headers, signal: AbortSignal.timeout(20000), cache: 'no-store',
       body: state ? JSON.stringify(method === 'POST' ? { user_id: id, state } : { state }) : undefined
     })
     if (response.status === 409) throw new SaveConflict()
@@ -39,7 +40,7 @@ export function playerStore(session) {
   }
 
   return {
-    load: () => request('GET'),
+    load: (after = null) => request('GET', undefined, after),
     // Explicit null means the initial load found no row. Never blindly upsert.
     async save(profile, revision) {
       if (profile?.kind !== 'account' || profile.userId !== id) {
@@ -51,3 +52,4 @@ export function playerStore(session) {
     }
   }
 }
+
