@@ -104,7 +104,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 <body>
 <header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header><button id="cloud-note" class="ghost wide" aria-live="polite"></button>
 <main id="app" tabindex="-1" aria-live="off"></main>
-<footer><span>MovieBattle · v25</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
+<footer><span>MovieBattle · v26</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
 <dialog id="dialog"><div id="dialog-body"></div><button id="close-dialog" class="ghost">Close</button></dialog>
 <script type="module">
 const engine=(function createEngine(){
@@ -473,6 +473,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
 let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v6-images',Object.fromEntries(Object.entries(read('mb-v5-images',{})).filter(([,c])=>c?.value?.url&&c.value.year&&c.value.year!=='unknown'))),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=0,rankFilter='',rankLimit=60;
 const decades=[2000,2010,1990,2020,1980,1970,1960,1950];
+// Enable after confirming signup and recovery-code delivery to an external mailbox.
+const emailReady=false;
 let accountApi, cloud=null;
 const cloudNote=document.getElementById('cloud-note');
 function resumeCloud(){
@@ -549,8 +551,10 @@ function accountDialog(mode='login',email='',message=''){
  const form=dialogBody.querySelector('form'),status=form.querySelector('[role=status]');
  const link=(text,action)=>{const b=document.createElement('button');b.className='ghost';b.textContent=text;b.onclick=action;dialogBody.querySelector('#account-links').append(b);};
  if(mode==='login'){
+  if(emailReady){
   link('Create account',()=>accountDialog('join'));
   link('Forgot password?',()=>{const id=form.elements.identifier.value;accountDialog('request',id.includes('@')?id:'');});
+  }else if(!message)status.textContent='New accounts and password resets are coming soon. You can play as a guest now.';
   link('Guest & local players',profileDialog);
  }else if(mode==='verify')link('Request another code',()=>accountDialog('request',email));
  if(!['login','logout','reset'].includes(mode))link('Back to sign in',()=>accountDialog());
@@ -1306,7 +1310,7 @@ if(resultTab==='champion')content=winner?'<section class="result-champion"><div 
 }
 function profileDialog(){
  if(cloud)return accountDialog("logout");
- dialogBody.innerHTML=`<h2>Who's playing?</h2><div class="inline"><button id="account-signin">Sign in</button><button id="account-join">Create account</button></div><p class="muted">Play without an account. Guest progress stays in this browser.</p><button id="play-guest" class="primary wide" ${ready?'':'disabled'}>${profiles['local-guest']?'Continue as guest':'Play as guest'}</button><div class="profiles">${Object.entries(profiles).filter(([id])=>id!=='local-guest').map(([id,p])=>`<div class="profile-row"><button class="profile-option" data-profile="${esc(id)}"><b>${esc(p.name)}</b><span>${(p.game?.votes||0).toLocaleString()} battles</span></button><button class="delete-profile" data-delete-profile="${esc(id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')}</div><form id="profile-form"><label for="name">New local player</label><div class="inline"><input id="name" maxlength="40" required placeholder="Enter your name" autocomplete="off"><button class="primary" ${ready?'':'disabled'}>Start</button></div></form>`;
+ dialogBody.innerHTML=`<h2>Who's playing?</h2><div class="inline"><button id="account-signin">Sign in</button>${emailReady?'<button id="account-join">Create account</button>':''}</div><p class="muted">Play without an account. Guest progress stays in this browser.</p><button id="play-guest" class="primary wide" ${ready?'':'disabled'}>${profiles['local-guest']?'Continue as guest':'Play as guest'}</button><div class="profiles">${Object.entries(profiles).filter(([id])=>id!=='local-guest').map(([id,p])=>`<div class="profile-row"><button class="profile-option" data-profile="${esc(id)}"><b>${esc(p.name)}</b><span>${(p.game?.votes||0).toLocaleString()} battles</span></button><button class="delete-profile" data-delete-profile="${esc(id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')}</div><form id="profile-form"><label for="name">New local player</label><div class="inline"><input id="name" maxlength="40" required placeholder="Enter your name" autocomplete="off"><button class="primary" ${ready?'':'disabled'}>Start</button></div></form>`;
  if(!dialog.open)dialog.showModal();
  bind('account-signin',()=>accountDialog());bind('account-join',()=>accountDialog('join'));
  dialogBody.querySelector('#play-guest').onclick=()=>{dialog.close();playGuest();};
