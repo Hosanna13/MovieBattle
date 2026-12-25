@@ -30,7 +30,7 @@ jobs:
       - name: Prepare static files immediately
         run: |
           mkdir -p dist
-          cp index.html original.json api-movies.json accounts.mjs player-store.mjs dist/
+          cp index.html original.json api-movies.json accounts.mjs player-store.mjs friends.mjs dist/
           if [ -s .movie-cache/api-movies.json ]; then
             cp .movie-cache/api-movies.json dist/api-movies.json
             cp .movie-cache/api-movies.json api-movies.json

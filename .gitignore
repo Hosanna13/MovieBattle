@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.agents/skills/impeccable/
+.codex/
+.impeccable/config.local.json

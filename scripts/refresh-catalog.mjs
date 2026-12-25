@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 const dest='dist';
 await fs.mkdir(dest,{recursive:true});
-for (const file of ['index.html','accounts.mjs','player-store.mjs']) await fs.copyFile(file,dest+'/'+file);
+for (const file of ['index.html','accounts.mjs','player-store.mjs','friends.mjs']) await fs.copyFile(file,dest+'/'+file);
 await fs.copyFile('original.json',dest+'/original.json');
 const catalog=new Map();
 try{

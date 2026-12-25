@@ -223,3 +223,19 @@ test('updateSessionFriends validates new hands and caps at 32 friends, and delet
   assert.equal(client.calls[1].fn, 'delete_kyf_session')
   assert.deepEqual(client.calls[1].args, { p_session_id: 'sess-1' })
 })
+
+test('Final Four scoring submits only a session ID and detects the migration version', async () => {
+  const client = mockClient({ rpcHandler: fn => ({
+    data: fn === 'get_kyf_dashboard' ? { newScoringVersion: 2 } : { alreadyScored: false },
+    error: null
+  }) })
+  const api = createFriends(client)
+  assert.equal((await api.dashboard()).newScoringVersion, 2)
+  await assert.rejects(api.completeFinalFourTournament(''), /Missing game session/)
+  await api.completeFinalFourTournament('sess-new')
+  assert.deepEqual(client.calls.at(-1), {
+    fn: 'complete_kyf_tournament_v2', args: { p_session_id: 'sess-new' }
+  })
+  const older = createFriends(mockClient())
+  assert.equal((await older.dashboard()).newScoringVersion, 1)
+})

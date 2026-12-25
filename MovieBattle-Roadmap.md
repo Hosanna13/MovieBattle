@@ -30,11 +30,11 @@
 
 Keep traditional tournaments first, with optional social play below. Support username search, requests, accept or decline, friend management and invitations.
 
-1. Generate the same five distinct movies for all invited friends. Decide how to select them and handle unfamiliar candidates before locking predictions.
-2. Allow one private pick per friend. Lock at tournament start and include all five in the draw. Keep guesses hidden through play.
-3. Reveal results after completion. Verify the result server-side, award one point per correct friend exactly once, and record streaks. No deductions. Decide how to treat restarts, abandoned games and a champion outside the five.
-4. Show only prediction points, best streak and Friends Who Know You Best. Omit accuracy, attempt totals, missed predictions and losing streaks.
-5. Notify players about requests, invitations and results. Enforce friend-only visibility and prevent clients from writing scores directly.
+1. Deal each friend four distinct movies from the host's seen catalog. Friends may swap each slot three times before choosing a replacement directly.
+2. Each friend predicts one overall champion from their four movies. Lock choices at tournament start and include all candidate films.
+3. Award 1 point per selected film reaching the main-bracket semifinals (Final Four) and 1 bonus point for the correct overall champion (5 max). Award scores only once, on the server. Existing games retain their original scoring rules.
+4. Show prediction points, best streak (consecutive games earning at least one point), and Friends Who Know You Best. Omit accuracy, attempt totals, missed-prediction totals, and losing streaks.
+5. Keep guesses private until the tournament finishes. Preserve historical points.
 
 ## Development tools
 

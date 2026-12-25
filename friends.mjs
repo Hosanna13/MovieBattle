@@ -197,6 +197,7 @@ export function createFriends(client) {
     async dashboard() {
       const data = await callRpc('get_kyf_dashboard', null, 'Could not load Know Your Friends.');
       return {
+        newScoringVersion: data?.newScoringVersion === 2 ? 2 : 1,
         me: data?.me ?? { userId: '', username: '', points: 0, bestStreak: 0 },
         friends: Array.isArray(data?.friends) ? data.friends : [],
         incomingRequests: Array.isArray(data?.incomingRequests) ? data.incomingRequests : [],
@@ -295,6 +296,11 @@ export function createFriends(client) {
     async startTournament(sessionId) {
       if (!sessionId) throw new Error('Missing game session.');
       return callRpc('start_kyf_tournament', { p_session_id: sessionId }, 'Could not start tournament.');
+    },
+
+    async completeFinalFourTournament(sessionId) {
+      if (!sessionId) throw new Error('Missing game session.');
+      return callRpc('complete_kyf_tournament_v2', { p_session_id: sessionId }, 'Could not reveal Final Four points.');
     },
 
     async completeTournament(sessionId, champion, overallChampionTitle = '', rankedMovieIds = []) {

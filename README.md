@@ -23,3 +23,22 @@ GitHub Pages can serve the repository directly from main. To prebuild the supple
 Serve locally with `python3 -m http.server 8000`. Run `node scripts/refresh-catalog.mjs` to generate the production build in `dist/`.
 
 Sources: [Wikidata](https://www.wikidata.org/) and [Wikimedia Commons](https://commons.wikimedia.org/).
+
+
+## Know Your Friends scoring update
+
+Apply Supabase migrations in order, including `supabase/migrations/006_kyf_final_four_scoring.sql`. New friend games award +1 per selected movie reaching the main-bracket semifinals, and +1 for correctly predicting the overall champion (maximum 5). Existing sessions keep their original rules. The client pauses new-game creation until the migration is available.
+
+Run `npm test` for the JavaScript suite, and `npm run test:sql` after `npm install` for a disposable local PostgreSQL scoring integration test. The SQL test does not connect to Supabase.
+
+## Design checks
+
+Impeccable is configured for this project; `PRODUCT.md` captures the confirmed product direction. In your local Codex checkout, install the project skill and enable its checks:
+
+```sh
+npx impeccable install --providers=codex --scope=project --yes
+npx impeccable hooks on
+npx impeccable doctor --json
+```
+
+Trust the project hooks in Codex Settings if prompted. Preserve the current visual identity in narrow UI changes.
