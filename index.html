@@ -90,7 +90,7 @@ let profiles=get('mb-profiles-v1',{}), current=get('mb-current-v1',null), import
 const p=()=>profiles[current];
 function save(){try{localStorage.setItem('mb-profiles-v1',JSON.stringify(profiles));localStorage.setItem('mb-current-v1',JSON.stringify(current));localStorage.setItem('mb-import-v1',JSON.stringify(imported));localStorage.setItem('mb-api-cache-v1',JSON.stringify(api));}catch{storageWarning=true;document.querySelector('#source-note').textContent='Device storage unavailable — progress may not be saved.';}}
 function updateCatalog(){catalog=mergeMovies(base,imported,api);}
-function safePoster(url){try{const u=new URL(url);return u.protocol==='https:'&&['image.tmdb.org','commons.wikimedia.org','upload.wikimedia.org'].includes(u.hostname)?u.href:'';}catch{return '';}}
+function safePoster(url){try{const u=new URL(url);return u.protocol==='https:'&&['commons.wikimedia.org','upload.wikimedia.org'].includes(u.hostname)?u.href:'';}catch{return '';}}
 function poster(m){let hash=0;for(const c of m.title)hash=(hash*31+c.charCodeAt(0))|0;const h=Math.abs(hash)%360;const src=safePoster(m.poster);return `<div class="poster" style="--a:hsl(${h} 30% 32%);--b:hsl(${h} 38% 11%)"><span class="fallback-title">${esc(m.title)}</span>${src?`<img loading="lazy" alt="" src="${esc(src)}">`:''}</div>`;}
 function card(m,selected=false,side=''){return `<button class="movie ${selected?'selected':''}" data-${side?'vote':'select'}="${esc(side||m.id)}" aria-label="${side?'Choose ':selected?'Remove ':'Select '}${esc(m.title)}" ${side?'':`aria-pressed="${selected}"`}>${side?'':`<span class="check">${selected?'✓':'+'}</span>`}${poster(m)}<span class="movie-meta"><strong>${esc(m.title)}</strong><small>${esc(m.year||m.source||'Film')}</small></span></button>`;}
 function scrollTop(){window.scrollTo({top:0,behavior:'instant'});}
@@ -115,7 +115,7 @@ function importDialog(){
 const genres=['all','selected','original','api'];
 function catalogScreen(){
  const sel=new Set(p().selected.map(m=>m.id));
- const filtered=(filter==='selected'?mergeMovies(p().selected):catalog).filter(m=>(filter==='all'||filter==='selected'||(filter==='original'&&m.source==='Original catalog')||(filter==='api'&&['TMDB','Wikidata'].includes(m.source)))&&normalize(m.title+' '+m.year).includes(normalize(search)));
+ const filtered=(filter==='selected'?mergeMovies(p().selected):catalog).filter(m=>(filter==='all'||filter==='selected'||(filter==='original'&&m.source==='Original catalog')||(filter==='api'&&m.source==='Wikidata'))&&normalize(m.title+' '+m.year).includes(normalize(search)));
  setContent(`<div class="section-head"><div><div class="eyebrow">Choose favorites</div><h2>What movies do you love?</h2><p>Select only films you genuinely love, not every film you've seen.</p></div>${btn('add','+ Add movies','quiet')}</div><div class="toolbar"><input id="search" value="${esc(search)}" placeholder="Search movies by title or year…" aria-label="Search the catalog"><button id="online" ${loading?'disabled':''}>${loading?'Searching…':'Search online'}</button><button id="discover" ${loading?'disabled':''}>Discover more</button></div><div class="filters">${genres.map(f=>`<button data-filter="${f}" class="filter ${filter===f?'active':''}">${{all:'All movies',selected:'My picks',original:'Original catalog',api:'API movies'}[f]}</button>`).join('')}</div><div id="status" role="status">${esc(status||filtered.length+' movies · '+catalog.length+' in catalog')}</div><div class="catalog">${filtered.slice(0,page*48).map(m=>card(m,sel.has(m.id)||p().selected.some(s=>normalize(s.title)===normalize(m.title)&&(!s.year||!m.year||s.year===m.year)))).join('')}</div>${filtered.length===0?'<div class="empty">No matches. Try searching online or adding a movie manually.</div>':''}${filtered.length>page*48?`<div style="text-align:center;margin:22px">${btn('more','Load more movies')}</div>`:''}<div class="sticky"><div><strong>${p().selected.length}</strong> <span>favorites selected</span></div><button id="continue" class="primary" ${p().selected.length<2?'disabled':''}>Continue to battles →</button></div>`);
  bind('add',importDialog);bind('more',()=>{page++;catalogScreen();});
  bind('continue',()=>{if(p().selected.length>=2)go('setup');});
@@ -123,7 +123,7 @@ function catalogScreen(){
  document.getElementById('search').onkeydown=e=>{if(e.key==='Enter')onlineSearch();};
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;page=1;status='';render();});
  document.querySelectorAll('[data-select]').forEach(b=>b.onclick=()=>{const m=mergeMovies(p().selected,catalog).find(x=>x.id===b.dataset.select)||catalog.find(x=>x.id===b.dataset.select);if(!m)return;const i=p().selected.findIndex(s=>s.id===m.id||(normalize(s.title)===normalize(m.title)&&(!s.year||!m.year||s.year===m.year)));if(i>=0)p().selected.splice(i,1);else p().selected.push(m);save();catalogScreen();});
- bind('online',onlineSearch);bind('discover',discoverMore);
+ bind('online',onlineSearch);bind('discover',()=>discoverMore(false));
 }
 async function wiki(params){
  const url=new URL('https://www.wikidata.org/w/api.php');Object.entries({...params,format:'json',origin:'*'}).forEach(([k,v])=>url.searchParams.set(k,v));
@@ -141,10 +141,33 @@ async function onlineSearch(){
  }catch{status='Online search failed. Try again or add the film manually.';}finally{loading=false;render();}
 }
 const decades=[2000,2010,1990,2020,1980,1970,1960,1950];let decadeIndex=0;
-async function discoverMore(){
- loading=true;const decade=decades[decadeIndex++%decades.length];status='Discovering popular films from the '+decade+'s…';render();
- const query=`SELECT ?film ?filmLabel (YEAR(MIN(?date)) AS ?year) (MAX(?links) AS ?popularity) WHERE { ?film wdt:P31 wd:Q11424; wdt:P577 ?date; wdt:P345 ?imdb; wikibase:sitelinks ?links . FILTER(?date >= "${decade}-01-01T00:00:00Z"^^xsd:dateTime && ?date < "${decade+10}-01-01T00:00:00Z"^^xsd:dateTime && ?links >= 30) SERVICE wikibase:label {bd:serviceParam wikibase:language "en".} } GROUP BY ?film ?filmLabel ORDER BY DESC(?popularity) LIMIT 120`;
- try{const url='https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(query);const r=await fetch(url,{headers:{Accept:'application/sparql-results+json'},signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('API error');const j=await r.json();const rows=j.results.bindings.map(b=>({id:'wd:'+b.film.value.split('/').pop(),title:b.filmLabel.value,year:b.year.value,source:'Wikidata'})).filter(m=>!/^Q\d+$/.test(m.title));api=mergeMovies(api,rows);save();updateCatalog();filter='api';search='';page=1;status=rows.length+' API films loaded from the '+decade+'s.';}catch{status='Discovery timed out. Try another decade, search a title, or add a film manually.';}finally{loading=false;render();}
+async function decadeMovies(decade){
+ const query=`SELECT ?film ?title (YEAR(MIN(?date)) AS ?year) (MAX(?links) AS ?popularity) WHERE {
+ VALUES ?kind {wd:Q11424 wd:Q202866}
+ ?film wdt:P31 ?kind; wdt:P577 ?date; wdt:P345 ?imdb; wikibase:sitelinks ?links; rdfs:label ?title.
+ FILTER(LANG(?title)="en" && ?date >= "${decade}-01-01T00:00:00Z"^^xsd:dateTime && ?date < "${decade+10}-01-01T00:00:00Z"^^xsd:dateTime && ?date <= NOW() && ?links >= 30)
+ } GROUP BY ?film ?title ORDER BY DESC(?popularity) LIMIT 180`;
+ for(const host of ['https://query-next.wikidata.org/sparql','https://query.wikidata.org/sparql']){
+  try{
+   const u=new URL(host);u.searchParams.set('query',query);u.searchParams.set('format','json');u.searchParams.set('timeout','20s');
+   const r=await fetch(u,{headers:{Accept:'application/sparql-results+json'},signal:AbortSignal.timeout(24000)});
+   if(!r.ok)continue;
+   const j=await r.json();
+   return j.results.bindings.map(b=>({id:'wd:'+b.film.value.split('/').pop(),title:b.title.value,year:b.year.value,source:'Wikidata'})).filter(m=>!/^Q\d+$/.test(m.title));
+  }catch{}
+ }
+ throw Error('Wikidata unavailable');
+}
+async function discoverMore(quiet=false){
+ if(loading)return;
+ loading=true;const decade=decades[decadeIndex++%decades.length];
+ if(!quiet){status='Discovering films from the '+decade+'s…';render();}
+ try{
+  const rows=await decadeMovies(decade);
+  api=mergeMovies(api,rows);updateCatalog();save();
+  if(!quiet){filter='api';search='';page=1;status=rows.length+' online films loaded from the '+decade+'s.';}
+ }catch{if(!quiet)status='Discovery timed out. Try another decade, search a title, or add a film manually.';}
+ finally{loading=false;if(p()?.screen==='catalog')render();}
 }
 function setup(){
  const n=p().selected.length;
@@ -614,8 +637,9 @@ async function init(){
   }
 ]
 ),read('./api-movies.json')]);base=mergeMovies(original,starter);api=mergeMovies(remote,api);updateCatalog();
- if(remote.length||original.some(m=>m.poster))document.querySelector('#source-note').innerHTML='<a href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" style="width:82px;vertical-align:middle;margin-right:8px"></a> This product uses the TMDB API but is not endorsed or certified by TMDB. Supplemental search: Wikidata.';
+ document.querySelector('#source-note').innerHTML='Additional movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>.';
  render();
+ if(api.length===0)discoverMore(true);
 }
 init();
 
