@@ -15,6 +15,10 @@ Configure a verified sender in Authentication → Emails → SMTP Settings. Stor
 
 Use an external test mailbox to verify confirmation, username and email login, incorrect and expired recovery codes, successful reset, old password rejection and code reuse rejection. Verify player isolation with a second account and save conflicts in two tabs. Account sessions stay in memory and require login after reload. Guest and named local profiles remain in browser storage.
 
+## Know Your Friends (V2)
+
+Apply `supabase/migrations/003_know_your_friends.sql` after `001_player_state.sql` and `002_usernames.sql` to enable signed-in friend search, requests, private 5-movie predictions, server-verified scoring, streaks, and notifications. Direct table writes are revoked; all actions execute through `security definer` RPCs.
+
 ## Automated checks
 
-Run `node --test player-store.test.mjs`. With Playwright and Chromium installed, run `node tests/accounts.cjs` from the repository root. The mobile smoke test mocks the Supabase SDK and network responses. It does not send mail or verify live service configuration.
+Run `node --test player-store.test.mjs cloud-sync.test.mjs tournament.test.mjs friends.test.mjs`. With Playwright and Chromium installed, run `node tests/accounts.cjs` from the repository root. The mobile smoke test mocks the Supabase SDK and network responses. It does not send mail or verify live service configuration.

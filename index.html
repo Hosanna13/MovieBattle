@@ -34,23 +34,24 @@ h1,h2,h3{letter-spacing:-.035em}h1{font-weight:750}h2{font-weight:720}
 .minimal-progress{max-width:740px;margin:0 auto 18px}.minimal-progress .progress-track{height:3px;background:var(--line);margin:4px 0 8px}.minimal-progress .progress-track span{background:var(--accent);border-radius:8px}
 .progress-details{color:var(--muted);font-size:12px}
 .minimal-heading{text-align:center;margin:20px 0 22px}.minimal-heading h1{font-size:clamp(22px,3.5vw,32px);font-weight:690}
-.battle-grid{gap:20px;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.contender{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:none;color:var(--panel-ink);transition:opacity .18s,border-color .18s,box-shadow .18s,transform .18s}
+.battle-grid{gap:20px;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.contender{display:flex;flex-direction:column;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:none;color:var(--panel-ink);transition:opacity .18s,border-color .18s,box-shadow .18s,transform .18s}
 .contender.left,.contender.right{--side:var(--accent)}
-.choice{width:100%;display:block;color:var(--panel-ink);padding:0;border:0;border-radius:0;background:transparent}
-.choice .art{display:block;width:100%;min-width:100%;max-width:100%;aspect-ratio:2/3;max-height:min(57vh,620px);position:relative}
+.choice{width:100%;flex:1;display:flex;flex-direction:column;align-items:stretch;color:var(--panel-ink);padding:0;border:0;border-radius:0;background:transparent}
+.choice .art{flex:none;display:block;width:100%;min-width:100%;max-width:100%;aspect-ratio:2/3;max-height:min(57vh,620px);position:relative}
 .choice .art img{width:100%;height:100%;inset:0;object-fit:cover;object-position:center;background:var(--panel)}
 .choice .art .title-art{height:100%;color:#fff}
 .choice:hover{background:transparent;color:var(--panel-ink)}
 .choice:hover .art img{transform:none}
 .choice:hover .choice-label{background:color-mix(in srgb,var(--accent) 15%,var(--panel));color:var(--panel-ink)}
 .choice:hover .choice-label span{color:var(--muted)}
-.choice-label{padding:13px 14px;min-height:70px;gap:6px;color:var(--panel-ink)}
-.choice-label h2{font-size:clamp(16px,2.1vw,23px);font-weight:700;letter-spacing:-.035em}
+.choice-label{flex:1;width:100%;padding:13px 14px;min-height:84px;gap:8px;align-items:flex-start;color:var(--panel-ink)}
+.choice-label>div{min-width:0;flex:1}
+.choice-label h2{font-size:clamp(16px,2.1vw,23px);font-weight:700;letter-spacing:-.035em;line-height:1.15}
 .choice-label span{font-size:12px;color:var(--muted);margin-top:6px}
-.pick-key{color:var(--muted);font-size:14px;border:1px solid var(--line);border-radius:5px;padding:4px 8px}
-.versus{font-style:normal;transform:translate(-50%,-50%);width:37px;height:37px;background:var(--bg);color:var(--muted);border:1px solid var(--line);box-shadow:none;font-size:12px;top:42%}
-.card-bottom{padding:7px 11px;border-color:var(--line);min-height:38px}
+.pick-key{flex:none;color:var(--muted);font-size:14px;border:1px solid var(--line);border-radius:5px;padding:4px 8px;margin-top:2px}
+.versus{font-style:normal;transform:translate(-50%,-50%);width:37px;height:37px;background:var(--bg);color:var(--muted);border:1px solid var(--line);box-shadow:none;font-size:12px;top:40%}
+.card-bottom{flex:none;margin-top:auto;padding:7px 11px;border-color:var(--line);min-height:46px}
 .credit{font-size:9px;color:var(--muted)}.unseen{font-size:11px;padding:5px 7px;color:var(--muted);border:0;background:transparent}
 .unseen:hover{color:var(--ink);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
 .controls{gap:10px;margin-top:20px}.controls button.ghost{font-size:13px;padding:8px 13px;border:0;color:var(--muted)}
@@ -74,15 +75,16 @@ h1,h2,h3{letter-spacing:-.035em}h1{font-weight:750}h2{font-weight:720}
 .champion-poster{width:min(215px,60vw);border:2px solid var(--accent);border-radius:12px;overflow:hidden}
 .champion-poster .art{aspect-ratio:2/3}.result-champion h1{font-size:clamp(28px,5vw,48px)}
 .result-champion .eyebrow{margin:0;color:var(--accent);font-weight:800}
-.finalist-podium{max-width:680px;margin:0 auto 20px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
-.podium-card{background:var(--panel);color:var(--panel-ink);border-color:var(--line);box-shadow:none}.podium-rank{background:var(--accent);color:var(--on-accent);font-size:10px}
+.finalist-podium{max-width:680px;margin:0 auto 20px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));align-items:stretch}
+.podium-card{display:flex;flex-direction:column;height:100%;background:var(--panel);color:var(--panel-ink);border-color:var(--line);box-shadow:none}.podium-rank{background:var(--accent);color:var(--on-accent);font-size:10px}
 .result-heading{margin:22px 0 10px}.tour-bracket{grid-template-columns:repeat(var(--columns,4),minmax(150px,1fr));gap:12px}
 .tour-match,.group-results{background:var(--panel);border-color:var(--line);color:var(--panel-ink)}
 .tour-team.win{background:color-mix(in srgb,var(--accent) 20%,var(--panel));color:var(--panel-ink);font-weight:750}
 .tour-team.out{color:var(--muted)}.tour-round h3{color:var(--muted)}
 .group-results{border:1px solid var(--line);border-radius:12px;padding:15px;margin:0}
 .tour-table .qual{color:var(--panel-ink);font-weight:800}.tour-table th,.tour-table td{border-color:var(--line)}
-dialog{background:var(--panel);color:var(--panel-ink);border-color:var(--line);border-radius:15px;padding:22px;max-height:88vh;overflow:auto;box-shadow:0 12px 70px #0003}
+dialog{background:var(--panel);color:var(--panel-ink);border-color:var(--line);border-radius:18px;padding:22px;max-height:88vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none;box-shadow:0 12px 70px #0003}
+dialog::-webkit-scrollbar{display:none}
 dialog::backdrop{background:#0005;backdrop-filter:blur(2px)}
 dialog label{color:var(--panel-ink);font-weight:700;margin-top:15px}
 input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
@@ -97,17 +99,352 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 .archive-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.archive-row button{font-size:11px;padding:7px 10px}
 .format-options{display:grid;gap:9px;margin-bottom:14px}.format-option{display:flex;flex-direction:column;text-align:left;gap:5px;padding:13px}.format-option span,.format-option small{color:var(--muted);font-size:12px;font-weight:500}.format-option small{font-size:10px}
 .profile-option,.profile-row,.delete-profile{color:var(--panel-ink);background:var(--panel);border-color:var(--line)}
-@media(max-width:600px){.top{height:58px}.head-right{gap:7px}.logo{font-size:18px}.player-name{font-size:11px}main{padding:16px 10px 30px}.minimal-heading{margin:16px 0}.minimal-heading h1{font-size:22px}.battle-grid{gap:9px}.choice .art{max-height:none;aspect-ratio:2/3}.choice-label{padding:9px;min-height:65px}.choice-label h2{font-size:16px}.choice-label span{font-size:10px}.pick-key{display:none}.versus{width:27px;height:27px;font-size:10px}.card-bottom{padding:5px;min-height:32px;gap:3px}.credit{font-size:7px;max-width:50%}.unseen{font-size:10px;padding:4px}.controls{margin-top:14px;gap:4px}.controls button.ghost{font-size:12px}.skin-grid{grid-template-columns:repeat(2,1fr)}.tour-summary{grid-template-columns:1fr}.result-tabs button{font-size:11px}.results-header{font-size:11px}.keyhint{display:none}}
-.setup-select{display:block;width:100%;padding:12px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--line);border-radius:9px;font:inherit}.setup-preview{padding:14px 0;font-size:13px;line-height:1.55;color:var(--muted)}.setup-preview strong{color:var(--panel-ink)}.setup-preview small{display:block;color:var(--muted)}#skip-both{border:1px solid var(--line);white-space:nowrap}.tie-feedback{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}.asset-check{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;max-width:600px;margin:auto;padding:30px 10px}.asset-check p{color:var(--muted);line-height:1.5}.asset-spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:asset-spin .9s linear infinite}@keyframes asset-spin{to{transform:rotate(360deg)}}.minimal-game .title-art,.winner-reveal .title-art{visibility:hidden}.podium-card:has(>h3):not(:has(.art)){padding:24px;min-height:96px}.podium-card:has(>h3):not(:has(.art)) .podium-rank{position:static;display:inline-block;margin-bottom:10px}.repeat-report{margin-bottom:16px}.repeat-report .check-setting{margin:0}#cloud-note{display:block;margin:0 auto;padding:7px 12px;font-size:12px;color:var(--ink);border:0}.player-name{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cloud-note:empty{display:none}#account-form input{display:block;width:100%;margin:7px 0 16px}#account-links{margin:14px 0;flex-wrap:wrap}#account-form [role=status]{overflow-wrap:anywhere;color:var(--ink)}
+@media(max-width:600px){.top{height:58px}.head-right{gap:7px}.logo{font-size:18px}.player-name{font-size:11px}main{padding:16px 10px 30px}.minimal-heading{margin:16px 0}.minimal-heading h1{font-size:22px}.battle-grid{gap:9px;align-items:stretch}.choice .art{max-height:none;aspect-ratio:2/3}.choice-label{padding:10px 10px 12px;min-height:92px;align-items:flex-start}.choice-label h2{font-size:15px;line-height:1.2}.choice-label span{font-size:11px;margin-top:4px}.pick-key{display:none}.versus{width:27px;height:27px;font-size:10px;top:35%}.card-bottom{padding:6px;min-height:48px;gap:3px}.credit{font-size:7px;max-width:50%}.unseen{font-size:13px;padding:6px 4px;width:100%}.controls{margin-top:14px;gap:4px}.controls button.ghost{font-size:12px}.skin-grid{grid-template-columns:repeat(2,1fr)}.tour-summary{grid-template-columns:1fr}.result-tabs button{font-size:11px}.results-header{font-size:11px}.keyhint{display:none}}
+.setup-select{display:block;width:100%;padding:12px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--line);border-radius:9px;font:inherit}.setup-preview{padding:14px 0;font-size:13px;line-height:1.55;color:var(--muted)}.setup-preview strong{color:var(--panel-ink)}.setup-preview small{display:block;color:var(--muted)}#skip-both{border:1px solid var(--line);white-space:nowrap}.tie-feedback{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}.asset-check{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;max-width:600px;margin:auto;padding:30px 10px}.asset-check p{color:var(--muted);line-height:1.5}.asset-spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:asset-spin .9s linear infinite}@keyframes asset-spin{to{transform:rotate(360deg)}}.minimal-game .title-art,.winner-reveal .title-art{visibility:hidden}.podium-card:has(>h3):not(:has(.art)){padding:24px;min-height:96px}.podium-card:has(>h3):not(:has(.art)) .podium-rank{position:static;display:inline-block;align-self:flex-start;margin-bottom:10px}.repeat-report{margin-bottom:16px}.repeat-report .check-setting{margin:0}#cloud-note{display:block;margin:0 auto;padding:7px 12px;font-size:12px;color:var(--ink);border:0}.player-name{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cloud-note:empty{display:none}#account-form input{display:block;width:100%;margin:7px 0 16px}#account-links{margin:14px 0;flex-wrap:wrap}#account-form [role=status]{overflow-wrap:anywhere;color:var(--ink)}
 
-#header-account{white-space:nowrap;flex-shrink:0;font-size:12px;padding:8px 10px}.head-right{min-width:0}.logo{flex-shrink:0}@media(max-width:600px){.head-right{gap:5px}.head-right .player-name{display:none}.top{padding:0 10px}.logo{font-size:17px}.head-right #header-account{padding:8px;font-size:12px}}
+#header-account,#how,#header-friends{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex-shrink:0;height:36px;min-height:36px;padding:0 11px;font-size:.84rem;line-height:1;border-radius:9px}.head-right{min-width:0;display:flex;align-items:center;gap:8px}.logo{flex-shrink:0}#settings.settings-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px;padding:0!important;font-size:20px;line-height:1}@media(max-width:600px){.top{padding:0 10px;gap:6px;flex-wrap:nowrap}.head-right{gap:5px}.head-right .player-name{display:none}.logo{font-size:16px}#header-account,#how,#header-friends{height:32px;min-height:32px;padding:0 8px;font-size:.76rem}#settings.settings-icon{width:32px;height:32px;min-height:32px;font-size:18px}}
+.setup fieldset{border:0;margin:0;padding:0}
+.setup legend,.setup label,.setup p,.setup button,#guide p,#guide button{font-size:1rem;line-height:1.45}
+.setup>p{margin:10px 0 16px;color:var(--muted)}
+.setup label{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;font-weight:650}
+.setup label:has(:checked),.practice button[aria-pressed=true]{border-color:var(--panel-ink);box-shadow:inset 5px 0 var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.setup small{display:block;font-size:.95rem;font-weight:400;color:var(--muted)}
+.setup input[type=radio]{flex:none;min-width:0;width:21px;height:21px;margin:0;accent-color:var(--panel-ink)}
+.setup select{width:36%;margin-left:auto;color:var(--panel-ink)}
+.setup button{min-height:48px}
+.setup-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 18px;border-radius:13px;background:color-mix(in srgb,var(--ink) 6%,var(--panel));border:1px solid var(--line)}
+.setup-switch button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:8px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:.94rem;font-weight:700;line-height:1.2}
+.setup-switch button small{font-size:.76rem;font-weight:500;color:inherit;opacity:.82}
+.setup-switch button[aria-selected=true]{background:var(--panel-ink);color:var(--panel);border-color:var(--panel-ink);box-shadow:0 2px 8px #0002}
+.setup-switch button[aria-selected=true] small{opacity:.88}
+.setup-switch button:hover:not([aria-selected=true]){background:color-mix(in srgb,var(--panel-ink) 8%,transparent);border-color:transparent;color:var(--panel-ink)}
+#setup-preview{margin:14px 0;font-weight:700;color:var(--panel-ink)}
+#setup-help{margin-top:8px}
+.setup .format-options button{width:100%;text-align:left;padding:13px 14px}
+#guide,#kyf-guide{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,580px);max-width:100%;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 22px calc(15px + env(safe-area-inset-bottom))}
+#guide h3,#kyf-guide h3{font-size:1.12rem;margin-top:16px}
+#kyf-guide p,#kyf-guide button{font-size:1rem;line-height:1.45}
+.guide-head,.practice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guide-head{position:sticky;top:0;background:var(--panel);padding:14px 0;border-bottom:1px solid var(--line);z-index:1}
+#guide .guide-head button,#kyf-guide .guide-head button{font-size:28px;padding:0;width:46px;height:46px;border:0;background:transparent;color:var(--panel-ink)}
+.practice button{flex:1;min-height:68px;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) #guide[open],:root:not([data-motion="off"]) #kyf-guide[open]{animation:rise .23s ease-out}@keyframes rise{from{transform:translateY(100%)}}}
+.contender .card-bottom{flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:6px;padding:6px 8px}
+.contender .unseen{flex:1;min-width:0;width:auto;font-size:.92rem;min-height:40px;white-space:normal}
+.contender .info-btn{flex:none;width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;display:grid;place-items:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:16px;line-height:1;color:var(--muted);border:1px solid var(--line);background:transparent}
+.contender .info-btn:hover{color:var(--panel-ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.info-card-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:11px;background:color-mix(in srgb,var(--ink) 6%,var(--panel));border:1px solid var(--line)}
+.info-card-tabs button{padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:.86rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info-card-tabs button[aria-selected=true]{background:var(--panel-ink);color:var(--panel)}
+.info-hero{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}
+.info-poster{width:96px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.info-poster .art{aspect-ratio:2/3}
+.info-meta h2{font-size:1.25rem;line-height:1.15;margin:0 0 6px}
+.info-year{display:inline-block;font-size:.86rem;font-weight:700;color:var(--muted)}
+.info-summary{font-size:.95rem;line-height:1.55;color:var(--panel-ink);margin:0 0 8px!important}
+.footer-credits{border:0;background:transparent;padding:0;font:inherit;color:inherit;text-decoration:underline;font-weight:inherit}
+.footer-credits:hover:not(:disabled){background:transparent;border:0;color:var(--ink)}
+.dialog-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.dialog-section{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.dialog-section>p{margin:0 0 12px}
+#save-to-account{margin-top:8px}
+.flow-steps{display:grid;gap:10px;margin:12px 0 6px}
+.flow-card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--ink) 3%,var(--panel))}
+.flow-card-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.flow-num{width:24px;height:24px;border-radius:7px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:.82rem;font-weight:800;flex:none}
+.flow-card-head b{font-size:.98rem;color:var(--panel-ink)}
+.flow-card-head span{margin-left:auto;font-size:.78rem;color:var(--muted);font-weight:600}
+.flow-diagram{display:block;width:100%;height:auto;margin:4px 0 8px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.flow-card p{margin:0!important;font-size:.92rem!important;color:var(--muted);line-height:1.45}
+.flow-arrow{text-align:center;color:var(--muted);font-size:14px;line-height:1;margin:-4px 0}
+.guide-cta{margin:18px 0 6px}
+.setup-choice-visual{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.setup-choice-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.setup-choice-meta b{font-size:1rem;color:var(--panel-ink)}
+.setup-choice-meta small{font-size:.86rem;color:var(--muted);font-weight:400}
+.mini-groups{display:grid;grid-template-columns:repeat(var(--cols,4),10px);gap:3px;flex:none;padding:6px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));border:1px solid var(--line)}
+.mini-groups i{display:block;width:10px;height:13px;border-radius:2px;background:var(--accent)}
+.size-bar-wrap{display:flex;align-items:center;gap:6px;flex:none}
+.size-bar{width:64px;height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.size-bar span{display:block;height:100%;background:var(--accent);border-radius:999px}
+.guided-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0 0 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--accent) 10%,var(--panel));font-size:.9rem;color:var(--panel-ink)}
+.guided-banner strong{font-size:.95rem}
+.setup label .mini-groups{margin-left:auto}
+[hidden]{display:none!important}
+.head-left{display:flex;align-items:center;gap:10px;min-width:0}
+#header-friends[aria-current="page"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel));color:var(--panel-ink)}
+.kyf-page{max-width:960px;margin:0 auto}
+.kyf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.kyf-head h1{font-size:clamp(26px,4vw,38px);margin-top:4px}
+.kyf-head p{color:var(--muted);margin-top:6px;font-size:.95rem}
+.kyf-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kyf-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;margin:0 0 20px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,var(--panel));border:1px solid var(--line)}
+.kyf-tabs button{min-height:42px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kyf-tabs button[aria-selected="true"]{background:var(--panel-ink);color:var(--panel);border-color:var(--panel-ink)}
+.kyf-tabs button:hover:not([aria-selected="true"]){color:var(--panel-ink);background:color-mix(in srgb,var(--panel-ink) 7%,transparent);border-color:transparent}
+.kyf-record-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--panel-ink);padding:20px 22px;margin-bottom:20px}
+.kyf-record-title{font-size:1.08rem;font-weight:750;margin-bottom:14px;color:var(--panel-ink)}
+.kyf-record-metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.kyf-record-metric span{display:block;font-size:.84rem;color:var(--muted);margin-bottom:4px}
+.kyf-record-metric strong{display:block;font-size:clamp(24px,4vw,32px);font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--panel-ink)}
+.kyf-record-sub{font-size:.96rem;font-weight:750;margin-bottom:10px;color:var(--panel-ink)}
+.kyf-knows-list{display:grid;gap:4px}
+.kyf-knows-row{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:.94rem}
+.kyf-knows-rank{min-width:24px;color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600;font-size:.9rem}
+.kyf-avatar{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--panel-ink) 8%,var(--panel));color:var(--panel-ink);display:grid;place-items:center;font-weight:750;font-size:.86rem;flex:none;text-transform:uppercase}
+.kyf-knows-name{flex:1;min-width:0;font-weight:700;color:var(--panel-ink);overflow-wrap:anywhere}
+.kyf-guest-gate{max-width:560px;margin:20px auto;text-align:left}
+.kyf-guest-gate h2{font-size:1.35rem;margin:6px 0 8px}
+.kyf-guest-gate p{color:var(--muted);line-height:1.5;margin-bottom:16px}
+.kyf-picker-search{width:100%;margin:8px 0 12px}
+.kyf-picker-list{display:grid;gap:6px;max-height:52vh;overflow:auto;padding-right:2px;margin-bottom:10px}
+.kyf-picker-item{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--panel-ink);text-align:left}
+.kyf-picker-item:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.kyf-section-title{font-size:1.05rem;font-weight:750;margin:22px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kyf-section-title:first-child{margin-top:0}
+.kyf-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--panel-ink);padding:18px;margin-bottom:14px}
+.kyf-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.kyf-card-head h3{font-size:1.08rem;line-height:1.25}
+.kyf-meta{font-size:.84rem;color:var(--muted);margin-top:3px}
+.kyf-status-text{font-size:.82rem;font-weight:700;color:var(--panel-ink);white-space:nowrap}
+.kyf-movies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.kyf-movie{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+.kyf-movie.picked{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.kyf-movie.winner{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.kyf-movie-pick{display:flex;flex-direction:column;flex:1;width:100%;padding:0;border:0;border-radius:0;background:transparent;text-align:left;color:var(--panel-ink)}
+.kyf-movie-pick:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 10%,var(--panel));border:0}
+.kyf-movie .art{aspect-ratio:2/3;width:100%}
+.kyf-movie .title-art{padding:10px;gap:4px}
+.kyf-movie .title-art strong{font-size:13px}
+.kyf-movie .title-art span{font-size:9px}
+.kyf-movie-label{padding:8px 9px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:3px}
+.kyf-movie-label b{font-size:.84rem;line-height:1.2;display:block;overflow-wrap:anywhere}
+.kyf-movie-label span{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.kyf-movie-foot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 7px;border-top:1px solid var(--line)}
+.kyf-movie-foot .kyf-mini-btn{flex:1;min-width:0;min-height:32px;padding:4px 6px;font-size:.75rem;border-radius:7px;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.kyf-movie-foot .kyf-mini-btn:hover:not(:disabled){color:var(--panel-ink);border-color:var(--accent)}
+.kyf-movie-foot .kyf-mini-btn.flagged{color:var(--panel-ink);border-color:var(--panel-ink);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.kyf-movie-foot .info-btn{flex:none;width:28px;height:28px;min-height:28px;border-radius:50%;padding:0;display:grid;place-items:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:13px;line-height:1;color:var(--muted);border:1px solid var(--line);background:transparent}
+.kyf-movie-foot .info-btn:hover{color:var(--panel-ink);border-color:var(--accent)}
+.kyf-flag-note{font-size:.73rem;color:var(--muted);padding:0 9px 6px}
+.kyf-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.kyf-list{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;margin-bottom:14px}
+.kyf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:.92rem}
+.kyf-row:last-child{border-bottom:0}
+.kyf-row-main{min-width:0;flex:1}
+.kyf-row-main strong{display:block;overflow-wrap:anywhere;color:var(--panel-ink)}
+.kyf-row-main small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.kyf-row-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.kyf-row-actions button{min-height:36px;padding:6px 12px;font-size:.84rem}
+.kyf-search-form{display:flex;gap:8px;margin-bottom:14px}
+.kyf-search-form input{flex:1;min-width:0}
+.kyf-num{font-variant-numeric:tabular-nums;font-weight:750;color:var(--panel-ink);white-space:nowrap}
+.kyf-reveal{margin:24px auto 0;max-width:680px;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px}
+.kyf-reveal h2{font-size:1.15rem;margin-bottom:4px}
+.kyf-builder-list{display:grid;gap:8px;margin:10px 0 14px}
+.kyf-builder-item{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.kyf-builder-thumb{width:40px;flex:none;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.kyf-builder-thumb .art{aspect-ratio:2/3}
+.kyf-builder-thumb .title-art{padding:3px}
+.kyf-builder-thumb .title-art strong{font-size:8px}
+.kyf-builder-thumb .title-art span{display:none}
+.kyf-builder-meta{flex:1;min-width:0}
+.kyf-builder-meta b{display:block;font-size:.9rem;line-height:1.2;overflow-wrap:anywhere}
+.kyf-builder-meta small{color:var(--muted);font-size:.78rem}
+.kyf-friend-picker{display:grid;gap:6px;margin:8px 0 14px;max-height:220px;overflow:auto}
+.kyf-friend-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:650;font-size:.92rem}
+.kyf-friend-pick input{width:18px;height:18px;flex:none;min-width:0;accent-color:var(--panel-ink)}
+@media(max-width:600px){#dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:100%;max-height:85dvh;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}#guide,#kyf-guide{padding:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0}.setup-switch{margin:0 0 10px;padding:3px;border-radius:11px}.setup-switch button{min-height:40px;padding:5px 6px;font-size:.84rem}.setup-switch button small{font-size:.69rem}.setup .eyebrow{font-size:10px;margin-bottom:4px}.setup h2{font-size:1.22rem}.setup>p{margin:4px 0 10px;font-size:.84rem;line-height:1.35}.setup legend{font-size:.84rem;margin-bottom:2px}.setup label{padding:8px 10px;margin:5px 0;gap:10px;font-size:.88rem;border-radius:10px}.setup small{font-size:.76rem}.setup input[type=radio]{width:17px;height:17px}.setup button{min-height:40px;font-size:.88rem;padding:8px 12px}#setup-preview{margin:8px 0;font-size:.84rem}#setup-help{margin-top:4px}.setup .format-options{gap:6px;margin-bottom:10px}.setup .format-options button{padding:9px 11px}.setup-choice-meta b{font-size:.9rem}.setup-choice-meta small{font-size:.76rem}.mini-groups{padding:4px;gap:2px;grid-template-columns:repeat(var(--cols,4),7px)}.mini-groups i{width:7px;height:9px}.guided-banner{padding:7px 10px;margin-bottom:8px;font-size:.8rem}#close-dialog{margin-top:10px;padding:10px;font-size:.9rem}.contender .card-bottom{padding:5px 6px;gap:4px}.contender .unseen{font-size:.82rem;min-height:36px;padding:4px}.contender .info-btn{width:30px;height:30px;min-height:30px;font-size:14px}.info-hero{grid-template-columns:84px minmax(0,1fr);gap:12px;margin-bottom:12px}.info-poster{width:84px}.info-meta h2{font-size:1.18rem}.info-summary{font-size:.92rem;line-height:1.5}.head-left{gap:6px}.kyf-movies{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kyf-card{padding:14px}.kyf-record-card{padding:16px}.kyf-tabs button{font-size:.86rem;padding:6px 4px;min-height:38px}.kyf-row{padding:11px 12px;gap:8px}}
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) #dialog[open]{animation:rise .23s ease-out}}
+@media(max-width:480px){.top{padding:0 8px;gap:4px;height:54px;flex-wrap:nowrap}.head-left{gap:5px;min-width:0}.top .logo{gap:3px;font-size:14px}.top .logo-mark{display:none}.top .head-right{gap:4px;flex-shrink:0}#header-friends,#how,#header-account{height:30px;min-height:30px;padding:0 6px;font-size:10.5px;border-radius:8px}#header-friends{max-width:132px;overflow:hidden;text-overflow:ellipsis}#settings.settings-icon{width:28px;height:28px;min-height:28px;font-size:17px}}
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="header-account" class="ghost" type="button">Sign in</button><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header><button id="cloud-note" class="ghost wide" aria-live="polite"></button>
+<header class="top"><div class="head-left"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><button id="header-friends" class="ghost" type="button" hidden>Know Your Friends</button></div><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="how" class="ghost" type="button">How to play</button><button id="header-account" class="ghost" type="button">Sign in</button><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header><button id="cloud-note" class="ghost wide" aria-live="polite"></button>
 <main id="app" tabindex="-1" aria-live="off"></main>
-<footer><span>MovieBattle · v28</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
+<footer><span>MovieBattle · v29 preview</span><span><button type="button" class="footer-credits" id="footer-credits">Movie credits</button> · Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and Wikimedia Commons.</span></footer>
 <dialog id="dialog"><div id="dialog-body"></div><button id="close-dialog" class="ghost">Close</button></dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+ <div class="guide-head"><h2 id="guide-title">How to play</h2><button type="button" aria-label="Close help" autofocus>×</button></div>
+ <p>Choose your favorite of two movies. Keep picking until you crown a champion.</p>
+ <h3>How a tournament works</h3>
+ <div class="flow-steps">
+  <div class="flow-card">
+   <div class="flow-card-head"><span class="flow-num">1</span><b>Group rounds</b><span>Fair matchups</span></div>
+   <svg class="flow-diagram" viewBox="0 0 360 88" aria-hidden="true">
+    <rect x="14" y="14" width="48" height="40" rx="7" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="38" y="39" text-anchor="middle" fill="var(--panel-ink)" font-size="13" font-weight="700">A</text>
+    <rect x="78" y="14" width="48" height="40" rx="7" fill="color-mix(in srgb,var(--accent) 22%,var(--panel))" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="102" y="39" text-anchor="middle" fill="var(--panel-ink)" font-size="13" font-weight="800">B</text>
+    <text x="70" y="38" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700">vs</text>
+    <text x="70" y="72" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="600">Match 1</text>
+    <path d="M140 34 H168" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <polygon points="168,30 175,34 168,38" fill="var(--muted)"/>
+    <rect x="184" y="14" width="48" height="40" rx="7" fill="color-mix(in srgb,var(--accent) 22%,var(--panel))" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="208" y="39" text-anchor="middle" fill="var(--panel-ink)" font-size="13" font-weight="800">B</text>
+    <rect x="248" y="14" width="48" height="40" rx="7" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="272" y="39" text-anchor="middle" fill="var(--panel-ink)" font-size="13" font-weight="700">C</text>
+    <text x="240" y="38" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700">vs</text>
+    <text x="240" y="72" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="600">Another opponent</text>
+    <text x="326" y="38" text-anchor="middle" fill="var(--muted)" font-size="14" font-weight="700">…</text>
+   </svg>
+   <p>Movies are split into groups, and every film gets more than one matchup so one tough draw doesn’t knock out a favorite early.</p>
+  </div>
+  <div class="flow-arrow" aria-hidden="true">↓</div>
+  <div class="flow-card">
+   <div class="flow-card-head"><span class="flow-num">2</span><b>Group finale</b><span>Top picks return</span></div>
+   <svg class="flow-diagram" viewBox="0 0 360 88" aria-hidden="true">
+    <rect x="16" y="12" width="76" height="26" rx="7" fill="color-mix(in srgb,var(--accent) 16%,var(--panel))" stroke="var(--accent)" stroke-width="1.4"/>
+    <text x="54" y="29" text-anchor="middle" fill="var(--panel-ink)" font-size="11" font-weight="700">Top pick 1</text>
+    <rect x="16" y="50" width="76" height="26" rx="7" fill="color-mix(in srgb,var(--accent) 16%,var(--panel))" stroke="var(--accent)" stroke-width="1.4"/>
+    <text x="54" y="67" text-anchor="middle" fill="var(--panel-ink)" font-size="11" font-weight="700">Top pick 2</text>
+    <path d="M92 25 H114 V63 H92 M114 44 H138" fill="none" stroke="var(--line)" stroke-width="1.6"/>
+    <rect x="138" y="28" width="78" height="32" rx="8" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="177" y="48" text-anchor="middle" fill="var(--panel-ink)" font-size="11" font-weight="700">Face-off</text>
+    <path d="M216 44 H242" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+    <polygon points="241,40 248,44 241,48" fill="var(--accent)"/>
+    <rect x="250" y="24" width="96" height="40" rx="9" fill="var(--accent)"/>
+    <text x="298" y="42" text-anchor="middle" fill="var(--on-accent)" font-size="10" font-weight="800">GROUP WINNER</text>
+    <text x="298" y="56" text-anchor="middle" fill="var(--on-accent)" font-size="11" font-weight="700">1 advances ★</text>
+   </svg>
+   <p>The strongest movies in the group come back for a quick head-to-head showdown until one winner claims the group.</p>
+  </div>
+  <div class="flow-arrow" aria-hidden="true">↓</div>
+  <div class="flow-card">
+   <div class="flow-card-head"><span class="flow-num">3</span><b>Playoffs</b><span>Knockout bracket</span></div>
+   <svg class="flow-diagram" viewBox="0 0 360 104" aria-hidden="true">
+    <rect x="14" y="8" width="76" height="19" rx="5" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="52" y="21" text-anchor="middle" fill="var(--panel-ink)" font-size="10" font-weight="700">Group A</text>
+    <rect x="14" y="31" width="76" height="19" rx="5" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="52" y="44" text-anchor="middle" fill="var(--panel-ink)" font-size="10" font-weight="700">Group B</text>
+    <rect x="14" y="55" width="76" height="19" rx="5" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="52" y="68" text-anchor="middle" fill="var(--panel-ink)" font-size="10" font-weight="700">Group C</text>
+    <rect x="14" y="78" width="76" height="19" rx="5" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="52" y="91" text-anchor="middle" fill="var(--panel-ink)" font-size="10" font-weight="700">Group D</text>
+    <path d="M90 17.5 H108 V40.5 H90 M108 29 H128" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <path d="M90 64.5 H108 V87.5 H90 M108 76 H128" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <rect x="128" y="17" width="72" height="24" rx="6" fill="color-mix(in srgb,var(--accent) 16%,var(--panel))" stroke="var(--accent)" stroke-width="1.4"/>
+    <text x="164" y="33" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="700">Finalist</text>
+    <rect x="128" y="64" width="72" height="24" rx="6" fill="color-mix(in srgb,var(--accent) 16%,var(--panel))" stroke="var(--accent)" stroke-width="1.4"/>
+    <text x="164" y="80" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="700">Finalist</text>
+    <path d="M200 29 H218 V76 H200 M218 52.5 H240" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+    <polygon points="239,48.5 246,52.5 239,56.5" fill="var(--accent)"/>
+    <rect x="248" y="30" width="98" height="45" rx="9" fill="var(--accent)"/>
+    <text x="297" y="50" text-anchor="middle" fill="var(--on-accent)" font-size="10.5" font-weight="800">★ CHAMPION</text>
+    <text x="297" y="64" text-anchor="middle" fill="var(--on-accent)" font-size="9" font-weight="600">Your #1 pick</text>
+   </svg>
+   <p>Group winners face off in an even knockout bracket until one Champion wins.</p>
+  </div>
+  <div class="flow-arrow" aria-hidden="true">↓</div>
+  <div class="flow-card">
+   <div class="flow-card-head"><span class="flow-num">4</span><b>Runner-up playoff</b><span>Second-chance 2nd</span></div>
+   <svg class="flow-diagram" viewBox="0 0 360 88" aria-hidden="true">
+    <rect x="14" y="12" width="110" height="26" rx="7" fill="color-mix(in srgb,var(--accent) 12%,var(--panel))" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <text x="69" y="29" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="700">Lost to Champion</text>
+    <rect x="14" y="50" width="110" height="26" rx="7" fill="color-mix(in srgb,var(--accent) 12%,var(--panel))" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <text x="69" y="67" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="700">Lost to Champion</text>
+    <path d="M124 25 H150 V63 H124 M150 44 H222" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+    <polygon points="221,40 228,44 221,48" fill="var(--accent)"/>
+    <text x="186" y="37" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700">2nd-chance</text>
+    <rect x="230" y="22" width="116" height="44" rx="9" fill="color-mix(in srgb,var(--accent) 22%,var(--panel))" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="288" y="42" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="800">2ND PLACE</text>
+    <text x="288" y="56" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="600">True runner-up</text>
+   </svg>
+   <p>Every playoff movie knocked out directly by your Champion gets a second chance to face off and claim true 2nd place.</p>
+  </div>
+ </div>
+ <h3>Try a practice round</h3>
+ <div class="practice"><button type="button">Shrek</button><button type="button">Catching Fire</button></div>
+ <p role="status">Tap a title. This won’t change your game.</p>
+ <h3>Haven’t seen a movie?</h3>
+ <p>Tap <b>Haven’t seen</b> under its poster. If both are new to you, tap <b>Haven’t seen either</b>.</p>
+ <h3>Love them equally?</h3>
+ <p>Choose <b>Tie</b> when it’s available. In the playoffs, you’ll need to pick one.</p>
+ <h3>Picked by mistake?</h3>
+ <p>Tap <b>Undo</b> to go back one choice.</p>
+ <button type="button" id="guide-done" class="primary wide guide-cta" hidden>Got it — let’s play →</button>
+</dialog>
+<dialog id="kyf-guide" aria-labelledby="kyf-guide-title">
+ <div class="guide-head"><h2 id="kyf-guide-title">Know Your Friends · How to play</h2><button type="button" aria-label="Close Know Your Friends help" autofocus>×</button></div>
+ <p>Challenge your friends to guess which movie from your catalog will finish highest in your tournament.</p>
+ <h3>How Know Your Friends works</h3>
+ <div class="flow-steps">
+  <div class="flow-card">
+   <div class="flow-card-head"><span class="flow-num">1</span><b>Invite friends</b><span>Auto-sized game</span></div>
+   <svg class="flow-diagram" viewBox="0 0 360 88" aria-hidden="true">
+    <rect x="14" y="18" width="84" height="50" rx="9" fill="color-mix(in srgb,var(--accent) 18%,var(--panel))" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="56" y="40" text-anchor="middle" fill="var(--panel-ink)" font-size="11" font-weight="800">HOST (YOU)</text>
+    <text x="56" y="56" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="600">Pick friends</text>
+    <path d="M98 43 H128" stroke="var(--accent)" stroke-width="1.8"/>
+    <polygon points="127,39 134,43 127,47" fill="var(--accent)"/>
+    <rect x="138" y="12" width="96" height="20" rx="5" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="186" y="25" text-anchor="middle" fill="var(--panel-ink)" font-size="9.5" font-weight="700">1–10 → 40 films</text>
+    <rect x="138" y="36" width="96" height="20" rx="5" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="186" y="49" text-anchor="middle" fill="var(--panel-ink)" font-size="9.5" font-weight="700">11–16 → 64 films</text>
+    <rect x="138" y="60" width="96" height="20" rx="5" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="186" y="73" text-anchor="middle" fill="var(--panel-ink)" font-size="9.5" font-weight="700">17–32 → 128</text>
+    <path d="M234 43 H256" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <polygon points="255,39 262,43 255,47" fill="var(--muted)"/>
+    <rect x="266" y="18" width="80" height="50" rx="9" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="306" y="40" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="700">4 films each</text>
+    <text x="306" y="55" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="600">Seen films</text>
+   </svg>
+   <p>You only choose which friends to invite—no movie picking required. MovieBattle automatically sizes your tournament (40, 64, or 128 films) and deals each friend 4 movies from films you’ve seen.</p>
+  </div>
+  <div class="flow-arrow" aria-hidden="true">↓</div>
+  <div class="flow-card">
+   <div class="flow-card-head"><span class="flow-num">2</span><b>Friends swap &amp; pick</b><span>4 films each</span></div>
+   <svg class="flow-diagram" viewBox="0 0 360 92" aria-hidden="true">
+    <rect x="14" y="10" width="54" height="32" rx="6" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="41" y="30" text-anchor="middle" fill="var(--panel-ink)" font-size="9.5" font-weight="700">Film 1</text>
+    <rect x="74" y="10" width="54" height="32" rx="6" fill="color-mix(in srgb,var(--accent) 22%,var(--panel))" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="101" y="30" text-anchor="middle" fill="var(--panel-ink)" font-size="9.5" font-weight="800">Pick ★</text>
+    <rect x="14" y="48" width="54" height="32" rx="6" fill="none" stroke="var(--line)" stroke-width="1.4"/>
+    <text x="41" y="68" text-anchor="middle" fill="var(--panel-ink)" font-size="9.5" font-weight="700">Film 3</text>
+    <rect x="74" y="48" width="54" height="32" rx="6" fill="none" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="3 2"/>
+    <text x="101" y="68" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="700">Swap ↻</text>
+    <path d="M136 46 H166" stroke="var(--accent)" stroke-width="1.8"/>
+    <polygon points="165,42 172,46 165,50" fill="var(--accent)"/>
+    <rect x="176" y="18" width="168" height="56" rx="9" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="260" y="39" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="800">Swap ×2, then Pick film</text>
+    <text x="260" y="56" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="600">3rd swap opens catalog search</text>
+   </svg>
+   <p>Every friend gets 4 movies from your seen catalog. They can tap <b>Swap</b> twice for random films—on the 3rd swap, <b>Pick film</b> lets them search your catalog before locking in their private guess.</p>
+  </div>
+  <div class="flow-arrow" aria-hidden="true">↓</div>
+  <div class="flow-card">
+   <div class="flow-card-head"><span class="flow-num">3</span><b>Everyone submits, then play</b><span>Locked until ready</span></div>
+   <svg class="flow-diagram" viewBox="0 0 360 88" aria-hidden="true">
+    <rect x="14" y="12" width="96" height="26" rx="6" fill="color-mix(in srgb,var(--accent) 16%,var(--panel))" stroke="var(--accent)" stroke-width="1.4"/>
+    <text x="62" y="29" text-anchor="middle" fill="var(--panel-ink)" font-size="10" font-weight="700">Friend A · Ready ✓</text>
+    <rect x="14" y="48" width="96" height="26" rx="6" fill="color-mix(in srgb,var(--accent) 16%,var(--panel))" stroke="var(--accent)" stroke-width="1.4"/>
+    <text x="62" y="65" text-anchor="middle" fill="var(--panel-ink)" font-size="10" font-weight="700">Friend B · Ready ✓</text>
+    <path d="M110 25 H132 V61 H110 M132 43 H158" fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+    <polygon points="157,39 164,43 157,47" fill="var(--accent)"/>
+    <rect x="168" y="20" width="178" height="46" rx="9" fill="var(--accent)"/>
+    <text x="257" y="40" text-anchor="middle" fill="var(--on-accent)" font-size="10.5" font-weight="800">START TOURNAMENT</text>
+    <text x="257" y="55" text-anchor="middle" fill="var(--on-accent)" font-size="9" font-weight="600">All friend films mixed in secretly</text>
+   </svg>
+   <p>You can’t start until all invited friends submit their picks. Once everyone is ready, their movies replace slots across your tournament while their guesses stay completely hidden from you.</p>
+  </div>
+  <div class="flow-arrow" aria-hidden="true">↓</div>
+  <div class="flow-card">
+   <div class="flow-card-head"><span class="flow-num">4</span><b>Finish to reveal</b><span>Points &amp; streaks</span></div>
+   <svg class="flow-diagram" viewBox="0 0 360 88" aria-hidden="true">
+    <rect x="14" y="20" width="102" height="48" rx="9" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="65" y="41" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="800">Crown Champion</text>
+    <text x="65" y="56" text-anchor="middle" fill="var(--muted)" font-size="9" font-weight="600">Finish tournament</text>
+    <path d="M116 44 H146" stroke="var(--accent)" stroke-width="1.8"/>
+    <polygon points="145,40 152,44 145,48" fill="var(--accent)"/>
+    <rect x="156" y="16" width="190" height="56" rx="9" fill="color-mix(in srgb,var(--accent) 20%,var(--panel))" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="251" y="38" text-anchor="middle" fill="var(--panel-ink)" font-size="11" font-weight="800">★ +1 PT PER CORRECT PICK</text>
+    <text x="251" y="55" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="600">Top film from each friend’s set wins</text>
+   </svg>
+   <p>When your tournament ends, every friend’s set is ranked by how far their movies went. Anyone whose pick finished #1 in their set earns <b>+1 point</b> and builds their streak.</p>
+  </div>
+ </div>
+ <button type="button" id="kyf-guide-done" class="primary wide guide-cta">Got it</button>
+</dialog>
 <script type="module">
 const engine=(function createEngine(){
 const normalize=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -260,7 +597,7 @@ const legacyTournamentEngine=(()=>{
 
 
 const tournamentEngine=(()=>{
- const groupSizes=[3,4,8,16],key=(a,b)=>[a,b].sort().join('|');
+ const groupSizes=[4,8,16],key=(a,b)=>[a,b].sort().join('|');
  const unseenIds=e=>e.kind==='unseen'?[e.choice]:e.kind==='unseen-both'?[e.a,e.b].filter(Boolean):[];
  const assetIds=e=>e.kind==='asset-unavailable'?[e.choice]:e.kind==='asset-unavailable-both'?[e.a,e.b].filter(Boolean):[];
  function titleKey(m){
@@ -345,21 +682,100 @@ const tournamentEngine=(()=>{
   }
   s.dedupeVersion=1;return changed;
  }
- function start(base,remote,groupCount=3,excluded=[],rng=Math.random,requestedTotal=50){
-  if(!groupSizes.includes(groupCount))groupCount=3;
-  const total=Math.max(1,Math.min(groupCount*20,Math.max(groupCount*15,Number(requestedTotal)||50)));
-  const all=uniqueCatalog(base,remote,excluded,rng);
-  const a=engine.shuffle(all.filter(m=>m.source!=='Wikidata'),rng).slice(0,Math.floor(total*.8));
-  const b=engine.shuffle(all.filter(m=>m.source==='Wikidata'),rng).slice(0,total-a.length);
-  const used=new Set([...a,...b].map(m=>m.id));
-  const selected=engine.shuffle([...a,...b,...engine.shuffle(all.filter(m=>!used.has(m.id)),rng).slice(0,Math.max(0,total-a.length-b.length))],rng);
-  groupCount=Math.min(groupCount,Math.max(1,Math.floor(selected.length/15)));
-  const groups=Array.from({length:groupCount},()=>[]);selected.forEach((m,i)=>groups[i%groupCount].push(m.id));
-  const state={mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,groupAppearances:{},format:groupCount,knockoutGroupOrder:engine.shuffle(groups.map((_,i)=>i),rng),movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};seedRoster(state);return state;
+ function start(base,remote,groupCount=4,excluded=[],rng=Math.random,requestedTotal=40,mustInclude=[],previousTournaments=[]){
+  if(!groupSizes.includes(groupCount))groupCount=4;
+  const total=Math.max(1,Math.min(groupCount*20,Math.max(groupCount*8,Number(requestedTotal)||40)));
+  const catalogById=new Map(engine.merge(base,remote).map(m=>[m.id,m]));
+  const reqIds=new Set(),reqTitles=new Set(),required=[];
+  for(const raw of (mustInclude||[])){
+   if(!raw?.id||!raw?.title)continue;
+   const full=catalogById.get(raw.id)||raw;
+   const tk=titleKey(full);
+   if(reqIds.has(full.id)||(tk&&reqTitles.has(tk)))continue;
+   reqIds.add(full.id);if(tk)reqTitles.add(tk);required.push(full);
+  }
+  const all=uniqueCatalog(base,remote,excluded,rng).filter(m=>!reqIds.has(m.id)&&!reqTitles.has(titleKey(m)));
+  const need=Math.max(0,total-required.length);
+
+  // Limit returning movies from previous tournaments to at most 10% of total,
+  // pulling evenly across EVERY previous tournament via round-robin.
+  const prevLists=Array.isArray(previousTournaments)?previousTournaments.filter(list=>Array.isArray(list)&&list.length):[];
+  let filler=[];
+  if(prevLists.length){
+   const prevIds=new Set(),prevTitles=new Set();
+   for(const list of prevLists)for(const item of list){
+    if(typeof item==='string')prevIds.add(item);
+    else if(item){if(item.id)prevIds.add(item.id);const tk=titleKey(item);if(tk)prevTitles.add(tk);}
+   }
+   const isPrev=m=>prevIds.has(m.id)||prevTitles.has(titleKey(m));
+   const byId=new Map(all.map(m=>[m.id,m]));
+   const byTitle=new Map(all.map(m=>[titleKey(m),m]));
+   const freshPool=all.filter(m=>!isPrev(m));
+   const maxReturning=Math.floor(total*0.10);
+   const requiredReturning=required.filter(isPrev).length;
+   const returningTarget=Math.min(need,Math.max(0,maxReturning-requiredReturning));
+
+   const buckets=engine.shuffle(prevLists.map(list=>{
+    const seenLocal=new Set(),items=[];
+    for(const item of list){
+     const id=typeof item==='string'?item:item?.id;
+     const tk=typeof item==='object'&&item?titleKey(item):'';
+     const found=(id&&byId.get(id))||(tk&&byTitle.get(tk));
+     if(found&&!seenLocal.has(found.id)){seenLocal.add(found.id);items.push(found);}
+    }
+    return engine.shuffle(items,rng);
+   }).filter(b=>b.length),rng);
+
+   const chosenReturning=[],chosenIds=new Set(),chosenTitles=new Set();
+   let progressed=true;
+   while(chosenReturning.length<returningTarget&&progressed){
+    progressed=false;
+    for(const bucket of buckets){
+     while(bucket.length){
+      const cand=bucket.pop();
+      const tk=titleKey(cand);
+      if(chosenIds.has(cand.id)||(tk&&chosenTitles.has(tk)))continue;
+      chosenIds.add(cand.id);if(tk)chosenTitles.add(tk);
+      chosenReturning.push(cand);
+      progressed=true;
+      break;
+     }
+     if(chosenReturning.length>=returningTarget)break;
+    }
+   }
+
+   const freshNeed=Math.max(0,need-chosenReturning.length);
+   const fa=engine.shuffle(freshPool.filter(m=>m.source!=='Wikidata'),rng).slice(0,Math.floor(freshNeed*.8));
+   const fb=engine.shuffle(freshPool.filter(m=>m.source==='Wikidata'),rng).slice(0,freshNeed-fa.length);
+   const fUsed=new Set([...fa,...fb].map(m=>m.id));
+   const freshPicks=[...fa,...fb,...engine.shuffle(freshPool.filter(m=>!fUsed.has(m.id)),rng).slice(0,Math.max(0,freshNeed-fa.length-fb.length))];
+   const pickedIds=new Set([...chosenReturning,...freshPicks].map(m=>m.id));
+   const fallbackNeed=Math.max(0,need-chosenReturning.length-freshPicks.length);
+   const fallback=fallbackNeed?engine.shuffle(all.filter(m=>!pickedIds.has(m.id)),rng).slice(0,fallbackNeed):[];
+   filler=engine.shuffle([...chosenReturning,...freshPicks,...fallback],rng);
+  }else{
+   const a=engine.shuffle(all.filter(m=>m.source!=='Wikidata'),rng).slice(0,Math.floor(need*.8));
+   const b=engine.shuffle(all.filter(m=>m.source==='Wikidata'),rng).slice(0,need-a.length);
+   const used=new Set([...a,...b].map(m=>m.id));
+   filler=engine.shuffle([...a,...b,...engine.shuffle(all.filter(m=>!used.has(m.id)),rng).slice(0,Math.max(0,need-a.length-b.length))],rng);
+  }
+
+  const poolCount=required.length+filler.length;
+  const maxGroups=Math.floor(poolCount/8);
+  groupCount=groupSizes.filter(g=>g<=groupCount&&g<=maxGroups).at(-1)||(poolCount>=16?2:1);
+  const exactTotal=Math.max(required.length,Math.floor(poolCount/groupCount)*groupCount);
+  const trimmedFiller=filler.slice(0,Math.max(0,exactTotal-required.length));
+  const selected=[...required,...trimmedFiller];
+  const groups=Array.from({length:groupCount},()=>[]);
+  engine.shuffle(required,rng).forEach((m,i)=>groups[i%groupCount].push(m.id));
+  let cursor=required.length;
+  for(const m of trimmedFiller){groups[cursor%groupCount].push(m.id);cursor++;}
+  groups.forEach((g,idx)=>{groups[idx]=engine.shuffle(g,rng);});
+  const state={mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,runnerUpPlayoff:true,groupAppearances:{},format:groupCount,knockoutGroupOrder:engine.shuffle(groups.map((_,i)=>i),rng),movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};seedRoster(state);return state;
  }
  function roundName(n){return n===2?'Grand final':n===4?'Semifinals':n===8?'Quarterfinals':'Round of '+n;}
  function plan(s){
-  const log=s.log,retired=s.metadataRetired||[],skipped=new Set([...retired,...log.flatMap(e=>[...unseenIds(e),...assetIds(e)])]),before=new Set([...retired,...log.filter(e=>e.phase!=='knockout').flatMap(e=>[...unseenIds(e),...assetIds(e)])]);
+  const log=s.log,retired=s.metadataRetired||[],skipped=new Set([...retired,...log.flatMap(e=>[...unseenIds(e),...assetIds(e)])]),before=new Set([...retired,...log.filter(e=>e.phase!=='knockout'&&e.phase!=='runnerup').flatMap(e=>[...unseenIds(e),...assetIds(e)])]);
   const stats=Object.fromEntries(Object.keys(s.movies).map(id=>[id,{w:0,t:0,l:0,points:0,played:0}])),played=new Set(),seen=new Set();
   for(const e of log){
    if(e.phase==='confirm'&&e.kind==='pick')seen.add(e.choice);
@@ -373,16 +789,29 @@ const tournamentEngine=(()=>{
     else{const winner=stats[e.choice],loser=e.choice===e.a?b:a;winner.w++;winner.points++;loser.l++;}
    }
   }
+  const tableStats=Object.fromEntries(Object.keys(s.movies).map(id=>[id,{...stats[id]}]));
+  for(const e of log){
+   if(e.phase==='playin'&&e.kind==='pick'){
+    if(Number.isInteger(e.g)&&(!s.groups[e.g]?.includes(e.a)||!s.groups[e.g]?.includes(e.b)))continue;
+    if(before.has(e.a)||before.has(e.b))continue;
+    const a=tableStats[e.a],b=tableStats[e.b];if(!a||!b)continue;
+    a.played++;b.played++;
+    const winner=tableStats[e.choice],loser=e.choice===e.a?b:a;
+    winner.w++;winner.points++;loser.l++;
+   }
+  }
   const eligible=s.groups.map(group=>group.filter(id=>!before.has(id)));
   const score=id=>s.largeGroups?(stats[id].played?stats[id].points/stats[id].played:0):stats[id].points;
+  const tableScore=id=>s.largeGroups?(tableStats[id].played?tableStats[id].points/tableStats[id].played:0):tableStats[id].points;
+  const sortTable=group=>[...group].sort((a,b)=>tableStats[b].points-tableStats[a].points||tableScore(b)-tableScore(a)||tableStats[b].w-tableStats[a].w);
   const standings=eligible.map(group=>[...group].sort((a,b)=>score(b)-score(a)));
-  const context={stats,standings:standings.map(group=>group.filter(id=>!skipped.has(id))),skipped:[...skipped],winners:[],bracket:[],champion:null,runnerUp:null,semifinalists:[]};
+  const context={stats:tableStats,standings:eligible.map(group=>sortTable(group).filter(id=>!skipped.has(id))),skipped:[...skipped],winners:[],bracket:[],champion:null,runnerUp:null,semifinalists:[]};
   const winners=[];
   for(let g=0;g<eligible.length;g++){
    const group=eligible[g];
    // Completed groups keep their recorded champion; later rule changes never reopen them.
    const advanced=log.filter(e=>e.phase==='reveal'&&e.g===g&&e.kind==='advance').at(-1);
-   if(advanced){const winner=advanced.choice;winners.push(winner);if(winner&&!skipped.has(winner)&&context.standings[g].includes(winner))context.standings[g]=[winner,...context.standings[g].filter(id=>id!==winner)];continue;}
+   if(advanced){const winner=advanced.choice;winners.push(winner);if(winner&&!skipped.has(winner)&&context.standings[g].includes(winner))context.standings[g]=[winner,...sortTable(context.standings[g].filter(id=>id!==winner))];continue;}
    if(s.largeGroups&&g>=(s.fairStartGroup??Infinity)){
     // A cycle gives every eligible title exactly two distinct comparisons. Removing unseen titles preserves existing surviving edges.
     const edges=[];for(let i=0;i<group.length&&group.length>1;i++){const a=group[i],b=group[(i+1)%group.length];if(!edges.some(e=>key(e.a,e.b)===key(a,b)))edges.push({a,b});}
@@ -426,19 +855,52 @@ const tournamentEngine=(()=>{
      }
      winner=round[0];
     }
-    // The tie-break winner is explicitly first, even when point totals are equal.
-    context.standings[g]=[winner,...context.standings[g].filter(id=>id!==winner&&!skipped.has(id))].filter(id=>!skipped.has(id));
+    // The tie-break winner is explicitly first, followed by post-tiebreaker standings.
+    context.standings[g]=[winner,...sortTable(context.standings[g].filter(id=>id!==winner&&!skipped.has(id)))].filter(id=>!skipped.has(id));
    }
    winners.push(winner);
    if(!log.some(e=>e.phase==='reveal'&&e.g===g&&e.kind==='advance'&&e.choice===winner))return {...context,winners,phase:'reveal',g,winner};
   }
   const usedWinners=new Set(),uniqueWinners=winners.map(id=>{const keys=identityKeys(s.movies[id]);if(!id||keys.some(k=>usedWinners.has(k)))return null;keys.forEach(k=>usedWinners.add(k));return id;});
   context.winners=uniqueWinners.map(id=>skipped.has(id)?null:id);
-  const orderedWinners=Array.isArray(s.knockoutGroupOrder)&&s.knockoutGroupOrder.length===uniqueWinners.length? s.knockoutGroupOrder.map(i=>uniqueWinners[i]):uniqueWinners;
-  const entrants=orderedWinners.filter(id=>id&&!before.has(id));
-  if(entrants.length<=1)return {...context,phase:'complete',champion:entrants.find(id=>!skipped.has(id))||null};
-  let size=2;while(size<entrants.length)size*=2;
-  const byes=size-entrants.length;let current=entrants.slice(0,byes).flatMap(id=>[id,null]).concat(entrants.slice(byes));
+  const groupOrder=Array.isArray(s.knockoutGroupOrder)&&s.knockoutGroupOrder.length===uniqueWinners.length?s.knockoutGroupOrder:uniqueWinners.map((_,i)=>i);
+  const orderedSlots=groupOrder.map(g=>({id:uniqueWinners[g],g})).filter(x=>x.id&&!before.has(x.id));
+  if(orderedSlots.length<=1)return {...context,phase:'complete',champion:orderedSlots.find(x=>!skipped.has(x.id))?.id||null};
+  let size=2;while(size<orderedSlots.length)size*=2;
+  const wildcards=[];
+  if(s.runnerUpPlayoff&&orderedSlots.length<size){
+   const need=size-orderedSlots.length;
+   const entrantKeys=new Set(orderedSlots.flatMap(x=>identityKeys(s.movies[x.id])));
+   const runnerUpPool=[];
+   for(let g=0;g<eligible.length;g++){
+    const cand=context.standings[g].find(id=>id&&id!==winners[g]&&!before.has(id)&&!identityKeys(s.movies[id]).some(k=>entrantKeys.has(k)));
+    if(cand)runnerUpPool.push({id:cand,g,pts:tableStats[cand].points,score:tableScore(cand),w:tableStats[cand].w,played:tableStats[cand].played});
+   }
+   runnerUpPool.sort((a,b)=>b.pts-a.pts||b.score-a.score||b.w-a.w||groupOrder.indexOf(a.g)-groupOrder.indexOf(b.g));
+   for(const pick of runnerUpPool){
+    if(wildcards.length>=need)break;
+    const keys=identityKeys(s.movies[pick.id]);
+    if(keys.some(k=>entrantKeys.has(k)))continue;
+    keys.forEach(k=>entrantKeys.add(k));
+    wildcards.push(pick);
+   }
+  }
+  context.wildcards=wildcards.map(w=>w.id);
+  let current;
+  if(wildcards.length){
+   const unpaired=[...orderedSlots],wcPairs=[];
+   for(const wc of wildcards){
+    let idx=unpaired.findIndex(x=>x.g!==wc.g);
+    if(idx<0)idx=0;
+    const partner=unpaired.splice(idx,1)[0];
+    wcPairs.push(partner.id,wc.id);
+   }
+   const remByes=Math.max(0,size-(wcPairs.length+unpaired.length));
+   current=[...wcPairs,...unpaired.slice(0,remByes).flatMap(x=>[x.id,null]),...unpaired.slice(remByes).map(x=>x.id)];
+  }else{
+   const byes=size-orderedSlots.length;
+   current=orderedSlots.slice(0,byes).flatMap(x=>[x.id,null]).concat(orderedSlots.slice(byes).map(x=>x.id));
+  }
   const bracket=[],losers=[];
   for(let r=0;current.length>1;r++){
    const pairs=[],next=[],lost=[];
@@ -455,7 +917,40 @@ const tournamentEngine=(()=>{
    if(pending)return {...context,bracket,phase:'knockout',r,label:roundName(current.length),match:{phase:'knockout',r,n:pending.n,a:pending.a,b:pending.b}};
    current=next;
   }
-  return {...context,bracket,phase:'complete',champion:current[0],runnerUp:(losers.at(-1)||[]).find(id=>!skipped.has(id))||null,semifinalists:(losers.at(-2)||[]).filter(id=>!skipped.has(id))};
+  const champion=current[0];
+  let runnerUp=(losers.at(-1)||[]).find(id=>!skipped.has(id))||null;
+  let thirdPlace=null;
+  const runnerUpMatches=[];
+  if(s.runnerUpPlayoff&&champion){
+   const beforeRunnerUp=new Set(log.filter(e=>e.phase!=='runnerup').flatMap(unseenIds));
+   const champLosers=[];
+   for(const round of bracket)for(const m of round.matches){
+    if(m.a&&m.b&&m.winner===champion){
+     const loser=m.a===champion?m.b:m.a;
+     if(loser&&!beforeRunnerUp.has(loser)&&!champLosers.includes(loser))champLosers.push(loser);
+    }
+   }
+   if(champLosers.length>1){
+    let challenger=champLosers[0];
+    for(let step=1;step<champLosers.length;step++){
+     const a=challenger,b=champLosers[step];
+     if(!a||!b){challenger=a||b;continue;}
+     const e=log.find(x=>x.phase==='runnerup'&&x.n===step-1&&x.a===a&&x.b===b);
+     const w=e?(['unseen-both','asset-unavailable-both'].includes(e.kind)?null:['unseen','asset-unavailable'].includes(e.kind)?(e.choice===a?b:a):e.choice):null;
+     runnerUpMatches.push({a,b,winner:w,done:!!e,n:step-1});
+     if(!e)return {...context,bracket,runnerUpMatches,champion,phase:'runnerup',label:'Runner-up playoff',match:{phase:'runnerup',n:step-1,a,b}};
+     challenger=w;
+    }
+    runnerUp=challenger&&!skipped.has(challenger)?challenger:null;
+    const lastRu=runnerUpMatches.at(-1);
+    if(lastRu&&lastRu.winner){
+     const ruLoser=lastRu.winner===lastRu.a?lastRu.b:lastRu.a;
+     if(ruLoser&&ruLoser!==champion&&ruLoser!==runnerUp&&!skipped.has(ruLoser))thirdPlace=ruLoser;
+    }
+   }
+  }
+  const semiPool=[...new Set([thirdPlace,...(losers.at(-1)||[]),...(losers.at(-2)||[])])].filter(id=>id&&id!==champion&&id!==runnerUp&&!skipped.has(id));
+  return {...context,bracket,runnerUpMatches,phase:'complete',champion,runnerUp,thirdPlace,semifinalists:semiPool};
  }
  function record(s,kind,choice){
   const p=plan(s),m=p.match;
@@ -477,8 +972,59 @@ let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read
 const decades=[2000,2010,1990,2020,1980,1970,1960,1950];
 const emailReady=true;
 let accountApi, cloud=null;
+let friendsMod=null, friendsApi=null, kyfData=null, kyfTab='games', kyfLoading=false, kyfError='', kyfSchemaMissing=false, kyfSearchResults=null, kyfSearchQuery='', kyfSearchLoading=false, kyfSearchError='', kyfSearchTimer=null, kyfSearchSeq=0, kyfScreenActive=false, homeScreenActive=true;
+const kyfScoringInFlight=new Set();
+const kyfLobbySwapCounts=new Map();
 const cloudNote=document.getElementById('cloud-note');
+const headerFriends=document.getElementById('header-friends');
+function kyfPendingCount(d=kyfData){
+ if(!d)return 0;
+ const reqs=(d.incomingRequests||[]).length;
+ const pendingPicks=(d.invitedSessions||[]).filter(s=>!s.myPrediction&&(s.status==='open'||s.status==='in_progress'||s.status==='completed')).length;
+ return reqs+pendingPicks;
+}
+function updateFriendsHeader(){
+ if(!headerFriends)return;
+ const showInHeader=!kyfScreenActive&&!homeScreenActive&&!game()?.kyfSessionId;
+ headerFriends.hidden=!showInHeader;
+ const pending=cloud?kyfPendingCount():0;
+ const label=pending>0?'Know Your Friends ('+pending+')':'Know Your Friends';
+ headerFriends.textContent=label;
+ headerFriends.setAttribute('aria-current',kyfScreenActive?'page':'false');
+ const homeKyf=document.getElementById('home-kyf-btn');
+ if(homeKyf)homeKyf.textContent=label;
+}
+async function ensureFriendsApi(){
+ if(!cloud)throw new Error('Sign in to use Know Your Friends.');
+ accountApi??=await (await import('./accounts.mjs')).createAccounts();
+ friendsMod??=await import('./friends.mjs');
+ friendsApi??=friendsMod.createFriends(accountApi.client);
+ return friendsApi;
+}
+async function refreshKyf(silent=true){
+ if(!cloud){kyfData=null;kyfSchemaMissing=false;updateFriendsHeader();return null;}
+ if(!silent){kyfLoading=true;kyfError='';if(kyfScreenActive)renderKyfView();}
+ try{
+  const apiClient=await ensureFriendsApi();
+  const data=await apiClient.dashboard();
+  if(!cloud)return null;
+  kyfData=data;kyfSchemaMissing=false;kyfError='';kyfLoading=false;
+  updateFriendsHeader();
+  if(kyfScreenActive)renderKyfView();
+  else if(game()?.kyfSessionId&&app.querySelector('.results-minimal'))tournamentResults();
+  return data;
+ }catch(error){
+  kyfLoading=false;
+  const missing=friendsMod?.isSchemaMissingError?.(error);
+  kyfSchemaMissing=!!missing;
+  if(!silent)kyfError=missing?'':(error?.message||'Could not load Know Your Friends.');
+  updateFriendsHeader();
+  if(kyfScreenActive)renderKyfView();
+  return null;
+ }
+}
 function resumeCloud(){
+ kyfScreenActive=false;
  const p=profile();
  if(p?.lastMode==='stars'&&p.allStars&&!p.allStars.champion)allStarScreen();
  else render();
@@ -505,6 +1051,7 @@ async function checkCloud(manual=false){
  catch{showCloud(owner,true);return;}
  if(owner!==cloud)return;
  showCloud(owner);
+ refreshKyf(true);
  if(!manual||!owner.newer||dialog.open||selectionLocked)return;
  const conflict=owner.conflict;
  const time=owner.newer==='pending'?'':new Date(owner.newer).toLocaleString();
@@ -550,7 +1097,8 @@ function accountDialog(mode='login',email='',message=''){
   change:field('current','Current password','type="password" autocomplete="current-password"')+password+field('repeat','Confirm password','type="password" autocomplete="new-password"'),
   logout:'<p>'+esc(profile()?.name)+' · '+(cloud?.dirty?'You have unsaved progress.':'Your account will be removed from this tab.')+'</p>'
  };
- dialogBody.innerHTML='<h2>'+titles[mode]+'</h2><form id="account-form">'+fields[mode]+'<p role="status">'+esc(message)+'</p><button class="primary wide">'+labels[mode]+'</button></form><div class="inline" id="account-links"></div>';
+ const migNote=migrationId&&(mode==='login'||mode==='join')?'<p class="muted">'+(mode==='join'?'Create an account to save your guest progress.':'Sign in or create an account to save your guest progress.')+'</p>':'';
+ dialogBody.innerHTML='<h2>'+titles[mode]+'</h2>'+migNote+'<form id="account-form">'+fields[mode]+'<p role="status">'+esc(message)+'</p><button class="primary wide">'+labels[mode]+'</button></form><div class="inline" id="account-links"></div>';
  const form=dialogBody.querySelector('form'),status=form.querySelector('[role=status]');
  const link=(text,action)=>{const b=document.createElement('button');b.className='ghost';b.textContent=text;b.onclick=action;dialogBody.querySelector('#account-links').append(b);};
  if(mode==='login'){
@@ -558,7 +1106,6 @@ function accountDialog(mode='login',email='',message=''){
   link('Create account',()=>accountDialog('join'));
   link('Forgot password?',()=>{const id=form.elements.identifier.value;accountDialog('request',id.includes('@')?id:'');});
   }else if(!message)status.textContent='New accounts and password resets are coming soon. You can play as a guest now.';
-  link('Guest & local players',()=>{migrationId=null;profileDialog();});
  }else if(mode==='verify')link('Request another code',()=>accountDialog('request',email));
  if(!['login','logout','reset','change'].includes(mode))link('Back to sign in',()=>accountDialog());
  if(!dialog.open)dialog.showModal();
@@ -590,6 +1137,9 @@ function accountDialog(mode='login',email='',message=''){
     try{if(cloud.dirty)await cloud.save();}
     catch{if(!confirm('The latest changes could not be saved. Sign out and discard unsaved changes?')){status.textContent='Still signed in.';return;}}
     await accountApi.logout();cloud=null;active=null;cloudNote.textContent='';
+    clearTimeout(kyfSearchTimer);kyfSearchTimer=null;kyfSearchSeq++;
+    friendsApi=null;kyfData=null;kyfSearchResults=null;kyfSearchQuery='';kyfSearchLoading=false;kyfSearchError='';kyfError='';kyfSchemaMissing=false;kyfScreenActive=false;
+    updateFriendsHeader();
     dialog.close();dialogBody.replaceChildren();useProfileTheme();save();home();
    }else{
     await enterAccount(await accountApi.login(f.identifier,f.password));
@@ -609,7 +1159,7 @@ const profile=()=>cloud?.profile??profiles[active], game=()=>profile()?.game;
 function save(){syncAccount();try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(cloud?null:active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v6-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn);}
 const button=(id,label,cls='')=>`<button id="${id}" class="${cls}">${label}</button>`;
-function set(html){app.innerHTML=html;document.getElementById('header-account').textContent=cloud?'Account':'Sign in';document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';}
+function set(html){app.innerHTML=html;document.getElementById('header-account').textContent=cloud?'Account':'Sign in';document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';updateFriendsHeader();}
 function updateScreen(screen){profile().screen=screen;save();render();window.scrollTo({top:0,behavior:'instant'});}
 function gradient(m){let h=0;for(const c of m.title)h=(h*33+c.charCodeAt(0))|0;return Math.abs(h)%360}
 const movieHints={
@@ -642,7 +1192,7 @@ async function wikipediaCover(m){
  const u='https://en.wikipedia.org/w/api.php';
  async function req(params){
   const q=new URL(u);
-  for(const [k,v] of Object.entries({action:'query',prop:'pageimages|pageprops|pageterms|info',piprop:'thumbnail|name',pithumbsize:'400',pilicense:'any',wbptterms:'description',inprop:'url',format:'json',origin:'*',redirects:'1',...params}))q.searchParams.set(k,v);
+  for(const [k,v] of Object.entries({action:'query',prop:'pageimages|pageprops|pageterms|info|extracts',piprop:'thumbnail|name',pithumbsize:'400',pilicense:'any',wbptterms:'description',inprop:'url',exintro:'1',explaintext:'1',exsentences:'3',format:'json',origin:'*',redirects:'1',...params}))q.searchParams.set(k,v);
   const r=await fetch(q,{signal:AbortSignal.timeout(8000)});
   if(!r.ok)throw Error('Wikipedia unavailable');return r.json();
  }
@@ -665,7 +1215,7 @@ async function wikipediaCover(m){
   if(!candidates.length)return null;
   const {p}=candidates[0];let release=candidates[0].release;
   if(!m.year&&!wd&&candidates.length>1&&release&&candidates[1].release&&release!==candidates[1].release)return null;
-  let image=p.thumbnail?.height>=p.thumbnail?.width*.9?safeURL(p.thumbnail?.source,['upload.wikimedia.org']):'';
+  let image=p.thumbnail?.height>=p.thumbnail.width*.9?safeURL(p.thumbnail?.source,['upload.wikimedia.org']):'';
   const article=safeURL(p.fullurl,['en.wikipedia.org']);
   let file=p.pageimage?'https://en.wikipedia.org/wiki/File:'+encodeURIComponent(String(p.pageimage).replace(/ /g,'_')):'';
   if(!image||!release){try{
@@ -682,7 +1232,8 @@ async function wikipediaCover(m){
    }
   }catch{}}
   if(!article||m.year&&release&&m.year!==release)return null;
-  return {url:image,page:file||article,article,license:'Reference thumbnail',artist:'Wikipedia',year:release||m.year||'',qid:p.pageprops?.wikibase_item,wikiTitle:p.title};
+  const summary=String(p.extract||'').replace(/\s+/g,' ').trim();
+  return {url:image,page:file||article,article,license:'Reference thumbnail',artist:'Wikipedia',year:release||m.year||'',qid:p.pageprops?.wikibase_item,wikiTitle:p.title,summary};
  }
  try{
   const titles=[m.wikiTitle,m.title,m.title+' (film)',...(m.year?[m.title+' ('+m.year+' film)']:[])].filter(Boolean).join('|');
@@ -853,8 +1404,8 @@ function verifiedYear(m,v){
  return /^(18|19|20)\d{2}$/.test(year)?year:'';
 }
 function validAsset(m,v){
- const year=verifiedYear(m,v);
- return !!(year&&v?.url&&httpsURL(v.url)&&v.page&&httpsURL(v.page)&&(!v.year||!hintedMovie(m).year||v.year===hintedMovie(m).year));
+ const title=String(m?.title||'').trim(),year=verifiedYear(m,v);
+ return !!(title&&year&&v?.url&&httpsURL(v.url)&&v.page&&httpsURL(v.page)&&(!v.year||!hintedMovie(m).year||v.year===hintedMovie(m).year));
 }
 function filmReady(m){const v=media[m?.id]?.value;return !!(m&&validAsset(m,v)&&checkedAssets.get(m.id)===v.url);}
 async function verifyFilm(m,force=false,excluded=''){
@@ -884,13 +1435,13 @@ async function verifyFilm(m,force=false,excluded=''){
 }
 function updateArt(id){
  const value=media[id]?.value;
- for(const el of app.querySelectorAll('[data-art]'))if(el.dataset.art===id&&value?.url&&!el.querySelector('img')){
+ for(const el of document.querySelectorAll('[data-art]'))if(el.dataset.art===id&&value?.url&&!el.querySelector('img')){
   const img=new Image();img.src=value.url;img.alt='Movie artwork';img.loading='eager';el.append(img);
  }
- for(const el of app.querySelectorAll('[data-credit]'))if(el.dataset.credit===id)el.innerHTML=value?.url?creditHTML(value):'';
- for(const el of app.querySelectorAll('[data-year]'))if(el.dataset.year===id&&value?.year&&(!el.textContent||el.textContent==='Year unknown'))el.textContent=value.year;
+ for(const el of document.querySelectorAll('[data-credit]'))if(el.dataset.credit===id)el.innerHTML=value?.url?creditHTML(value):'';
+ for(const el of document.querySelectorAll('[data-year]'))if(el.dataset.year===id&&value?.year&&(!el.textContent||el.textContent==='Year unknown'))el.textContent=value.year;
 }
-function loadCover(m,excluded=''){return verifyFilm(m,!!excluded,excluded).then(ok=>{if(ok){failedHistory(game()||m).delete(m.id);updateArt(m.id);}else for(const el of app.querySelectorAll('[data-art]'))if(el.dataset.art===m.id&&el.querySelector('.art-status'))el.querySelector('.art-status').textContent='Poster unavailable';return ok;});}
+function loadCover(m,excluded=''){return verifyFilm(m,!!excluded,excluded).then(ok=>{if(ok){failedHistory(game()||m).delete(m.id);updateArt(m.id);}else for(const el of document.querySelectorAll('[data-art]'))if(el.dataset.art===m.id&&el.querySelector('.art-status'))el.querySelector('.art-status').textContent='Poster unavailable';return ok;});}
 app.addEventListener('error',e=>{
  const img=e.target;if(img.tagName!=='IMG')return;
  const parent=img.closest('[data-art]');if(!parent)return;
@@ -953,36 +1504,229 @@ function archiveGame(p){
  const list=p.archive??=[];
  if(!list.includes(p.game))list.push(p.game);
 }
-function tournamentNew(p,count,total,groupSize){
+function previousTournamentPools(p){
+ const tours=[];
+ const seenRefs=new Set();
+ for(const entry of [...historyEntries(p),...(p?.game?[p.game]:[])]){
+  if(!entry||seenRefs.has(entry)||!entry.movies)continue;
+  seenRefs.add(entry);
+  const ids=Array.isArray(entry.groups)?entry.groups.flat():Object.keys(entry.movies);
+  const movies=ids.map(id=>entry.movies[id]||(id?{id}:null)).filter(Boolean);
+  if(movies.length)tours.push(movies);
+ }
+ return tours;
+}
+function tournamentNew(p,count,total,groupSize,kyfOptions=null){
  if(!ready||!base.length)return;
+ kyfScreenActive=false;
+ const isFirstTournament=!p.seenGuide&&!historyEntries(p).length&&!p.game;
  const exclusions=Object.values(excludedFilms(p));
- if(p.game)archiveGame(p);
- p.lastMode='regular';p.game=T.start(base,api,count,exclusions,Math.random,total);resultTab='champion';p.screen='battle';p.format=count;p.groupCount=count;p.groupSize=groupSize;p.keepSmallGroups=false;p.legacyOptIn=false;notice='';save();render();window.scrollTo({top:0,behavior:'instant'});
+ const prevPools=previousTournamentPools(p);
+ if(p.game){
+  if(p.game.kyfSessionId&&!p.game.kyfScored&&cloud){
+   const oldSessionId=p.game.kyfSessionId;
+   ensureFriendsApi().then(apiClient=>apiClient.abandonTournament(oldSessionId)).then(()=>refreshKyf(true)).catch(()=>{});
+  }
+  archiveGame(p);
+ }
+ const mustInclude=Array.isArray(kyfOptions?.candidates)?kyfOptions.candidates:[];
+ p.lastMode='regular';p.game=T.start(base,api,count,exclusions,Math.random,total,mustInclude,prevPools);
+ if(kyfOptions?.sessionId){
+  p.game.kyfSessionId=kyfOptions.sessionId;
+  p.game.kyfCandidates=mustInclude.map(m=>({id:m.id,title:m.title,year:m.year||''}));
+  p.game.kyfScored=false;
+ }
+ resultTab='champion';p.screen='battle';p.format=count;p.groupCount=count;p.groupSize=groupSize;p.keepSmallGroups=false;p.legacyOptIn=false;notice='';
+ if(isFirstTournament)p.seenGuide=true;
+ save();render();window.scrollTo({top:0,behavior:'instant'});
+ if(isFirstTournament)showHelp(true);
+ // Keep the online catalog stocked with fresh films for future draws.
+ const playedIds=new Set(prevPools.flat().map(m=>m.id));
+ for(const id of Object.keys(p.game.movies||{}))playedIds.add(id);
+ const freshLeft=T.uniqueCatalog(base,api,exclusions).filter(m=>!playedIds.has(m.id)).length;
+ if(freshLeft<Math.max(total*1.5,80))discoverBatch().catch(()=>{});
 }
 
+const guide=document.getElementById('guide'),guideDone=document.getElementById('guide-done');
+const kyfGuide=document.getElementById('kyf-guide'),kyfGuideDone=document.getElementById('kyf-guide-done');
+let kyfGuideCallback=null;
+function showHelp(onboarding=false){
+ guide.querySelector('[role=status]').textContent='Tap a title. This won’t change your game.';
+ guide.querySelectorAll('.practice button').forEach(b=>b.removeAttribute('aria-pressed'));
+ if(guideDone)guideDone.hidden=onboarding!==true;
+ if(!guide.open)guide.showModal();
+ guide.scrollTop=0;
+}
+function showKyfHelp(onContinue=null){
+ kyfGuideCallback=typeof onContinue==='function'?onContinue:null;
+ if(kyfGuideDone)kyfGuideDone.textContent=kyfGuideCallback?'Got it · Pick friends →':'Got it';
+ if(!kyfGuide.open)kyfGuide.showModal();
+ kyfGuide.scrollTop=0;
+}
+guide.querySelector('.guide-head button').onclick=()=>guide.close();
+if(guideDone)guideDone.onclick=()=>guide.close();
+guide.addEventListener('click',e=>{if(e.target===guide)guide.close();});
+kyfGuide.querySelector('.guide-head button').onclick=()=>{kyfGuideCallback=null;kyfGuide.close();};
+if(kyfGuideDone)kyfGuideDone.onclick=()=>{const cb=kyfGuideCallback;kyfGuideCallback=null;kyfGuide.close();if(cb)cb();};
+kyfGuide.addEventListener('click',e=>{if(e.target===kyfGuide){kyfGuideCallback=null;kyfGuide.close();}});
+for(const b of guide.querySelectorAll('.practice button'))b.onclick=()=>{
+ for(const other of guide.querySelectorAll('.practice button'))other.setAttribute('aria-pressed',String(b===other));
+ guide.querySelector('[role=status]').textContent='You picked '+b.textContent+'. In a game, that movie gets a win.';
+};
+function kyfDisplayName(username){
+ const clean=String(username||'').trim().replace(/^@+/,'');
+ return clean?clean[0].toUpperCase()+clean.slice(1):'Friend';
+}
+function kyfFormatForCount(friendCount){
+ const n=Math.max(1,Math.min(32,Math.floor(Number(friendCount)||1)));
+ if(friendsMod?.computeKyfFormat)return friendsMod.computeKyfFormat(n);
+ const moviesPerFriend=4;
+ const totalFriendMovies=n*moviesPerFriend;
+ if(n<=10)return {friendCount:n,moviesPerFriend,totalFriendMovies,groupCount:4,groupSize:10,totalMovies:40,tierName:'Short'};
+ if(n<=16)return {friendCount:n,moviesPerFriend,totalFriendMovies,groupCount:4,groupSize:16,totalMovies:64,tierName:'Classic'};
+ return {friendCount:n,moviesPerFriend,totalFriendMovies,groupCount:8,groupSize:16,totalMovies:128,tierName:'Extended'};
+}
+function hostSeenCatalogIds(p){
+ if(!p)return [];
+ const excluded=new Set(Object.keys(excludedFilms(p)));
+ const seen=new Set();
+ for(const entry of [...historyEntries(p),...(p.game?[p.game]:[])]){
+  if(!entry?.movies)continue;
+  const skipped=new Set([...(entry.skip||[]),...(entry.log||[]).flatMap(T.unseenIds)]);
+  for(const id of Object.keys(entry.movies)){
+   if(id&&!excluded.has(id)&&!skipped.has(id))seen.add(id);
+  }
+ }
+ return [...seen];
+}
+function startNewFriendGame(preselectedFriendId=null){
+ const friends=kyfData?.friends||[];
+ if(!friends.length){
+  kyfTab='friends';kyfError='Add at least one friend before starting a Know Your Friends game.';renderKyfView();return;
+ }
+ const hasHostedBefore=(kyfData?.hostedSessions||[]).length>0;
+ if(!hasHostedBefore&&!profile()?.seenKyfGuide){
+  showKyfHelp(()=>{
+   const p=profile();
+   if(p){p.seenKyfGuide=true;save();}
+   openKyfBuilder(preselectedFriendId);
+  });
+  return;
+ }
+ openKyfBuilder(preselectedFriendId);
+}
+function miniGroupsHTML(n){
+ const cols=n<=4?n:4;
+ return '<span class="mini-groups" style="--cols:'+cols+'" aria-hidden="true">'+'<i></i>'.repeat(n)+'</span>';
+}
+let setupStyle='cards';
 function openSetup(p=profile()){
  if(!p){profileDialog();return;}
  excludedFilms(p);
- let count=p.groupCount||3,size=p.groupSize||'balanced';
- if(![3,4,8,16].includes(count))count=3;
- dialogBody.innerHTML='<h2>New tournament</h2><p class="muted">Every group has 15–20 movies. One winner per group reaches the playoffs.</p><label for="group-count">Number of groups</label><select class="setup-select" id="group-count">'+[3,4,8,16].map(n=>'<option value="'+n+'" '+(n===count?'selected':'')+'>'+n+' groups · '+n+' finalists</option>').join('')+'</select><label for="group-size">Movies per group</label><select class="setup-select" id="group-size"></select><div class="setup-preview" id="setup-preview"></div><button class="primary wide" id="launch-tournament">Start tournament</button><p class="tour-note">Every eligible movie gets two scoring battles when possible. Unbeaten films and close finishers compete for first place. Unseen films are excluded. Only films with verified artwork and a release year are shown; incomplete films are automatically replaced.</p>';
- if(!dialog.open)dialog.showModal();
- const num=dialogBody.querySelector('#group-count'),sizeSelect=dialogBody.querySelector('#group-size'),preview=dialogBody.querySelector('#setup-preview');
- function refresh(reset=false){
-  count=Number(num.value)||3;
-  if(reset||!sizeSelect.options.length){
-   if(count!==3&&size==='balanced')size='17';
-   sizeSelect.innerHTML=(count===3?'<option value="balanced">16–17 films · 50 total</option>':'')+[15,16,17,18,19,20].map(n=>'<option value="'+n+'">'+n+' movies per group</option>').join('');
-   sizeSelect.value=size;
-  }
-  size=sizeSelect.value;const total=size==='balanced'?50:count*Number(size);
-  const available=T.uniqueCatalog(base,api,Object.values(excludedFilms(p))).length;
-  preview.innerHTML='<strong>'+total+' films</strong><span> · '+count+' group winners · up to '+(count-1)+' playoff battles</span>'+(available<total?'<small>Only '+available+' eligible catalog films remain. The draw may be smaller.</small>':'');
-  dialogBody.querySelector('#launch-tournament').disabled=!ready||!available;
+ const available=T.uniqueCatalog(base,api,Object.values(excludedFilms(p))).length;
+ const formats=[[4,10,'Short'],[4,16,'Classic'],[8,16,'Extended']];
+ const groupHints={4:'Quick & balanced',8:'Longer showdown',16:'Epic marathon'};
+ const allGroupSizes=[8,9,10,11,12,13,14,15,16,17,18,19,20];
+ const guidedGroupSizes=[8,10,12,14,16,18,20];
+ const savedCount=[4,8,16].includes(Number(p.groupCount))?Number(p.groupCount):4;
+ const savedSize=allGroupSizes.includes(Number(p.groupSize))?Number(p.groupSize):10;
+ const presetIndex=formats.findIndex(([n,k])=>n===savedCount&&k===savedSize);
+ const switcherHTML=()=>'<div class="setup-switch" role="tablist" aria-label="Setup style"><button type="button" role="tab" id="setup-tab-cards" aria-selected="'+(setupStyle==='cards')+'"><span>Size cards</span><small>Pick a preset</small></button><button type="button" role="tab" id="setup-tab-guided" aria-selected="'+(setupStyle==='guided')+'"><span>Guided setup</span><small>Step-by-step</small></button></div>';
+ function bindSwitcher(){
+  const a=dialogBody.querySelector('#setup-tab-cards'),b=dialogBody.querySelector('#setup-tab-guided');
+  if(a)a.onclick=()=>{setupStyle='cards';renderCards();};
+  if(b)b.onclick=()=>{setupStyle='guided';renderGuided();};
  }
- num.onchange=()=>refresh(true);sizeSelect.onchange=()=>refresh();
- refresh(true);
- dialogBody.querySelector('#launch-tournament').onclick=()=>{const total=size==='balanced'?50:count*Number(size);if(ready){dialog.close();tournamentNew(p,count,total,size);}};
+ function renderCards(){
+  const defaultDraw=presetIndex>=0?String(presetIndex):(p.groupCount?'custom':'0');
+  dialogBody.innerHTML='<div class="setup">'+switcherHTML()+'<p class="eyebrow">Size cards · Quick pick</p><h2>New tournament</h2>'+
+  '<p>Choose a ready-made size below, or switch to Guided setup to pick step by step.</p>'+
+  '<fieldset><legend>Choose a size</legend>'+
+  formats.map(([n,k,title],i)=>'<label><input type="radio" name="draw" value="'+i+'" '+(defaultDraw===String(i)?'checked':'')+'><span>'+title+' · '+(n*k)+' movies<small>'+n+' groups of '+k+'</small></span>'+miniGroupsHTML(n)+'</label>').join('')+
+  '<label><input type="radio" name="draw" value="custom" '+(defaultDraw==='custom'?'checked':'')+'><span>Choose my own size<small>Pick 4, 8 or 16 groups</small></span></label></fieldset>'+
+  '<div id="custom-draw" '+(defaultDraw==='custom'?'':'hidden')+'>'+
+  '<label>Groups<select class="setup-select" id="group-count">'+[4,8,16].map(n=>'<option value="'+n+'" '+(savedCount===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+  '<label>Movies per group<select class="setup-select" id="group-size">'+allGroupSizes.map(n=>'<option value="'+n+'" '+(savedSize===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label></div>'+
+  '<p aria-live="polite" id="setup-preview"></p>'+
+  '<button class="primary wide" id="launch-tournament" type="button">Start tournament</button>'+
+  '<button class="ghost wide" id="setup-help" type="button">How to play</button></div>';
+  bindSwitcher();
+  const find=id=>dialogBody.querySelector('#'+id);
+  let count,size;
+  function refresh(){
+   const selected=dialogBody.querySelector('[name=draw]:checked').value;
+   find('custom-draw').hidden=selected!=='custom';
+   [count,size]=formats[selected]||[Number(find('group-count').value),Number(find('group-size').value)];
+   const total=count*size;
+   find('setup-preview').textContent=total>available?'Only '+available+' movies available. Choose a smaller size.':total+' movies · '+count+' group winners · 1 champion';
+   find('launch-tournament').disabled=!ready||available<total;
+  }
+  dialogBody.querySelector('.setup').onchange=refresh;
+  refresh();
+  find('launch-tournament').onclick=()=>{if(!ready||available<count*size)return;dialog.close();tournamentNew(p,count,count*size,String(size));};
+  find('setup-help').onclick=()=>showHelp(false);
+  dialog.scrollTop=0;
+ }
+ function renderGuided(chosenGroups=null){
+  const numbers=chosenGroups?guidedGroupSizes:[4,8,16];
+  const banner=chosenGroups?'<div class="guided-banner"><div><strong>'+chosenGroups+' groups selected</strong><div>'+chosenGroups+' group winners will reach the playoffs</div></div>'+miniGroupsHTML(chosenGroups)+'</div>':'';
+  dialogBody.innerHTML='<div class="setup">'+switcherHTML()+'<p class="eyebrow">Guided setup · Step '+(chosenGroups?2:1)+' of 2</p><h2>'+(chosenGroups?'How many movies in each group?':'How many groups would you like?')+'</h2><p>'+(chosenGroups?'Pick how deep each group should be. Each group sends one winner to the playoffs.':'A smaller number means a shorter game. Each group sends one winner to the finals.')+'</p>'+banner+'<div class="format-options">'+numbers.map(k=>{
+   const total=chosenGroups?chosenGroups*k:k*8;
+   const disabled=!ready||available<total;
+   const pct=Math.round((k-6)/14*100);
+   const inner=chosenGroups
+    ?'<span class="setup-choice-visual"><span class="setup-choice-meta"><b>'+k+' movies per group</b><small>'+(chosenGroups*k)+' movies total</small></span><span class="size-bar-wrap" aria-hidden="true"><span class="size-bar"><span style="width:'+pct+'%"></span></span></span></span>'
+    :'<span class="setup-choice-visual"><span class="setup-choice-meta"><b>'+k+' groups · '+k+' finalists</b><small>'+(groupHints[k]||'')+'</small></span>'+miniGroupsHTML(k)+'</span>';
+   return '<button type="button" data-choice="'+k+'"'+(disabled?' disabled':'')+'>'+inner+'</button>';
+  }).join('')+'</div>'+(chosenGroups?'<button type="button" class="wide ghost" id="setup-back">Back</button>':'')+'<button class="ghost wide" id="setup-help" type="button">How to play</button></div>';
+  bindSwitcher();
+  dialogBody.querySelectorAll('[data-choice]').forEach(btn=>btn.onclick=()=>{
+   const val=Number(btn.dataset.choice);
+   if(chosenGroups){
+    const total=chosenGroups*val;
+    if(!ready||available<total)return;
+    dialog.close();
+    tournamentNew(p,chosenGroups,total,String(val));
+   }else renderGuided(val);
+  });
+  const back=dialogBody.querySelector('#setup-back');
+  if(back)back.onclick=()=>renderGuided(null);
+  dialogBody.querySelector('#setup-help').onclick=()=>showHelp(false);
+  dialog.scrollTop=0;
+ }
+ if(!dialog.open)dialog.showModal();
+ if(setupStyle==='guided')renderGuided();else renderCards();
+}
+function creditsDialog(){
+ const s=game();
+ const movies=s?.movies?Object.values(s.movies):[];
+ const credited=movies.filter(m=>media[m.id]?.value?.url).sort((a,b)=>a.title.localeCompare(b.title));
+ dialogBody.innerHTML='<h2>Movie credits</h2><p class="muted">Movie titles and release dates come from Wikidata. Reference posters come from Wikipedia, Wikimedia Commons, Jikan, and Openverse where available.</p>'+(!credited.length?'<p class="muted">No movie artwork has been loaded for the current tournament yet.</p>':credited.map(m=>'<div class="archive-row"><div><strong>'+esc(m.title)+'</strong><small>'+esc(verifiedYear(m,media[m.id]?.value)||'')+'</small></div><div class="credit">'+creditHTML(media[m.id].value)+'</div></div>').join(''));
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+}
+function endTournamentDialog(){
+ const p=profile(),s=game();
+ if(!p||!s)return;
+ const hasVotes=(s.votes||0)>0,isKyfActive=!!(s.kyfSessionId&&!s.kyfScored);
+ const kyfWarning=isKyfActive?' This will also cancel your active Know Your Friends game without revealing guesses or awarding points.':'';
+ dialogBody.innerHTML='<h2>End tournament?</h2><p class="muted">'+(hasVotes?'Your '+s.votes.toLocaleString()+' decision'+(s.votes===1?'':'s')+' will be saved to Tournament history as an unfinished tournament. No champion will be recorded.':'No picks have been recorded yet. Ending now returns you to setup or home.')+kyfWarning+'</p><div class="settings-links"><button type="button" class="primary wide" id="confirm-end-new">End &amp; start new tournament</button><button type="button" class="ghost wide" id="confirm-end-home">End tournament</button></div>';
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+ const finish=startNewNext=>{
+  if(profile()!==p||game()!==s)return;
+  if(isKyfActive&&cloud){
+   const sid=s.kyfSessionId;
+   ensureFriendsApi().then(apiClient=>apiClient.abandonTournament(sid)).then(()=>refreshKyf(true)).catch(()=>{});
+  }
+  if(hasVotes)archiveGame(p);
+  p.game=null;p.screen='battle';currentAssetGate=null;notice='';resultTab='champion';
+  save();
+  if(startNewNext)openSetup(p);
+  else{dialog.close();home();}
+ };
+ dialogBody.querySelector('#confirm-end-new').onclick=()=>finish(true);
+ dialogBody.querySelector('#confirm-end-home').onclick=()=>finish(false);
 }
 function downloadJSON(name,data){
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -1005,6 +1749,7 @@ function allStarPool(p){
  return [...unique.values()];
 }
 function allStarScreen(){
+ kyfScreenActive=false;homeScreenActive=false;
  const p=profile();if(!p)return;
  const pool=allStarPool(p);
  const a=p.allStars;
@@ -1058,7 +1803,7 @@ function settingsDialog(){
  const p=profile(),mode=document.documentElement.dataset.theme||'light',custom=prefs.custom?.[mode]||skins.paper[mode];
  dialogBody.innerHTML='<h2>Settings</h2><label>Appearance</label><div class="settings-segment">'+['light','dark','system'].map(x=>'<button data-mode="'+x+'" class="'+(prefs.appearance===x?'selected':'')+'">'+x[0].toUpperCase()+x.slice(1)+'</button>').join('')+'</div><label>Color theme</label><div class="skin-grid">'+Object.entries(skins).map(([id,skin])=>'<button class="skin '+(prefs.skin===id?'selected':'')+'" data-skin="'+id+'"><span class="swatches">'+skin[mode].map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+skin.name+'</span></button>').join('')+'<button class="skin '+(prefs.skin==='custom'?'selected':'')+'" data-skin="custom"><span class="swatches">'+custom.map(c=>'<i style="background:'+esc(c)+'"></i>').join('')+'</span><span>Custom</span></button></div>'+
  '<div id="custom-colors" '+(prefs.skin==='custom'?'':'hidden')+'><label>Custom colors · '+mode+'</label><div class="color-fields">'+['Background','Card surface','Accent','Secondary'].map((name,i)=>'<label>'+name+'<input type="color" data-color="'+i+'" value="'+esc(custom[i])+'"></label>').join('')+'</div><button class="ghost wide" id="reset-colors">Reset custom colors</button></div>'+
- '<label class="check-setting"><span>Selection animations</span><input id="animate-setting" type="checkbox" '+(prefs.animations?'checked':'')+'></label><div class="settings-links">'+(p?'<button class="ghost wide" id="manage-unseen">Manage unseen movies · '+Object.keys(excludedFilms(p)).length+'</button><button class="ghost wide" id="tour-history">Tournament history</button><button class="ghost wide" id="new-tour-setting">New tournament</button><button class="ghost wide" id="export-current">Export current tournament</button><button class="ghost wide" id="report-repeat">Report a repeated movie</button>':'')+(cloud?'<button class="ghost wide" id="change-password">Change password</button>':'<button class="ghost wide" id="settings-signin">Sign in</button>')+'<button class="ghost wide" id="manage-players">'+(cloud?'Sign out':'Manage profiles')+'</button></div>';
+ '<label class="check-setting"><span>Selection animations</span><input id="animate-setting" type="checkbox" '+(prefs.animations?'checked':'')+'></label><div class="settings-links">'+(p?'<button class="ghost wide" id="manage-unseen">Manage unseen movies · '+Object.keys(excludedFilms(p)).length+'</button><button class="ghost wide" id="tour-history">Tournament history</button><button class="ghost wide" id="new-tour-setting">New tournament</button>'+(p.game?'<button class="ghost wide" id="end-tour-setting">End current tournament</button>':'')+'<button class="ghost wide" id="export-current">Export current tournament</button><button class="ghost wide" id="report-repeat">Report a repeated movie</button>':'')+'<button class="ghost wide" id="movie-credits">Movie credits</button>'+(cloud?'<button class="ghost wide" id="change-password">Change password</button><button class="ghost wide" id="manage-players">Sign out</button>':p?'<button class="ghost wide" id="settings-signin">Save guest progress to an account</button>':'<button class="ghost wide" id="settings-signin">Sign in</button>')+'</div>';
  if(!dialog.open)dialog.showModal();
  dialogBody.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{prefs.appearance=btn.dataset.mode;applyTheme();settingsDialog();});
  dialogBody.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{prefs.skin=btn.dataset.skin;applyTheme();settingsDialog();});
@@ -1066,7 +1811,7 @@ function settingsDialog(){
  const reset=dialogBody.querySelector('#reset-colors');if(reset)reset.onclick=()=>{prefs.custom[mode]=[...skins.paper[mode]];applyTheme();settingsDialog();};
  dialogBody.querySelector('#animate-setting').onchange=e=>{prefs.animations=e.target.checked;applyTheme();};
  const attach=(id,fn)=>{const btn=dialogBody.querySelector('#'+id);if(btn)btn.onclick=fn;};
- attach('settings-signin',()=>{migrationId=null;accountDialog();});attach('change-password',()=>accountDialog('change'));attach('manage-players',profileDialog);attach('manage-unseen',unseenDialog);attach('tour-history',tournamentArchive);attach('new-tour-setting',()=>openSetup(p));attach('export-current',exportCurrentTournament);attach('report-repeat',reportRepeatDialog);
+ attach('settings-signin',()=>{migrationId=profiles[active]?active:null;accountDialog();});attach('change-password',()=>accountDialog('change'));attach('manage-players',()=>accountDialog('logout'));attach('manage-unseen',unseenDialog);attach('tour-history',tournamentArchive);attach('new-tour-setting',()=>openSetup(p));attach('end-tour-setting',endTournamentDialog);attach('export-current',exportCurrentTournament);attach('report-repeat',reportRepeatDialog);attach('movie-credits',creditsDialog);
 }
 function exportCurrentTournament(){
  const s=game();if(!s){dialogBody.innerHTML='<h2>No active tournament</h2><p>Start a tournament first.</p>';return;}
@@ -1095,33 +1840,89 @@ function unseenDialog(){
  dialogBody.querySelector('#return-settings').onclick=settingsDialog;
 }
 function accountShortcuts(p){
- if(!cloud)return;
  const panel=app.querySelector('.start-screen');
  if(!panel)return;
  const actions=document.createElement('div');actions.className='inline';
- if(p.allStars&&!p.allStars.champion){
+ if(cloud&&p?.allStars&&!p.allStars.champion){
   const resume=document.createElement('button');resume.textContent='Resume All-Stars';resume.onclick=allStarScreen;actions.append(resume);
  }
- if(!panel.querySelector('#switch')){
+ const pending=cloud?kyfPendingCount():0;
+ const kyfBtn=document.createElement('button');kyfBtn.id='home-kyf-btn';kyfBtn.className='ghost';kyfBtn.textContent=pending>0?'Know Your Friends ('+pending+')':'Know Your Friends';kyfBtn.onclick=()=>openKnowYourFriends('games');actions.append(kyfBtn);
+ if(cloud&&p&&!panel.querySelector('#switch')){
   const fame=document.createElement('button');fame.textContent='Hall of Fame';fame.onclick=hallOfFame;actions.append(fame);
  }
  if(actions.children.length)panel.append(actions);
 }
 function tournamentWelcome(){
- const p=profile();set('<section class="start-screen"><div class="eyebrow">MOVIEBATTLE</div><h1>Find your favorite movie<span class="accent">.</span></h1><p>15–20 films per group. One winner from each group.</p><button class="primary large" id="start-tour">'+(p.game?'Start a new tournament':'Choose tournament format')+'</button>'+(historyEntries(p).length||p.game?'<button id="history-home" class="ghost">Past rankings</button>':'')+'</section>');
+ kyfScreenActive=false;homeScreenActive=true;
+ const p=profile();set('<section class="start-screen"><div class="eyebrow">MOVIEBATTLE</div><h1>Find your favorite movie<span class="accent">.</span></h1><p>8–20 films per group. One winner from each group.</p><button class="primary large" id="start-tour">'+(p.game?'Start a new tournament':'Choose tournament format')+'</button>'+(historyEntries(p).length||p.game?'<button id="history-home" class="ghost">Past rankings</button>':'')+'</section>');
  bind('start-tour',()=>openSetup(p));bind('history-home',tournamentArchive);accountShortcuts(p);
 }
 function groupLabel(g){return 'Group '+String.fromCharCode(65+g);}
 function tourProgress(s,p){
  const total=s.groups.length,done=p.phase==='prelim'||p.phase==='playin'||p.phase==='confirm'?p.g:p.phase==='reveal'?p.g+1:total;
- const label=p.phase==='knockout'?p.label:p.phase==='playin'?'Group playoff · '+(p.contenders||2)+' contenders':p.phase==='confirm'?'Check eligibility':p.phase==='reveal'?groupLabel(p.g)+' complete':groupLabel(p.g);
+ const label=p.phase==='runnerup'?'Runner-up playoff':p.phase==='knockout'?p.label:p.phase==='playin'?'Group finale · '+(p.contenders||2)+' contenders':p.phase==='confirm'?'Check eligibility':p.phase==='reveal'?groupLabel(p.g)+' complete':groupLabel(p.g);
  const appeared=new Set(s.log.filter(e=>e.g===p.g&&['prelim','playin','confirm'].includes(e.phase)).flatMap(e=>[e.a,e.b].filter(Boolean)));const groupSize=s.groups[p.g]?.length||0;
- const progress=p.phase==='knockout'?100:Math.round((done+(p.phase==='prelim'||p.phase==='playin'||p.phase==='confirm'?appeared.size/Math.max(1,groupSize):0))/Math.max(1,total)*100);
- return '<div class="minimal-progress"><div class="progress-track"><span style="width:'+progress+'%"></span></div><div class="progress-details"><span>'+esc(label)+'</span><span>'+ (p.phase==='knockout'?'Playoffs':(groupSize?appeared.size+' / '+groupSize+' films appeared · ':'')+(Math.min(p.g+1,total)+' of '+total+' groups'))+'</span></div></div>';
+ const progress=p.phase==='knockout'||p.phase==='runnerup'?100:Math.round((done+(p.phase==='prelim'||p.phase==='playin'||p.phase==='confirm'?appeared.size/Math.max(1,groupSize):0))/Math.max(1,total)*100);
+ const kyfTag=s.kyfSessionId?' · Know Your Friends (guesses hidden)':'';
+ return '<div class="minimal-progress"><div class="progress-track"><span style="width:'+progress+'%"></span></div><div class="progress-details"><span>'+esc(label+kyfTag)+'</span><span>'+ (p.phase==='runnerup'?'Second-chance 2nd place':p.phase==='knockout'?'Playoffs':(groupSize?appeared.size+' / '+groupSize+' films appeared · ':'')+(Math.min(p.g+1,total)+' of '+total+' groups'))+'</span></div></div>';
 }
 function minimalContender(m,side){
- 
- return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom">'+credit(m)+'<button class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button></div></section>';
+ return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom"><button type="button" class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button><button type="button" class="info-btn" data-info="'+esc(m.id)+'" aria-label="Movie summary for '+esc(m.title)+'" title="Movie info (I)">i</button></div></section>';
+}
+function trimSummary(raw){
+ const clean=String(raw||'').replace(/\s+/g,' ').trim();
+ if(!clean)return '';
+ const sentences=clean.match(/[^.!?]+[.!?]+(?:\s|$)/g);
+ if(!sentences)return clean.length>420?clean.slice(0,417).replace(/\s+\S*$/,'')+'…':clean;
+ let out='';
+ for(const s of sentences){
+  if(out&&out.length+s.length>420)break;
+  out+=s;
+  if(out.length>=260)break;
+ }
+ return (out||sentences[0]).trim();
+}
+async function fetchFilmSummary(m){
+ const cached=media[m.id]?.value?.summary;
+ if(cached)return trimSummary(cached);
+ const hint=hintedMovie(m),year=verifiedYear(m,media[m.id]?.value);
+ const wikiTitle=media[m.id]?.value?.wikiTitle||m.resolvedTitle||hint.wikiTitle;
+ const attempts=[wikiTitle,year?m.title+' ('+year+' film)':'',m.title+' (film)',m.title].filter(Boolean);
+ for(const title of [...new Set(attempts)]){
+  try{
+   const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')),{signal:AbortSignal.timeout(6500)});
+   if(!r.ok)continue;
+   const j=await r.json();
+   if(j.type==='disambiguation'||!j.extract)continue;
+   const desc=String(j.description||''),text=trimSummary(j.extract);
+   if(year&&!/\b(film|movie|animated|documentary|cinema)\b/i.test(desc+' '+text.slice(0,180)))continue;
+   if(media[m.id]?.value){media[m.id].value.summary=text;save();}
+   return text;
+  }catch{}
+ }
+ return '';
+}
+function filmInfoDialog(movies,initialId){
+ const list=movies.filter(Boolean);if(!list.length)return;
+ let currentId=list.some(m=>m.id===initialId)?initialId:list[0].id;
+ const renderInfo=()=>{
+  const m=list.find(x=>x.id===currentId)||list[0],year=verifiedYear(m,media[m.id]?.value);
+  const summary=trimSummary(media[m.id]?.value?.summary||'');
+  const tabs=list.length>1?'<div class="info-card-tabs" role="tablist">'+list.map(x=>'<button type="button" role="tab" data-info-tab="'+esc(x.id)+'" aria-selected="'+(x.id===m.id)+'">'+esc(x.title)+'</button>').join('')+'</div>':'';
+  dialogBody.innerHTML=tabs+'<div class="info-hero"><div class="info-poster">'+art(m)+'</div><div class="info-meta"><div class="eyebrow">FILM INFO</div><h2>'+esc(m.title)+'</h2><span class="info-year">'+(year?esc(year):'Release year unknown')+'</span></div></div><p class="info-summary" id="film-summary-text">'+(summary?esc(summary):'Loading summary…')+'</p>';
+  for(const tab of dialogBody.querySelectorAll('[data-info-tab]'))tab.onclick=()=>{currentId=tab.dataset.infoTab;renderInfo();};
+  if(!summary){
+   const expected=m.id;
+   fetchFilmSummary(m).then(text=>{
+    const el=dialogBody.querySelector('#film-summary-text');
+    if(el&&currentId===expected&&dialog.open)el.textContent=text||'No summary is available for this movie right now.';
+   });
+  }
+ };
+ renderInfo();
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
 }
 
 let currentAssetGate=null;
@@ -1134,7 +1935,7 @@ function refreshGroupLedger(s){
  return T.migrationAppearances(s,[...base,...api]);
  }
  function groupConflicts(s,plan,ids){
-  if(!Number.isInteger(plan.g)||plan.phase==='knockout'||plan.phase==='complete')return [];
+  if(!Number.isInteger(plan.g)||plan.phase==='knockout'||plan.phase==='runnerup'||plan.phase==='complete')return [];
   if(refreshGroupLedger(s))save();
   const found=[],seen=new Set(),skipped=new Set(plan.skipped||[]);
   const inspect=[...new Set([...ids,...(s.groups[plan.g]||[])].filter(id=>id&&!skipped.has(id)))];
@@ -1158,12 +1959,12 @@ function refreshGroupLedger(s){
 }
 async function verifiedReplacement(s,p,oldId,token,force){
  const pool=reserveCandidates(s,p),rejected=new Set(s.metadataRejected||[]);
- for(let i=0;i<Math.min(16,pool.length);i+=4){
+ for(let i=0;i<Math.min(32,pool.length);i+=4){
   if(!gateActive(token))return null;
   const batch=pool.slice(i,i+4).map(hintedMovie),results=await Promise.all(batch.map(m=>verifyFilm(m,force)));
   if(!gateActive(token))return null;
 
-  const idx=results.findIndex((ok,i)=>!T.identityKeys(batch[i]).some(k=>s.groupAppearances?.[k])&&!T.everReserved(s,batch[i]));
+  const idx=results.findIndex((ok,i)=>ok&&filmReady(batch[i])&&!T.identityKeys(batch[i]).some(k=>s.groupAppearances?.[k])&&!T.everReserved(s,batch[i]));
   if(idx!==-1){
    const replacement=batch[idx],group=s.groups[token.group];
    if(!group?.includes(oldId))return null;
@@ -1186,30 +1987,35 @@ function ensureMatchAssets(s,plan,ids,force=false,history=false){
  if(currentAssetGate?.s===s&&currentAssetGate.key===missing.join('|')&&!force)return true;
  const token={s,owner,group:plan.g,key:missing.join('|')};currentAssetGate=token;
  const status=message=>{if(gateActive(token)){const el=document.getElementById('asset-status');if(el)el.textContent=message;}};
- set('<section class="asset-check"><div class="asset-spinner" aria-hidden="true"></div><h2>Preparing movies</h2><p id="asset-status" role="status">Checking posters and release years…</p>'+button('pause-verify','Save & exit','ghost')+'</section>');
+ set('<section class="asset-check"><div class="asset-spinner" aria-hidden="true"></div><h2>Preparing movies</h2><p id="asset-status" role="status">Checking covers, titles, and release dates…</p>'+button('pause-verify','Save & exit','ghost')+'</section>');
  bind('pause-verify',()=>{currentAssetGate=null;save();home();});
  (async()=>{
   const ok=await Promise.all(missing.map(id=>duplicates.includes(id)?Promise.resolve(false):Promise.race([
    verifyFilm(s.movies[id],force).catch(()=>false),
-   new Promise(resolve=>setTimeout(()=>resolve(false),4500))
+   new Promise(resolve=>setTimeout(()=>resolve(false),7500))
   ])));
   if(!gateActive(token))return;
-  const conflicts=history?[]:groupConflicts(s,plan,ids);const failed=[...new Set([...missing.filter((id,i)=>!ok[i]),...conflicts])];
-  // Artwork is optional. Only an identity conflict can change a roster.
-  for(const id of failed)failedHistory(s).add(id);
-  if(conflicts.length){
-    status('Replacing a movie that already appeared in another group…');
-    for(const id of conflicts){
-     const replacement=await verifiedReplacement(s,owner,id,token,force);
-     if(!gateActive(token))return;
-     if(!replacement){
+  const conflicts=history?[]:groupConflicts(s,plan,ids);
+  const failed=[...new Set([...missing.filter((id,i)=>!ok[i]||!filmReady(s.movies[id])),...conflicts])];
+  const lockedKyfIds=new Set((s.kyfCandidates||[]).map(m=>m.id));
+  const replaceable=!history&&Number.isInteger(plan.g)?failed.filter(id=>conflicts.includes(id)||(!lockedKyfIds.has(id)&&!s.log.some(e=>[e.a,e.b,e.choice].includes(id)))):[];
+  if(replaceable.length){
+   status(conflicts.length?'Replacing a duplicate movie…':'Swapping a movie missing a verified cover or date…');
+   for(const id of replaceable){
+    const replacement=await verifiedReplacement(s,owner,id,token,force);
+    if(!gateActive(token))return;
+    if(!replacement){
+     if(conflicts.includes(id)){
       currentAssetGate=null;
       set('<section class="asset-check"><h2>No unused replacement found</h2><p>Your progress is saved. Retry to look for another unique film.</p><div class="controls">'+button('retry-assets','Retry lookup','primary')+button('pause-verify','Save & exit','ghost')+'</div></section>');
       bind('retry-assets',()=>{s.metadataRejected=[...(s.metadataRetired||[])];save();const current=T.plan(s);ensureMatchAssets(s,current,current.match?[current.match.a,current.match.b]:[current.winner],true);});
       bind('pause-verify',()=>{save();home();});return;
      }
+     failedHistory(s).add(id);
     }
+   }
   }
+  for(const id of failed)if(!replaceable.includes(id))failedHistory(s).add(id);
   if(!gateActive(token))return;
   currentAssetGate=null;save();render();
  })().catch(()=>{
@@ -1239,6 +2045,7 @@ function commitChoice(kind,id){
  setTimeout(()=>{selectionLocked=false;if(profile()===p&&game()===s)render();},200);
 }
 function tournamentBattle(){
+ kyfScreenActive=false;homeScreenActive=false;updateFriendsHeader();
  const s=game(),p=T.plan(s);
  if(p.phase==='complete'){tournamentResults();return;}
  const required=p.phase==='reveal'?[p.winner]:[p.match?.a,p.match?.b];
@@ -1246,23 +2053,27 @@ function tournamentBattle(){
  recordGroupAppearances(s,p,required);prefetchGroup(s,p);
  if(p.phase==='reveal'){
   const id=p.winner,m=id?s.movies[id]:null;
-  set('<section class="winner-reveal">'+tourProgress(s,p)+'<div class="eyebrow">'+groupLabel(p.g)+' WINNER</div>'+(m?'<div class="reveal-poster">'+art(m)+'</div><h1>'+esc(m.title)+'</h1><p>Advances to the playoffs.</p>'+credit(m):'<h1>No eligible film</h1><p>This group is skipped.</p>')+'<div class="controls">'+button('next-group',p.g===s.groups.length-1?'Start playoffs →':'Next group →','primary')+button('undo','Undo','ghost')+'</div></section>');
-  bind('next-group',()=>{notice='';T.record(s,'advance');save();render();});bind('undo',tournamentUndo);if(m)loadCover(m);return;
+  set('<section class="winner-reveal">'+tourProgress(s,p)+'<div class="eyebrow">'+groupLabel(p.g)+' WINNER</div>'+(m?'<div class="reveal-poster">'+art(m)+'</div><h1>'+esc(m.title)+'</h1><p>Advances to the playoffs.</p>':'<h1>No eligible film</h1><p>This group is skipped.</p>')+'<div class="controls">'+button('next-group',p.g===s.groups.length-1?'Start playoffs →':'Next group →','primary')+button('undo','Undo','ghost')+button('end-tour','End tournament','ghost')+'</div></section>');
+  bind('next-group',()=>{notice='';T.record(s,'advance');save();render();});bind('undo',tournamentUndo);bind('end-tour',endTournamentDialog);if(m)loadCover(m);return;
  }
  if(p.phase==='confirm'){
-  const m=s.movies[p.match.a];set('<section class="winner-reveal">'+tourProgress(s,p)+'<div class="eyebrow">'+groupLabel(p.g)+'</div><div class="reveal-poster">'+art(m)+'</div><h1>'+esc(m.title)+'</h1><p>Have you seen this movie?</p><div class="controls">'+button('confirm-film','Yes, I have','primary')+button('skip-film','Haven’t seen','ghost')+button('undo','Undo','ghost')+'</div></section>');
-  bind('confirm-film',()=>commitChoice('pick',m.id));bind('skip-film',()=>commitChoice('unseen',m.id));bind('undo',tournamentUndo);loadCover(m);return;
+  const m=s.movies[p.match.a];set('<section class="winner-reveal">'+tourProgress(s,p)+'<div class="eyebrow">'+groupLabel(p.g)+'</div><div class="reveal-poster">'+art(m)+'</div><h1>'+esc(m.title)+'</h1><p>Have you seen this movie?</p><div class="controls">'+button('confirm-film','Yes, I have','primary')+button('skip-film','Haven’t seen','ghost')+button('undo','Undo','ghost')+button('end-tour','End tournament','ghost')+'</div></section>');
+  bind('confirm-film',()=>commitChoice('pick',m.id));bind('skip-film',()=>commitChoice('unseen',m.id));bind('undo',tournamentUndo);bind('end-tour',endTournamentDialog);loadCover(m);return;
  }
- const l=s.movies[p.match.a],r=s.movies[p.match.b],prelim=p.phase==='prelim';
- set('<section class="minimal-game">'+tourProgress(s,p)+'<div class="minimal-heading"><h1>Which movie do you prefer?</h1></div><div class="battle-grid">'+minimalContender(l,'left')+'<div class="versus">vs</div>'+minimalContender(r,'right')+'</div><div class="controls">'+button('undo','↶ Undo','ghost')+(prelim?button('tie','Tie','ghost'):'')+button('skip-both','Haven’t seen either','ghost')+button('pause','Save & exit','ghost')+'</div>'+(notice?'<p class="tie-feedback" role="status">'+esc(notice)+'</p>':'')+'<p class="keyhint"><kbd>1</kbd> Left <kbd>2</kbd> Right '+(prelim?'<kbd>T</kbd> Tie ':'')+'<kbd>U</kbd> Undo</p></section>');
+ const l=s.movies[p.match.a],r=s.movies[p.match.b],prelim=p.phase==='prelim',isRunnerUp=p.phase==='runnerup';
+ const heading=isRunnerUp?'Who takes 2nd place?':'Which movie do you prefer?';
+ const subline=isRunnerUp&&p.champion&&s.movies[p.champion]?'<p class="muted" style="margin-top:6px">Champion: <b>'+esc(s.movies[p.champion].title)+'</b> · Second-chance matchup for runner-up.</p>':'';
+ set('<section class="minimal-game">'+tourProgress(s,p)+'<div class="minimal-heading"><h1>'+heading+'</h1>'+subline+'</div><div class="battle-grid">'+minimalContender(l,'left')+'<div class="versus">vs</div>'+minimalContender(r,'right')+'</div><div class="controls">'+button('undo','↶ Undo','ghost')+(prelim?button('tie','Tie','ghost'):'')+button('skip-both','Haven’t seen either','ghost')+button('pause','Save & exit','ghost')+button('end-tour','End tournament','ghost')+'</div>'+(notice?'<p class="tie-feedback" role="status">'+esc(notice)+'</p>':'')+'<p class="keyhint"><kbd>1</kbd> Left <kbd>2</kbd> Right '+(prelim?'<kbd>T</kbd> Tie ':'')+'<kbd>I</kbd> Info <kbd>U</kbd> Undo</p></section>');
  for(const btn of app.querySelectorAll('[data-pick]'))btn.onclick=()=>commitChoice('pick',btn.dataset.pick);
  for(const btn of app.querySelectorAll('[data-unseen]'))btn.onclick=()=>commitChoice('unseen',btn.dataset.unseen);
- bind('tie',()=>commitChoice('tie'));bind('skip-both',()=>commitChoice('unseen-both'));bind('undo',()=>{if(!selectionLocked)tournamentUndo();});bind('pause',()=>{save();home();});document.getElementById('undo').disabled=!s.log.length;
+ for(const btn of app.querySelectorAll('[data-info]'))btn.onclick=()=>filmInfoDialog([l,r],btn.dataset.info);
+ bind('tie',()=>commitChoice('tie'));bind('skip-both',()=>commitChoice('unseen-both'));bind('undo',()=>{if(!selectionLocked)tournamentUndo();});bind('pause',()=>{save();home();});bind('end-tour',endTournamentDialog);document.getElementById('undo').disabled=!s.log.length;
  loadCover(l);loadCover(r);
 }
 function tourBracket(s,p){
- const skipped=new Set(p.skipped),removed=new Set(s.log.filter(e=>e.kind.startsWith('asset-unavailable')).flatMap(e=>e.choice?[e.choice]:[e.a,e.b])),name=id=>removed.has(id)&&id?esc(s.movies[id].title)+' (auto-withdrawn)':id&&!skipped.has(id)?esc(s.movies[id].title):'—';
- return '<div class="tour-bracket" style="--columns:'+Math.max(1,p.bracket.length)+'">'+p.bracket.map(round=>'<section class="tour-round"><h3>'+round.label+'</h3>'+round.matches.map(m=>'<div class="tour-match">'+[m.a,m.b].map(id=>'<div class="tour-team '+(m.winner&&m.winner===id&&!skipped.has(id)?'win':'out')+'"><span>'+name(id)+'</span>'+(m.winner===id&&id&&!skipped.has(id)?'<span>✓</span>':'')+'</div>').join('')+'</div>').join('')+'</section>').join('')+'</div>';
+ const skipped=new Set(p.skipped),wcSet=new Set(p.wildcards||[]),removed=new Set(s.log.filter(e=>e.kind.startsWith('asset-unavailable')).flatMap(e=>e.choice?[e.choice]:[e.a,e.b])),name=id=>removed.has(id)&&id?esc(s.movies[id].title)+' (auto-withdrawn)':id&&!skipped.has(id)?esc(s.movies[id].title)+(wcSet.has(id)?' <small class="muted">(wildcard)</small>':''):'—';
+ const rounds=p.runnerUpMatches?.length?[...p.bracket,{label:'Runner-up playoff',matches:p.runnerUpMatches}]:p.bracket;
+ return '<div class="tour-bracket" style="--columns:'+Math.max(1,rounds.length)+'">'+rounds.map(round=>'<section class="tour-round"><h3>'+round.label+'</h3>'+round.matches.map(m=>'<div class="tour-match">'+[m.a,m.b].map(id=>'<div class="tour-team '+(m.winner&&m.winner===id&&!skipped.has(id)?'win':'out')+'"><span>'+name(id)+'</span>'+(m.winner===id&&id&&!skipped.has(id)?'<span>✓</span>':'')+'</div>').join('')+'</div>').join('')+'</section>').join('')+'</div>';
 }
 function tourTable(s,p,g){
  const rows=p.standings[g]||[];
@@ -1282,28 +2093,96 @@ function replayMissing(s){
  const copy=structuredClone(s);
  delete copy.results;
  copy.savedPicks=copy.log.filter(e=>e.phase==='knockout'&&e.kind==='pick');
- copy.log=copy.log.filter(e=>e.phase!=='knockout');
+ copy.log=copy.log.filter(e=>e.phase!=='knockout'&&e.phase!=='runnerup');
  copy.metadataRejected=(copy.metadataRejected||[]).filter(id=>!copy.movies[id]);
  copy.votes=copy.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;
  restorePicks(copy);
  return copy;
 }
+async function settleKyfTournament(s,overallWinner,plan){
+ if(!s?.kyfSessionId||!overallWinner||!cloud||s.kyfScored||kyfScoringInFlight.has(s.kyfSessionId))return;
+ kyfScoringInFlight.add(s.kyfSessionId);
+ try{
+  const apiClient=await ensureFriendsApi();
+  const sess=(kyfData?.hostedSessions||[]).find(x=>x.id===s.kyfSessionId);
+  const cands=Array.isArray(s.kyfCandidates)&&s.kyfCandidates.length?s.kyfCandidates:(sess?.candidates||[]);
+  const ranked=cands.length&&friendsMod?.rankCandidates
+   ?friendsMod.rankCandidates(cands,s,plan||T.plan(s))
+   :(cands.length&&friendsMod?.pickWinningCandidate?[friendsMod.pickWinningCandidate(cands,s,plan||T.plan(s))].filter(Boolean):[]);
+  const kyfWinner=ranked[0]||{
+   id:overallWinner.id,
+   title:overallWinner.title,
+   year:verifiedYear(overallWinner,media[overallWinner.id]?.value)||overallWinner.year||'',
+   source:overallWinner.source||'Catalog'
+  };
+  let changed=false;
+  if(s.completedChampionId!==overallWinner.id){s.completedChampionId=overallWinner.id;changed=true;}
+  if(s.kyfWinnerId!==kyfWinner.id){s.kyfWinnerId=kyfWinner.id;changed=true;}
+  if(changed)save();
+  await cloud.save();
+  await apiClient.completeTournament(s.kyfSessionId,{
+   id:kyfWinner.id,
+   title:kyfWinner.title,
+   year:verifiedYear(kyfWinner,media[kyfWinner.id]?.value)||kyfWinner.year||'',
+   source:kyfWinner.source||'Catalog'
+  },overallWinner.title,ranked.map(m=>m.id));
+  s.kyfScored=true;
+  save();
+  await refreshKyf(true);
+ }catch{}
+ finally{kyfScoringInFlight.delete(s.kyfSessionId);}
+}
+function kyfRevealHTML(s){
+ if(!s?.kyfSessionId||!cloud)return '';
+ const sess=(kyfData?.hostedSessions||[]).find(x=>x.id===s.kyfSessionId);
+ if(!sess){
+  return '<section class="kyf-reveal"><h2>Revealing friend predictions…</h2><p class="muted">Ranking each friend’s movies and updating points.</p></section>';
+ }
+ if(sess.status!=='completed'){
+  return '<section class="kyf-reveal"><h2>Waiting for reveal</h2><p class="muted">Your completed result is syncing before friend predictions unlock.</p><button type="button" class="ghost" id="kyf-retry-reveal">Reveal now</button></section>';
+ }
+ const titleById={};
+ for(const c of (sess.candidates||[]))if(c?.id)titleById[c.id]=c.title;
+ for(const inv of (sess.invites||[]))for(const c of (inv.candidates||[]))if(c?.id)titleById[c.id]=c.title;
+ const winners=(sess.invites||[]).filter(i=>i.awardedPoint);
+ const overallTitle=sess.overallChampionTitle||sess.championTitle||'Unknown';
+ const winnerLead='Overall champion: <strong>'+esc(overallTitle)+'</strong>. ';
+ const summaryText=winners.length
+  ?winnerLead+winners.map(w=>esc(kyfDisplayName(w.username))).join(', ')+' nailed their pick (+1 pt each).'
+  :winnerLead+'No one nailed their pick this round.';
+ const rows=(sess.invites||[]).map(inv=>{
+  const pickedName=inv.predictedMovieId?(titleById[inv.predictedMovieId]||'Movie'):'';
+  const topName=inv.winningMovieTitle||(inv.winningMovieId?titleById[inv.winningMovieId]:'')||'';
+  const sub=pickedName
+   ?('Picked: '+pickedName+(topName&&topName!==pickedName?' · Top from set: '+topName:topName?' · Top from set ★':''))
+   :'No pick submitted';
+  return '<div class="kyf-row"><div class="kyf-row-main"><strong>'+esc(kyfDisplayName(inv.username))+'</strong><small>'+esc(sub)+'</small></div><span class="kyf-num">'+(inv.awardedPoint?'+1 pt':'—')+'</span></div>';
+ }).join('');
+ return '<section class="kyf-reveal"><h2>Who knew your favorite?</h2><p class="muted" style="margin-bottom:12px">'+summaryText+'</p><div class="kyf-list" style="margin-bottom:12px">'+rows+'</div><button type="button" class="ghost" id="kyf-open-after">Open Know Your Friends</button></section>';
+}
 let resultTab='champion';
 function tournamentResults(){
+ kyfScreenActive=false;homeScreenActive=false;updateFriendsHeader();
  const s=game(),p=T.plan(s);
  if(p.phase!=='complete'){tournamentBattle();return;}
  const winner=p.champion?s.movies[p.champion]:null;
+ if(s.kyfSessionId&&winner&&cloud){
+  if(s.completedChampionId!==winner.id){s.completedChampionId=winner.id;save();}
+  if(!s.kyfScored)settleKyfTournament(s,winner,p);
+ }
  const finalists=[p.runnerUp,...p.semifinalists].filter(Boolean);
  if(resultTab==='champion'&&ensureMatchAssets(s,p,[p.champion,...finalists],false,true))return;
  const tabs='<div class="result-tabs">'+[['champion','Champion'],['bracket','Bracket'],['rankings','Group rankings']].map(([id,label])=>'<button data-result-tab="'+id+'" class="'+(resultTab===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
  let content='';
  
-if(resultTab==='champion')content=winner?'<section class="result-champion"><div class="eyebrow">YOUR CHAMPION</div>'+(filmReady(winner)?'<div class="champion-poster">'+art(winner)+'</div>':'')+'<h1>'+esc(winner.title)+'</h1>'+(filmReady(winner)?'<p class="muted">'+esc(verifiedYear(winner,media[winner.id]?.value))+'</p>'+credit(winner):'<p class="muted">Saved result · artwork verification unavailable</p>')+'<p class="muted">Favorite of this '+s.groups.flat().length+'-film tournament.</p></section>'+ (finalists.length?'<div class="podium finalist-podium">'+finalists.map((id,i)=>'<div class="podium-card"><div class="podium-rank">'+(i===0&&p.runnerUp?'Runner-up':'Semifinalist')+'</div>'+(filmReady(s.movies[id])?art(s.movies[id]):'')+'<h3>'+esc(s.movies[id].title)+'</h3>'+(filmReady(s.movies[id])?'<p class="muted">'+esc(verifiedYear(s.movies[id],media[id]?.value))+'</p>'+credit(s.movies[id]):'<p class="tour-note">Saved result</p>')+'</div>').join('')+'</div>':''):'<section class="start-screen"><h1>No champion</h1><p>No eligible films remained.</p></section>';
+if(resultTab==='champion')content=winner?'<section class="result-champion"><div class="eyebrow">YOUR CHAMPION</div>'+(filmReady(winner)?'<div class="champion-poster">'+art(winner)+'</div>':'')+'<h1>'+esc(winner.title)+'</h1>'+(filmReady(winner)?'<p class="muted">'+esc(verifiedYear(winner,media[winner.id]?.value))+'</p>':'<p class="muted">Saved result · artwork verification unavailable</p>')+'<p class="muted">Favorite of this '+s.groups.flat().length+'-film tournament.</p></section>'+ (finalists.length?'<div class="podium finalist-podium">'+finalists.map((id,i)=>{const rankLabel=i===0&&p.runnerUp?'Runner-up':id===p.thirdPlace?'3rd place':'Semifinalist';return '<div class="podium-card"><div class="podium-rank">'+rankLabel+'</div>'+(filmReady(s.movies[id])?art(s.movies[id]):'')+'<h3>'+esc(s.movies[id].title)+'</h3>'+(filmReady(s.movies[id])?'<p class="muted">'+esc(verifiedYear(s.movies[id],media[id]?.value))+'</p>':'<p class="tour-note">Saved result</p>')+'</div>';}).join('')+'</div>':'')+kyfRevealHTML(s):'<section class="start-screen"><h1>No champion</h1><p>No eligible films remained.</p></section>';
  if(resultTab==='bracket')content='<h2 class="result-heading">Playoff results</h2>'+(p.bracket.length?tourBracket(s,p):'<p class="muted">No playoff matches were needed.</p>');
- if(resultTab==='rankings')content='<h2 class="result-heading">Preliminary group results</h2><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div><p class="tour-note">'+(s.fairStartGroup?'Earlier groups used previous rules. Updated scoring starts at '+groupLabel(s.fairStartGroup)+'.':'Unbeaten films and films within 0.25 points per match of the lead qualify for a group playoff.')+' The group winner is shown first; unseen films are omitted.</p>';
+ if(resultTab==='rankings')content='<h2 class="result-heading">Group results</h2><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div>';
  const repair=s.log.some(e=>e.kind.startsWith('asset-unavailable'))?'<p class="tour-note">Missing artwork or dates decided playoff matches. Replay keeps group results and matching picks. The original stays in History.</p>'+button('repair-playoffs','Replay missed matchups','primary'):'';
  set('<section class="results-minimal"><div class="results-header"><span class="eyebrow">'+esc(profile().name)+'’S TOURNAMENT</span><span class="muted">'+s.votes+' decisions</span></div>'+tabs+repair+content+'<div class="controls">'+button('new-tour','New tournament','primary')+button('export-tour','Export results','ghost')+button('undo','Undo last decision','ghost')+button('history','History','ghost')+'</div></section>');
  for(const btn of app.querySelectorAll('[data-result-tab]'))btn.onclick=()=>{resultTab=btn.dataset.resultTab;tournamentResults();};
+ bind('kyf-retry-reveal',()=>{if(winner)settleKyfTournament(s,winner,p);});
+ bind('kyf-open-after',()=>openKnowYourFriends('games'));
  bind('repair-playoffs',()=>{
   const owner=profile();if(game()!==s)return;
   const copy=replayMissing(s);archiveGame(owner);owner.lastMode='regular';owner.game=copy;owner.screen='battle';resultTab='champion';save();render();
@@ -1311,7 +2190,674 @@ if(resultTab==='champion')content=winner?'<section class="result-champion"><div 
  bind('new-tour',()=>openSetup(profile()));bind('export-tour',()=>downloadJSON('moviebattle-tournament.json',{player:profile().name,...s,results:p}));bind('undo',tournamentUndo);bind('history',tournamentArchive);const fame=document.createElement('button');fame.className='ghost';fame.textContent='Hall of Fame';fame.onclick=hallOfFame;app.querySelector('.controls').append(fame);
  
 }
+function kyfPool(p,{excludeIds=[],excludeTitles=[],hostExcludedIds=null,hostSeenIds=[]}={}){
+ const exclusions=Array.isArray(hostExcludedIds)
+  ?[]
+  :Object.values(excludedFilms(p));
+ const catalog=T.uniqueCatalog(base,api,exclusions);
+ const bannedIds=new Set([...excludeIds,...(Array.isArray(hostExcludedIds)?hostExcludedIds:[])]);
+ const bannedTitles=new Set(excludeTitles.map(t=>T.titleKey({title:t})).filter(Boolean));
+ const seenSet=new Set(hostSeenIds||[]);
+ const usable=catalog.filter(m=>{
+  const tk=T.titleKey(m);
+  return m?.id&&m?.title&&tk&&!bannedIds.has(m.id)&&!bannedTitles.has(tk);
+ });
+ const inSeen=usable.filter(m=>seenSet.has(m.id));
+ const notSeen=usable.filter(m=>!seenSet.has(m.id));
+ const sortBucket=list=>{
+  const verified=list.filter(m=>filmReady(m)||validAsset(m,media[m.id]?.value));
+  const starters=list.filter(m=>!verified.includes(m)&&m.source!=='Wikidata'&&verifiedYear(m,media[m.id]?.value));
+  const rest=list.filter(m=>!verified.includes(m)&&!starters.includes(m));
+  return [...E.shuffle(verified),...E.shuffle(starters),...E.shuffle(rest)];
+ };
+ return [...sortBucket(inSeen),...sortBucket(notSeen)];
+}
+function pickKyfMovies(p,count=4,opts={}){
+ const pool=kyfPool(p,opts),out=[],usedIds=new Set([...(opts.excludeIds||[]),...(opts.hostExcludedIds||[])]),usedTitles=new Set((opts.excludeTitles||[]).map(t=>T.titleKey({title:t})).filter(Boolean));
+ for(const m of pool){
+  const tk=T.titleKey(m);
+  if(usedIds.has(m.id)||usedTitles.has(tk))continue;
+  usedIds.add(m.id);usedTitles.add(tk);
+  out.push({id:m.id,title:m.title,year:verifiedYear(m,media[m.id]?.value)||m.year||'',source:m.source||'Catalog'});
+  if(out.length>=count)break;
+ }
+ return out;
+}
+function openKyfMoviePicker({currentMovie,excludeIds=[],excludeTitles=[],hostExcludedIds=null,hostSeenIds=[],hostUsername='',onSelect,onRandom,onBack}){
+ const p=profile();
+ const seenSet=new Set(hostSeenIds||[]);
+ const hostName=hostUsername?kyfDisplayName(hostUsername):'the host';
+ const pool=kyfPool(p,{excludeIds,excludeTitles,hostExcludedIds,hostSeenIds});
+ let query='';
+ dialogBody.innerHTML='<div class="setup"><p class="eyebrow">CHOOSE REPLACEMENT FILM</p><h2>Pick a movie</h2><p>Replacing <strong>'+esc(currentMovie?.title||'this movie')+'</strong> from '+esc(hostName)+'’s seen catalog. Type a title or release year to choose any available movie.</p>'+
+  '<div class="inline" style="margin-bottom:8px;justify-content:space-between"><button type="button" class="ghost" id="kyf-picker-random" style="min-height:36px;padding:6px 10px;font-size:.82rem">Random swap instead</button>'+(onBack?'<button type="button" class="ghost" id="kyf-picker-back" style="min-height:36px;padding:6px 10px;font-size:.82rem">← Back</button>':'')+'</div>'+
+  '<input id="kyf-picker-search" class="kyf-picker-search" placeholder="Search title or year (e.g. Shrek, 2008)…" autocomplete="off" spellcheck="false" aria-label="Search movies">'+
+  '<div id="kyf-picker-list" class="kyf-picker-list"></div></div>';
+
+ const listEl=dialogBody.querySelector('#kyf-picker-list');
+ const searchEl=dialogBody.querySelector('#kyf-picker-search');
+
+ function renderList(){
+  const q=query.trim().toLowerCase();
+  const normQ=E.normalize(q);
+  const matches=(q
+   ?pool.filter(m=>{
+    const title=String(m.title||'').toLowerCase();
+    const year=String(verifiedYear(m,media[m.id]?.value)||m.year||'');
+    return title.includes(q)||(normQ&&E.normalize(m.title).includes(normQ))||year.includes(q);
+   })
+   :pool
+  ).slice(0,30);
+  if(!matches.length){
+   listEl.innerHTML='<p class="muted" style="font-size:.86rem;padding:8px 2px">No matching movies found for “'+esc(query.trim())+'”.</p>';
+   return;
+  }
+  listEl.innerHTML=matches.map((m,i)=>{
+   const yr=verifiedYear(m,media[m.id]?.value)||m.year||'';
+   const seenTag=seenSet.has(m.id)?(yr?' · ':'')+'Played by '+hostName:'';
+   return '<button type="button" class="kyf-picker-item" data-pick-idx="'+i+'"><div class="kyf-builder-thumb">'+art(m,true)+'</div><div class="kyf-builder-meta"><b>'+esc(m.title)+'</b><small>'+esc(yr+seenTag)+'</small></div><span class="kyf-num" style="font-size:.8rem">Select</span></button>';
+  }).join('');
+  for(const m of matches.slice(0,16))loadCover(m);
+  for(const btn of listEl.querySelectorAll('[data-pick-idx]'))btn.onclick=()=>{
+   const m=matches[Number(btn.dataset.pickIdx)];
+   if(!m)return;
+   onSelect({id:m.id,title:m.title,year:verifiedYear(m,media[m.id]?.value)||m.year||'',source:m.source||'Catalog'});
+  };
+ }
+
+ searchEl.oninput=()=>{query=searchEl.value;renderList();};
+ const randBtn=dialogBody.querySelector('#kyf-picker-random');
+ if(randBtn)randBtn.onclick=()=>{
+  const next=pool[0];
+  if(next)onRandom?onRandom({id:next.id,title:next.title,year:verifiedYear(next,media[next.id]?.value)||next.year||'',source:next.source||'Catalog'}):onSelect({id:next.id,title:next.title,year:verifiedYear(next,media[next.id]?.value)||next.year||'',source:next.source||'Catalog'});
+ };
+ const backBtn=dialogBody.querySelector('#kyf-picker-back');
+ if(backBtn&&onBack)backBtn.onclick=()=>onBack();
+
+ renderList();
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+ searchEl.focus();
+}
+function openKyfBuilder(preselectedFriendId=null){
+ const p=profile();
+ if(!cloud||!p)return;
+ const friends=kyfData?.friends||[];
+ if(!friends.length){
+  kyfTab='friends';kyfError='Add at least one friend before starting a Know Your Friends game.';renderKyfView();return;
+ }
+ let selectedFriends=new Set(preselectedFriendId?[preselectedFriendId]:friends.slice(0,32).map(f=>f.userId));
+ let statusMsg='';
+ let busy=false;
+
+ function renderBuilder(){
+  const count=selectedFriends.size;
+  const bulkControls=friends.length>3
+   ?'<div class="inline" style="margin:6px 0 4px;justify-content:space-between"><button type="button" class="ghost" id="kyf-select-all" style="min-height:32px;padding:4px 10px;font-size:.8rem">Select all</button><button type="button" class="ghost" id="kyf-select-none" style="min-height:32px;padding:4px 10px;font-size:.8rem">Clear</button></div>'
+   :'';
+
+  dialogBody.innerHTML='<div class="setup"><h2>New friend game</h2><p>Pick which friends to invite. Each friend gets 4 movies from films you’ve seen, swaps if they want, and locks in their guess before you play.</p>'+
+   '<fieldset><legend>Invite friends ('+count+' selected)</legend>'+bulkControls+'<div class="kyf-friend-picker">'+
+   friends.map(f=>'<label class="kyf-friend-pick"><span>'+esc(kyfDisplayName(f.username))+' <small class="muted">@'+esc(f.username)+'</small></span><input type="checkbox" data-kyf-friend="'+esc(f.userId)+'" '+(selectedFriends.has(f.userId)?'checked':'')+'></label>').join('')+
+   '</div></fieldset>'+
+   (statusMsg?'<p role="status" class="muted" style="margin:6px 0">'+esc(statusMsg)+'</p>':'')+
+   '<button type="button" class="primary wide" id="kyf-create-submit" '+(busy||!count||count>32?'disabled':'')+'>'+(busy?'Sending invites…':'Send invites ('+count+')')+'</button>'+
+   '<button type="button" class="ghost wide" id="kyf-builder-help" style="margin-top:6px">How to play</button></div>';
+
+  for(const cb of dialogBody.querySelectorAll('[data-kyf-friend]'))cb.onchange=()=>{
+   if(cb.checked){
+    if(selectedFriends.size>=32){cb.checked=false;statusMsg='You can invite up to 32 friends.';renderBuilder();return;}
+    selectedFriends.add(cb.dataset.kyfFriend);
+   }else selectedFriends.delete(cb.dataset.kyfFriend);
+   statusMsg='';renderBuilder();
+  };
+  const selAll=dialogBody.querySelector('#kyf-select-all');
+  if(selAll)selAll.onclick=()=>{selectedFriends=new Set(friends.slice(0,32).map(f=>f.userId));statusMsg='';renderBuilder();};
+  const selNone=dialogBody.querySelector('#kyf-select-none');
+  if(selNone)selNone.onclick=()=>{selectedFriends=new Set();statusMsg='';renderBuilder();};
+  const helpBtn=dialogBody.querySelector('#kyf-builder-help');
+  if(helpBtn)helpBtn.onclick=()=>showKyfHelp();
+
+  const submitBtn=dialogBody.querySelector('#kyf-create-submit');
+  if(submitBtn)submitBtn.onclick=async()=>{
+   if(busy||!selectedFriends.size||selectedFriends.size>32)return;
+   busy=true;statusMsg='Preparing movie sets…';renderBuilder();
+   try{
+    const friendIds=[...selectedFriends];
+    const fmtNow=kyfFormatForCount(friendIds.length);
+    const hostExcludedIds=Object.keys(excludedFilms(p));
+    const hostSeenIds=hostSeenCatalogIds(p);
+    const dealHands=()=>{
+     const hands={};
+     for(const fid of friendIds){
+      const hand=pickKyfMovies(p,fmtNow.moviesPerFriend,{hostExcludedIds,hostSeenIds});
+      if(hand.length<fmtNow.moviesPerFriend)return null;
+      hands[fid]=hand;
+     }
+     return hands;
+    };
+    let friendHands=dealHands();
+    if(!friendHands){
+     statusMsg='Loading more catalog films…';renderBuilder();
+     await discoverBatch();
+     friendHands=dealHands();
+    }
+    if(!friendHands){
+     busy=false;statusMsg='Not enough unseen-free movies in catalog for '+friendIds.length+' friends. Restore some unseen movies or invite fewer friends.';renderBuilder();return;
+    }
+    statusMsg='Sending invites…';renderBuilder();
+    const apiClient=await ensureFriendsApi();
+    await apiClient.createSession({friendIds,friendHands,hostExcludedIds,hostSeenIds});
+    p.seenKyfGuide=true;save();
+    dialog.close();dialogBody.replaceChildren();
+    kyfTab='games';
+    await refreshKyf(false);
+   }catch(err){
+    busy=false;statusMsg=err?.message||'Could not create game.';renderBuilder();
+   }
+  };
+ }
+
+ renderBuilder();
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+}
+function openKyfEditor(sess){
+ const p=profile();
+ if(!cloud||!p||!sess||sess.status!=='open')return;
+ const friends=kyfData?.friends||[];
+ const existingInvites=Array.isArray(sess.invites)?sess.invites:[];
+ const existingIds=new Set(existingInvites.map(i=>i.friendId));
+ const friendById=new Map(friends.map(f=>[f.userId,f]));
+ for(const inv of existingInvites){
+  if(!friendById.has(inv.friendId))friendById.set(inv.friendId,{userId:inv.friendId,username:inv.username});
+ }
+ const selectable=[...friendById.values()].sort((a,b)=>String(a.username||'').localeCompare(String(b.username||'')));
+ let selectedFriends=new Set(existingIds);
+ let statusMsg='';
+ let busy=false;
+
+ function renderEditor(){
+  const count=selectedFriends.size;
+  const bulkControls=selectable.length>3
+   ?'<div class="inline" style="margin:6px 0 4px;justify-content:space-between"><button type="button" class="ghost" id="kyf-edit-all" style="min-height:32px;padding:4px 10px;font-size:.8rem">Select all</button><button type="button" class="ghost" id="kyf-edit-none" style="min-height:32px;padding:4px 10px;font-size:.8rem">Clear</button></div>'
+   :'';
+
+  dialogBody.innerHTML='<div class="setup"><h2>Edit tournament</h2><p>Add or remove invited friends before you start. Friends who stay invited keep their current movies and picks.</p>'+
+   '<fieldset><legend>Invite friends ('+count+' selected)</legend>'+bulkControls+'<div class="kyf-friend-picker">'+
+   selectable.map(f=>{
+    const inv=existingInvites.find(i=>i.friendId===f.userId);
+    const note=inv?(inv.hasPicked?' · Ready ✓':' · Invited'):'';
+    return '<label class="kyf-friend-pick"><span>'+esc(kyfDisplayName(f.username))+' <small class="muted">@'+esc(f.username)+esc(note)+'</small></span><input type="checkbox" data-kyf-edit-friend="'+esc(f.userId)+'" '+(selectedFriends.has(f.userId)?'checked':'')+'></label>';
+   }).join('')+
+   '</div></fieldset>'+
+   (statusMsg?'<p role="status" class="muted" style="margin:6px 0">'+esc(statusMsg)+'</p>':'')+
+   '<button type="button" class="primary wide" id="kyf-edit-save" '+(busy||!count||count>32?'disabled':'')+'>'+(busy?'Saving changes…':'Save changes ('+count+')')+'</button>'+
+   '<button type="button" class="ghost wide" id="kyf-edit-delete" style="margin-top:6px" '+(busy?'disabled':'')+'>Delete tournament</button></div>';
+
+  for(const cb of dialogBody.querySelectorAll('[data-kyf-edit-friend]'))cb.onchange=()=>{
+   if(cb.checked){
+    if(selectedFriends.size>=32){cb.checked=false;statusMsg='You can invite up to 32 friends.';renderEditor();return;}
+    selectedFriends.add(cb.dataset.kyfEditFriend);
+   }else selectedFriends.delete(cb.dataset.kyfEditFriend);
+   statusMsg='';renderEditor();
+  };
+  const selAll=dialogBody.querySelector('#kyf-edit-all');
+  if(selAll)selAll.onclick=()=>{selectedFriends=new Set(selectable.slice(0,32).map(f=>f.userId));statusMsg='';renderEditor();};
+  const selNone=dialogBody.querySelector('#kyf-edit-none');
+  if(selNone)selNone.onclick=()=>{selectedFriends=new Set();statusMsg='';renderEditor();};
+  const delBtn=dialogBody.querySelector('#kyf-edit-delete');
+  if(delBtn)delBtn.onclick=()=>openKyfDeleteDialog(sess);
+
+  const saveBtn=dialogBody.querySelector('#kyf-edit-save');
+  if(saveBtn)saveBtn.onclick=async()=>{
+   if(busy||!selectedFriends.size||selectedFriends.size>32)return;
+   busy=true;statusMsg='Updating tournament…';renderEditor();
+   try{
+    const friendIds=[...selectedFriends];
+    const addedIds=friendIds.filter(fid=>!existingIds.has(fid));
+    const hostExcludedIds=Object.keys(excludedFilms(p));
+    const hostSeenIds=hostSeenCatalogIds(p);
+    const dealNewHands=()=>{
+     const hands={};
+     for(const fid of addedIds){
+      const hand=pickKyfMovies(p,4,{hostExcludedIds,hostSeenIds});
+      if(hand.length<4)return null;
+      hands[fid]=hand;
+     }
+     return hands;
+    };
+    let newFriendHands=dealNewHands();
+    if(!newFriendHands){
+     statusMsg='Loading more catalog films…';renderEditor();
+     await discoverBatch();
+     newFriendHands=dealNewHands();
+    }
+    if(!newFriendHands){
+     busy=false;statusMsg='Not enough unseen-free movies in catalog for newly invited friends.';renderEditor();return;
+    }
+    const apiClient=await ensureFriendsApi();
+    await apiClient.updateSessionFriends({sessionId:sess.id,friendIds,newFriendHands,hostExcludedIds});
+    dialog.close();dialogBody.replaceChildren();
+    await refreshKyf(false);
+   }catch(err){
+    busy=false;statusMsg=err?.message||'Could not update tournament.';renderEditor();
+   }
+  };
+ }
+
+ renderEditor();
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+}
+function openKyfDeleteDialog(sess){
+ const p=profile();
+ if(!cloud||!p||!sess)return;
+ let busy=false;
+ let errMsg='';
+ function renderDelete(){
+  const note=sess.status==='completed'
+   ?'This permanently removes the tournament card from your games and your friends’ games. Already-earned points stay on your record.'
+   :'This permanently removes the tournament and cancels all pending invitations. Guesses stay hidden and no points are awarded.';
+  dialogBody.innerHTML='<div class="setup"><h2>Delete tournament?</h2><p>'+note+'</p>'+
+   (errMsg?'<p role="status" class="muted" style="margin:6px 0">'+esc(errMsg)+'</p>':'')+
+   '<button type="button" class="primary wide" id="kyf-confirm-delete" '+(busy?'disabled':'')+'>'+(busy?'Deleting…':'Delete tournament')+'</button>'+
+   '<button type="button" class="ghost wide" id="kyf-cancel-delete" style="margin-top:6px" '+(busy?'disabled':'')+'>Keep tournament</button></div>';
+  const cancelBtn=dialogBody.querySelector('#kyf-cancel-delete');
+  if(cancelBtn)cancelBtn.onclick=()=>{dialog.close();dialogBody.replaceChildren();};
+  const confirmBtn=dialogBody.querySelector('#kyf-confirm-delete');
+  if(confirmBtn)confirmBtn.onclick=async()=>{
+   if(busy)return;
+   busy=true;errMsg='';renderDelete();
+   try{
+    await (await ensureFriendsApi()).deleteSession(sess.id);
+    if(p.game?.kyfSessionId===sess.id){
+     if(sess.status==='completed'){
+      delete p.game.kyfSessionId;delete p.game.kyfCandidates;delete p.game.kyfScored;
+     }else{
+      p.game=null;p.screen='battle';currentAssetGate=null;notice='';resultTab='champion';
+     }
+     save();
+    }
+    dialog.close();dialogBody.replaceChildren();
+    await refreshKyf(false);
+   }catch(err){
+    busy=false;errMsg=err?.message||'Could not delete tournament.';renderDelete();
+   }
+  };
+ }
+ renderDelete();
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+}
+function kyfStatusLabel(sess,isHost){
+ const status=sess.status;
+ if(status==='open')return isHost?'Waiting for picks':(sess.myPrediction?'Pick saved':'Pick your movie');
+ if(status==='in_progress')return !isHost&&!sess.myPrediction?'Pick now · Playing':'Playing';
+ if(status==='completed')return !isHost&&!sess.myPrediction?'Pick to reveal':'Completed';
+ return 'Ended early';
+}
+function kyfRecordCardHTML(d){
+ const me=d?.me||{points:0,bestStreak:0};
+ const knowsYou=d?.knowsYouBest||[];
+ const listHTML=knowsYou.length
+  ?'<div class="kyf-knows-list">'+knowsYou.map((f,i)=>{
+   const initial=(String(f.username||'?').replace(/^@+/,'')[0]||'?').toUpperCase();
+   return '<div class="kyf-knows-row"><span class="kyf-knows-rank">'+String(i+1).padStart(2,'0')+'</span><span class="kyf-avatar" aria-hidden="true">'+esc(initial)+'</span><span class="kyf-knows-name">'+esc(kyfDisplayName(f.username))+'</span><span class="kyf-num">'+f.points+' pt'+(f.points===1?'':'s')+'</span></div>';
+  }).join('')+'</div>'
+  :'<p class="muted" style="font-size:.88rem">Invite friends and finish a game to see which friends know your taste best.</p>';
+ return '<section class="kyf-record-card"><div class="kyf-record-title">Your prediction record</div><div class="kyf-record-metrics"><div class="kyf-record-metric"><span>Prediction points</span><strong>'+me.points+'</strong></div><div class="kyf-record-metric"><span>Best streak</span><strong>'+me.bestStreak+'</strong></div></div><div class="kyf-record-sub">Friends who know you best</div>'+listHTML+'</section>';
+}
+function kyfSessionCardHTML(sess,isHost){
+ const candidates=Array.isArray(sess.candidates)?sess.candidates:[];
+ const invites=Array.isArray(sess.invites)?sess.invites:[];
+ const perFriend=Number(sess.moviesPerFriend)||Math.max(1,Math.min(4,candidates.length||4));
+ const pickedCount=invites.filter(i=>i.hasPicked).length;
+ const allPicked=invites.length>0&&pickedCount===invites.length;
+ const waitingCount=Math.max(0,invites.length-pickedCount);
+ const isRevealed=sess.status==='completed'&&(isHost||!!sess.myPrediction);
+ const canPick=!isHost&&(sess.status==='open'||((sess.status==='in_progress'||sess.status==='completed')&&!sess.myPrediction));
+ const canSwap=!isHost&&sess.status==='open';
+ const hostName=kyfDisplayName(sess.hostUsername);
+ const titleById={};
+ for(const c of candidates)if(c?.id)titleById[c.id]=c.title;
+ for(const inv of invites)for(const c of (inv.candidates||[]))if(c?.id)titleById[c.id]=c.title;
+
+ let moviesGridHTML='';
+ if(!isHost&&candidates.length){
+  const myWinId=sess.myWinningMovieId||sess.championMovieId;
+  const moviesHTML=candidates.map((m,slotIdx)=>{
+   const isPicked=sess.myPrediction===m.id;
+   const isWinner=isRevealed&&myWinId===m.id;
+   const slotKey=sess.id+':'+slotIdx;
+   const slotSwaps=kyfLobbySwapCounts.get(slotKey)||0;
+   const footBtn=canSwap
+    ?'<button type="button" class="kyf-mini-btn" data-kyf-swap="'+esc(sess.id)+'" data-slot-idx="'+slotIdx+'" data-movie-id="'+esc(m.id)+'">'+(slotSwaps>=2?'Pick film':'Swap')+'</button>'
+    :canPick
+     ?'<span class="kyf-meta" style="margin:0;padding-left:2px">Tap to pick</span>'
+     :'<span class="kyf-meta" style="margin:0;padding-left:2px">'+(isWinner?'Top film ★':isPicked?'Your pick':'')+'</span>';
+   return '<div class="kyf-movie'+(isPicked?' picked':'')+(isWinner?' winner':'')+'"><button type="button" class="kyf-movie-pick" '+(canPick?'data-kyf-pick="'+esc(sess.id)+'" data-movie-id="'+esc(m.id)+'"':'disabled')+'>'+art(m,true)+'<div class="kyf-movie-label"><b>'+esc(m.title)+'</b><span>'+esc(verifiedYear(m,media[m.id]?.value)||m.year||'')+(isPicked?' · Your pick':'')+'</span></div></button><div class="kyf-movie-foot">'+footBtn+'<button type="button" class="info-btn" data-kyf-info="'+esc(sess.id)+'" data-movie-id="'+esc(m.id)+'" aria-label="Movie summary for '+esc(m.title)+'">i</button></div></div>';
+  }).join('');
+  moviesGridHTML='<div class="kyf-movies">'+moviesHTML+'</div>';
+ }
+
+ let detailHTML='';
+ if(isRevealed){
+  const overallTitle=sess.overallChampionTitle||sess.championTitle||'Unknown';
+  const myWinTitle=!isHost?(sess.myWinningMovieTitle||sess.championTitle||''):'';
+  const champNote=isHost
+   ?'Overall champion: <strong>'+esc(overallTitle)+'</strong>'
+   :'Top from your set: <strong>'+esc(myWinTitle||'Unknown')+'</strong>'+(overallTitle&&overallTitle!==myWinTitle?' · Overall champion: '+esc(overallTitle):'');
+  detailHTML='<p class="kyf-meta" style="margin:10px 0 8px">'+champNote+'</p><div class="kyf-list" style="margin-bottom:0">'+
+   invites.map(inv=>{
+    const pickedName=inv.predictedMovieId?(titleById[inv.predictedMovieId]||'Movie'):'';
+    const topName=inv.winningMovieTitle||(inv.winningMovieId?titleById[inv.winningMovieId]:'')||'';
+    const pickedText=pickedName
+     ?('Picked: '+pickedName+(topName&&topName!==pickedName?' · Top from set: '+topName:topName?' · Top from set ★':''))
+     :'Waiting for their pick';
+    return '<div class="kyf-row"><div class="kyf-row-main"><strong>'+esc(kyfDisplayName(inv.username))+'</strong><small>'+esc(pickedText)+'</small></div><span class="kyf-num">'+(inv.awardedPoint?'+1 pt':'—')+'</span></div>';
+   }).join('')+
+   '</div>';
+ }else if(isHost){
+  const readinessRows=invites.map(i=>'<div class="kyf-row"><div class="kyf-row-main"><strong>'+esc(kyfDisplayName(i.username))+'</strong><small>'+(i.hasPicked?'Pick locked in':'Swapping & choosing…')+'</small></div><span class="kyf-meta">'+(i.hasPicked?'Ready ✓':'Waiting')+'</span></div>').join('');
+  detailHTML='<div class="kyf-list" style="margin:10px 0 0">'+readinessRows+'</div>';
+ }else if(sess.status==='completed'&&!sess.myPrediction){
+  detailHTML='<div class="kyf-meta"><strong>'+esc(hostName)+' finished!</strong> Tap the movie you think finished highest from your set to reveal results.</div>';
+ }else{
+  detailHTML='<div class="kyf-meta">'+(sess.status==='open'?(sess.myPrediction?'Your private pick is saved. You can still swap movies or change your pick until '+esc(hostName)+' starts.':'Tap Swap to change any movie (3rd swap opens search), then tap one movie above to lock in your pick so '+esc(hostName)+' can start.'):sess.status==='in_progress'?(sess.myPrediction?'Your pick is locked while '+esc(hostName)+' plays the tournament.':esc(hostName)+' started — tap one of your movies above to lock in your pick!'):'This game ended early without revealing guesses.')+'</div>';
+ }
+
+ let actionsHTML='';
+ if(isHost&&sess.status==='open'){
+  const waitText=allPicked
+   ?'All '+invites.length+' friend'+(invites.length===1?'':'s')+' ready · movies stay hidden until you play'
+   :pickedCount+' / '+invites.length+' friends ready · waiting for '+waitingCount+' more before you can start';
+  actionsHTML='<div class="kyf-card-foot"><span class="kyf-meta">'+esc(waitText)+'</span><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-edit="'+esc(sess.id)+'">Edit</button><button type="button" class="ghost" data-kyf-delete="'+esc(sess.id)+'">Delete</button><button type="button" class="primary" data-kyf-start="'+esc(sess.id)+'" '+(allPicked?'':'disabled')+'>Start tournament</button></div></div>';
+ }else if(isHost&&sess.status==='in_progress'){
+  const activeHere=game()?.kyfSessionId===sess.id;
+  actionsHTML='<div class="kyf-card-foot"><span class="kyf-meta">Friends’ guesses stay hidden until you finish</span><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-abandon="'+esc(sess.id)+'">End game</button><button type="button" class="ghost" data-kyf-delete="'+esc(sess.id)+'">Delete</button>'+(activeHere?'<button type="button" class="primary" id="kyf-resume-active">Resume tournament</button>':'')+'</div></div>';
+ }else if(isHost){
+  actionsHTML='<div class="kyf-card-foot"><span class="kyf-meta">'+(sess.status==='completed'?'Finished tournament':'Ended early')+'</span><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-delete="'+esc(sess.id)+'">Delete</button></div></div>';
+ }
+
+ const heading=isHost?'🏆 Your tournament':'🏆 '+esc(hostName)+'’s tournament';
+ return '<article class="kyf-card"><div class="kyf-card-head"><div><h3>'+heading+'</h3><div class="kyf-meta">'+(sess.groupCount*sess.groupSize)+' movies · '+sess.groupCount+' groups of '+sess.groupSize+' · '+invites.length+' friend'+(invites.length===1?'':'s')+' · '+perFriend+' movie'+(perFriend===1?'':'s')+' each</div></div><span class="kyf-status-text">'+esc(kyfStatusLabel(sess,isHost))+'</span></div>'+moviesGridHTML+detailHTML+actionsHTML+'</article>';
+}
+function kyfSearchResultsHTML(){
+ const clean=kyfSearchQuery.trim().replace(/^@+/,'').toLowerCase();
+ if(!clean)return '<p class="muted" style="font-size:.86rem">Start typing a username to find MovieBattle players.</p>';
+ if(!/^[a-z0-9_]*$/.test(clean))return '<p class="muted" style="font-size:.86rem">Usernames only use letters, numbers, and underscores.</p>';
+ if(clean.length<2)return '<p class="muted" style="font-size:.86rem">Type 1 more character to see matching players…</p>';
+ if(kyfSearchError)return '<p class="muted" style="font-size:.86rem">'+esc(kyfSearchError)+'</p>';
+ const visible=Array.isArray(kyfSearchResults)?(kyfSearchLoading?kyfSearchResults.filter(u=>String(u.username||'').toLowerCase().startsWith(clean)):kyfSearchResults):null;
+ if(kyfSearchLoading&&(!visible||!visible.length))return '<p class="muted" style="font-size:.86rem">Searching…</p>';
+ if(visible===null)return '<p class="muted" style="font-size:.86rem">Searching…</p>';
+ if(!visible.length)return '<p class="muted" style="font-size:.86rem">No players found matching “'+esc(clean)+'”.</p>';
+ return '<div class="kyf-list" style="margin-bottom:0">'+visible.map(u=>{
+  let act='';
+  if(u.relation==='accepted')act='<span class="kyf-meta">Friends</span>';
+  else if(u.relation==='outgoing')act='<span class="kyf-meta">Request sent</span>';
+  else if(u.relation==='incoming')act='<button type="button" class="primary" data-kyf-accept="'+esc(u.requestId)+'">Accept</button>';
+  else act='<button type="button" class="primary" data-kyf-add="'+esc(u.username)+'">Add friend</button>';
+  return '<div class="kyf-row"><div class="kyf-row-main"><strong>@'+esc(u.username)+'</strong></div><div class="kyf-row-actions">'+act+'</div></div>';
+ }).join('')+'</div>';
+}
+function bindKyfSearchResultActions(box){
+ if(!box)return;
+ for(const btn of box.querySelectorAll('[data-kyf-add]'))btn.onclick=async()=>{
+  btn.disabled=true;
+  try{
+   await (await ensureFriendsApi()).sendRequest(btn.dataset.kyfAdd);
+   const cleanQ=kyfSearchQuery.trim().replace(/^@+/,'').toLowerCase();
+   if(/^[a-z0-9_]{2,24}$/.test(cleanQ))kyfSearchResults=await (await ensureFriendsApi()).searchUsers(cleanQ);
+   await refreshKyf(false);
+  }catch(err){kyfError=err.message;renderKyfView();}
+ };
+ for(const btn of box.querySelectorAll('[data-kyf-accept]'))btn.onclick=async()=>{
+  btn.disabled=true;
+  try{
+   await (await ensureFriendsApi()).respondRequest(btn.dataset.kyfAccept,true);
+   const cleanQ=kyfSearchQuery.trim().replace(/^@+/,'').toLowerCase();
+   if(/^[a-z0-9_]{2,24}$/.test(cleanQ))kyfSearchResults=await (await ensureFriendsApi()).searchUsers(cleanQ);
+   await refreshKyf(false);
+  }catch(err){kyfError=err.message;renderKyfView();}
+ };
+}
+function updateKyfSearchBox(){
+ const box=app.querySelector('#kyf-search-results');
+ if(!box)return;
+ box.innerHTML=kyfSearchResultsHTML();
+ bindKyfSearchResultActions(box);
+}
+function runKyfLiveSearch(rawQuery,immediate=false){
+ clearTimeout(kyfSearchTimer);kyfSearchTimer=null;
+ kyfSearchQuery=String(rawQuery||'');
+ kyfSearchError='';
+ const clean=kyfSearchQuery.trim().replace(/^@+/,'').toLowerCase();
+ const seq=++kyfSearchSeq;
+ if(!clean||clean.length<2||!/^[a-z0-9_]{2,24}$/.test(clean)){
+  kyfSearchLoading=false;
+  kyfSearchResults=null;
+  updateKyfSearchBox();
+  return;
+ }
+ kyfSearchLoading=true;
+ updateKyfSearchBox();
+ const exec=async()=>{
+  try{
+   const found=await (await ensureFriendsApi()).searchUsers(clean);
+   if(seq!==kyfSearchSeq||!kyfScreenActive||kyfTab!=='friends')return;
+   kyfSearchResults=found;
+   kyfSearchLoading=false;
+   updateKyfSearchBox();
+  }catch(err){
+   if(seq!==kyfSearchSeq||!kyfScreenActive||kyfTab!=='friends')return;
+   kyfSearchLoading=false;
+   kyfSearchError=err.message||'Search failed.';
+   updateKyfSearchBox();
+  }
+ };
+ if(immediate)exec();
+ else kyfSearchTimer=setTimeout(exec,180);
+}
+function renderKyfView(){
+ kyfScreenActive=true;homeScreenActive=false;
+ updateFriendsHeader();
+ if(!cloud){
+  set('<section class="kyf-page"><div class="kyf-head"><div><h1>Know Your Friends<span class="accent">.</span></h1><p>Invite friends to pick from your seen movies and see who knows your taste best.</p></div><div class="kyf-head-actions"><button type="button" class="ghost" id="kyf-how-to-play">How to play</button><button type="button" class="ghost" id="kyf-back">← Back</button></div></div>'+
+   '<section class="kyf-card kyf-guest-gate"><div class="eyebrow">ACCOUNT REQUIRED</div><h2>Sign in before you play</h2><p>Know Your Friends connects your MovieBattle account with friends so they can pick movies from your catalog, reveal guesses after tournaments, and track who knows you best. Your solo tournaments stay available anytime as a guest.</p><div class="inline"><button type="button" class="primary" id="kyf-guest-signin">Sign in or create account</button><button type="button" class="ghost" id="kyf-guest-back">Back to MovieBattle</button></div></section></section>');
+  bind('kyf-how-to-play',()=>showKyfHelp());
+  bind('kyf-back',()=>{kyfScreenActive=false;updateFriendsHeader();if(game())render();else home();});
+  bind('kyf-guest-back',()=>{kyfScreenActive=false;updateFriendsHeader();if(game())render();else home();});
+  bind('kyf-guest-signin',()=>{migrationId=profile()&&profiles[active]?active:null;accountDialog();});
+  return;
+ }
+
+ if(kyfTab!=='games'&&kyfTab!=='friends')kyfTab='games';
+ const d=kyfData;
+ const reqCount=(d?.incomingRequests||[]).length;
+ const pendingPicks=(d?.invitedSessions||[]).filter(s=>!s.myPrediction&&(s.status==='open'||s.status==='in_progress'||s.status==='completed')).length;
+ const tabs=[
+  ['games','Games'+(pendingPicks?' ('+pendingPicks+')':'')],
+  ['friends','Friends'+(reqCount?' ('+reqCount+')':'')]
+ ];
+
+ let bodyHTML='';
+ if(kyfSchemaMissing){
+  bodyHTML='<section class="kyf-card"><h3>Database setup needed</h3><p class="muted" style="margin:8px 0 14px">Apply <code>supabase/migrations/003_know_your_friends.sql</code>, <code>004_kyf_fairness_and_late_picks.sql</code>, and <code>005_kyf_friend_hands_and_autoscale.sql</code> in your Supabase SQL Editor to enable Know Your Friends.</p><button type="button" class="primary" id="kyf-retry">Retry connection</button></section>';
+ }else if(kyfLoading&&!d){
+  bodyHTML='<section class="kyf-card"><p class="muted">Loading Know Your Friends…</p></section>';
+ }else if(!d){
+  bodyHTML='<section class="kyf-card"><h3>Could not load Know Your Friends</h3><p class="muted" style="margin:8px 0 14px">'+esc(kyfError||'Please check your connection and try again.')+'</p><button type="button" class="primary" id="kyf-retry">Retry</button></section>';
+ }else if(kyfTab==='games'){
+  const invited=d.invitedSessions||[],hosted=d.hostedSessions||[];
+  const emptyFriends=!(d.friends||[]).length;
+  bodyHTML=kyfRecordCardHTML(d)+
+   (emptyFriends?'<section class="kyf-card"><h3>Invite friends to predict your winner</h3><p class="muted" style="margin:6px 0 12px">Add friends by username first, then start a game where each friend gets their own movies from your seen catalog.</p><button type="button" class="primary" id="kyf-go-friends">Find friends</button></section>':'')+
+   '<h2 class="kyf-section-title"><span>Invitations to predict</span><span class="kyf-meta">'+invited.length+'</span></h2>'+
+   (invited.length?invited.map(s=>kyfSessionCardHTML(s,false)).join(''):'<section class="kyf-card"><p class="muted">No invitations yet. When a friend invites you, your movies will appear here.</p></section>')+
+   '<h2 class="kyf-section-title"><span>Your hosted games</span><span class="kyf-meta">'+hosted.length+'</span></h2>'+
+   (hosted.length?hosted.map(s=>kyfSessionCardHTML(s,true)).join(''):'<section class="kyf-card"><p class="muted">You haven’t hosted a Know Your Friends game yet. Tap <strong>New friend game</strong> above to invite friends.</p></section>');
+ }else if(kyfTab==='friends'){
+  const incoming=d.incomingRequests||[],outgoing=d.outgoingRequests||[],friends=d.friends||[];
+  const searchHTML='<section class="kyf-card"><h3 style="margin-bottom:8px">Find players by username</h3><form id="kyf-search-form" class="kyf-search-form"><input id="kyf-search-input" value="'+esc(kyfSearchQuery)+'" placeholder="Type a username (e.g. alex_99)" maxlength="25" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Search MovieBattle usernames"><button type="submit" class="primary">Search</button></form><div id="kyf-search-results" aria-live="polite">'+kyfSearchResultsHTML()+'</div></section>';
+  const incomingHTML=incoming.length?'<h2 class="kyf-section-title"><span>Friend requests</span><span class="kyf-meta">'+incoming.length+'</span></h2><div class="kyf-list">'+incoming.map(r=>'<div class="kyf-row"><div class="kyf-row-main"><strong>@'+esc(r.username)+'</strong><small>Wants to connect</small></div><div class="kyf-row-actions"><button type="button" class="primary" data-kyf-accept="'+esc(r.requestId)+'">Accept</button><button type="button" class="ghost" data-kyf-decline="'+esc(r.requestId)+'">Decline</button></div></div>').join('')+'</div>':'';
+  const friendsHTML='<h2 class="kyf-section-title"><span>Your friends</span><span class="kyf-meta">'+friends.length+'</span></h2>'+(friends.length?'<div class="kyf-list">'+friends.map(f=>'<div class="kyf-row"><div class="kyf-row-main"><strong>@'+esc(f.username)+'</strong><small>'+(f.knowsYouPoints?f.knowsYouPoints+' pt'+(f.knowsYouPoints===1?'':'s')+' guessing your games':'Connected friend')+'</small></div><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-invite-one="'+esc(f.userId)+'">Invite</button><button type="button" class="ghost" data-kyf-remove="'+esc(f.userId)+'" data-kyf-name="'+esc(f.username)+'">Remove</button></div></div>').join('')+'</div>':'<section class="kyf-card"><p class="muted">No friends added yet. Search for a username above to send your first request.</p></section>');
+  const outgoingHTML=outgoing.length?'<h2 class="kyf-section-title"><span>Sent requests</span><span class="kyf-meta">'+outgoing.length+'</span></h2><div class="kyf-list">'+outgoing.map(r=>'<div class="kyf-row"><div class="kyf-row-main"><strong>@'+esc(r.username)+'</strong><small>Pending response</small></div><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-remove="'+esc(r.userId)+'" data-kyf-name="'+esc(r.username)+'">Cancel</button></div></div>').join('')+'</div>':'';
+  bodyHTML=searchHTML+incomingHTML+friendsHTML+outgoingHTML;
+ }
+
+ set('<section class="kyf-page"><div class="kyf-head"><div><h1>Know Your Friends<span class="accent">.</span></h1><p>Friends pick from your seen catalog and see who knows your favorite best.</p></div><div class="kyf-head-actions"><button type="button" class="ghost" id="kyf-how-to-play">How to play</button><button type="button" class="ghost" id="kyf-back">← Back</button><button type="button" class="primary" id="kyf-new-game" '+(kyfSchemaMissing||!d?'disabled':'')+'>New friend game</button></div></div>'+
+  (kyfError?'<p class="notice" role="status">'+esc(kyfError)+'</p>':'')+
+  '<div class="kyf-tabs" role="tablist" aria-label="Know Your Friends sections">'+tabs.map(([id,label])=>'<button type="button" role="tab" data-kyf-tab="'+id+'" aria-selected="'+(kyfTab===id)+'">'+esc(label)+'</button>').join('')+'</div>'+bodyHTML+'</section>');
+
+ bind('kyf-how-to-play',()=>showKyfHelp());
+ bind('kyf-back',()=>{clearTimeout(kyfSearchTimer);kyfSearchTimer=null;kyfSearchSeq++;kyfScreenActive=false;updateFriendsHeader();if(game())render();else home();});
+ bind('kyf-new-game',()=>startNewFriendGame());
+ bind('kyf-retry',()=>refreshKyf(false));
+ bind('kyf-go-friends',()=>{kyfTab='friends';kyfError='';renderKyfView();});
+ bind('kyf-resume-active',()=>{clearTimeout(kyfSearchTimer);kyfSearchTimer=null;kyfSearchSeq++;kyfScreenActive=false;updateFriendsHeader();render();});
+
+ for(const btn of app.querySelectorAll('[data-kyf-tab]'))btn.onclick=()=>{
+  clearTimeout(kyfSearchTimer);kyfSearchTimer=null;kyfSearchSeq++;kyfSearchLoading=false;
+  kyfTab=btn.dataset.kyfTab;kyfError='';renderKyfView();
+ };
+
+ const searchForm=app.querySelector('#kyf-search-form');
+ const searchInput=app.querySelector('#kyf-search-input');
+ if(searchInput){
+  searchInput.oninput=()=>runKyfLiveSearch(searchInput.value,false);
+ }
+ if(searchForm){
+  searchForm.onsubmit=e=>{
+   e.preventDefault();
+   runKyfLiveSearch(searchInput?searchInput.value:'',true);
+  };
+ }
+ const searchResultsBox=app.querySelector('#kyf-search-results');
+ if(searchResultsBox)bindKyfSearchResultActions(searchResultsBox);
+
+ for(const btn of app.querySelectorAll('[data-kyf-accept]'))if(!btn.closest('#kyf-search-results'))btn.onclick=async()=>{
+  btn.disabled=true;
+  try{
+   await (await ensureFriendsApi()).respondRequest(btn.dataset.kyfAccept,true);
+   const cleanQ=kyfSearchQuery.trim().replace(/^@+/,'').toLowerCase();
+   if(/^[a-z0-9_]{2,24}$/.test(cleanQ))kyfSearchResults=await (await ensureFriendsApi()).searchUsers(cleanQ);
+   await refreshKyf(false);
+  }catch(err){kyfError=err.message;renderKyfView();}
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-decline]'))btn.onclick=async()=>{
+  btn.disabled=true;
+  try{await (await ensureFriendsApi()).respondRequest(btn.dataset.kyfDecline,false);await refreshKyf(false);}
+  catch(err){kyfError=err.message;renderKyfView();}
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-remove]'))btn.onclick=async()=>{
+  const who=btn.dataset.kyfName||'this player';
+  if(!confirm('Remove @'+who+' from your friends list?'))return;
+  btn.disabled=true;
+  try{await (await ensureFriendsApi()).removeFriend(btn.dataset.kyfRemove);await refreshKyf(false);}
+  catch(err){kyfError=err.message;renderKyfView();}
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-invite-one]'))btn.onclick=()=>startNewFriendGame(btn.dataset.kyfInviteOne);
+
+ for(const btn of app.querySelectorAll('[data-kyf-pick]'))btn.onclick=async()=>{
+  btn.disabled=true;
+  try{await (await ensureFriendsApi()).submitPrediction(btn.dataset.kyfPick,btn.dataset.movieId);await refreshKyf(false);}
+  catch(err){kyfError=err.message;renderKyfView();}
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-swap]'))btn.onclick=async()=>{
+  const sid=btn.dataset.kyfSwap,oldId=btn.dataset.movieId,slotIdx=Number(btn.dataset.slotIdx||0);
+  const sess=(kyfData?.invitedSessions||[]).find(x=>x.id===sid);
+  if(!sess||sess.status!=='open')return;
+  const slotKey=sid+':'+slotIdx;
+  const count=kyfLobbySwapCounts.get(slotKey)||0;
+  const currentMovie=(sess.candidates||[]).find(c=>c.id===oldId)||null;
+  const ownIds=(sess.candidates||[]).map(c=>c.id);
+  const ownTitles=(sess.candidates||[]).map(c=>c.title);
+  const hostExcludedIds=Array.isArray(sess.hostExcludedIds)?sess.hostExcludedIds:[];
+  const hostSeenIds=Array.isArray(sess.hostSeenIds)?sess.hostSeenIds:[];
+  if(count>=2){
+   openKyfMoviePicker({
+    currentMovie,
+    excludeIds:ownIds,
+    excludeTitles:ownTitles,
+    hostExcludedIds,
+    hostSeenIds,
+    hostUsername:sess.hostUsername||'',
+    onSelect:async chosen=>{
+     dialog.close();dialogBody.replaceChildren();
+     try{await (await ensureFriendsApi()).swapCandidate(sid,oldId,chosen);await refreshKyf(false);}
+     catch(err){kyfError=err.message;renderKyfView();}
+    },
+    onBack:()=>{dialog.close();dialogBody.replaceChildren();}
+   });
+   return;
+  }
+  const next=pickKyfMovies(profile(),1,{excludeIds:ownIds,excludeTitles:ownTitles,hostExcludedIds,hostSeenIds})[0];
+  if(!next){kyfError='No unused replacement movies available.';renderKyfView();return;}
+  btn.disabled=true;
+  try{
+   await (await ensureFriendsApi()).swapCandidate(sid,oldId,next);
+   kyfLobbySwapCounts.set(slotKey,count+1);
+   await refreshKyf(false);
+  }catch(err){kyfError=err.message;renderKyfView();}
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-start]'))btn.onclick=async()=>{
+  const sid=btn.dataset.kyfStart;
+  const sess=(kyfData?.hostedSessions||[]).find(x=>x.id===sid);
+  if(!sess)return;
+  const invites=Array.isArray(sess.invites)?sess.invites:[];
+  if(!invites.length||invites.some(i=>!i.hasPicked)){
+   kyfError='Wait until all invited friends have chosen a movie before starting.';
+   renderKyfView();
+   return;
+  }
+  btn.disabled=true;
+  try{
+   const res=await (await ensureFriendsApi()).startTournament(sid);
+   const cands=res?.candidates||sess.candidates||[];
+   const gc=Number(res?.groupCount||sess.groupCount||4),gs=Number(res?.groupSize||sess.groupSize||10);
+   await refreshKyf(true);
+   tournamentNew(profile(),gc,gc*gs,String(gs),{sessionId:sid,candidates:cands});
+  }catch(err){kyfError=err.message;renderKyfView();}
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-edit]'))btn.onclick=()=>{
+  const sess=(kyfData?.hostedSessions||[]).find(x=>x.id===btn.dataset.kyfEdit);
+  if(sess)openKyfEditor(sess);
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-delete]'))btn.onclick=()=>{
+  const sess=(kyfData?.hostedSessions||[]).find(x=>x.id===btn.dataset.kyfDelete);
+  if(sess)openKyfDeleteDialog(sess);
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-abandon]'))btn.onclick=async()=>{
+  if(!confirm('End this Know Your Friends game? Guesses stay hidden and no points are awarded.'))return;
+  btn.disabled=true;
+  try{await (await ensureFriendsApi()).abandonTournament(btn.dataset.kyfAbandon);await refreshKyf(false);}
+  catch(err){kyfError=err.message;renderKyfView();}
+ };
+ for(const btn of app.querySelectorAll('[data-kyf-info]'))btn.onclick=()=>{
+  const sid=btn.dataset.kyfInfo,mid=btn.dataset.movieId;
+  const sess=(kyfData?.invitedSessions||[]).find(x=>x.id===sid);
+  if(sess?.candidates?.length)filmInfoDialog(sess.candidates,mid);
+ };
+
+ // Load posters for invited movie cards currently displayed
+ if(kyfTab==='games'&&d){
+  const seen=new Set();
+  for(const sess of (d.invitedSessions||[])){
+   for(const m of (sess.candidates||[]))if(m?.id&&!seen.has(m.id)){seen.add(m.id);loadCover(m);}
+  }
+ }
+}
+function openKnowYourFriends(tab='games'){
+ kyfTab=tab==='friends'?'friends':'games';
+ kyfScreenActive=true;
+ renderKyfView();
+ if(cloud)refreshKyf(false);
+ window.scrollTo({top:0,behavior:'instant'});
+}
 async function enterAccount(owner){
+ const returnToKyf=kyfScreenActive;
  const source=profiles[migrationId];
  if(source){
   if(owner.hasCloudSave){alert('This account already has a cloud save. Your local profile has been kept unchanged.');}
@@ -1321,31 +2867,32 @@ async function enterAccount(owner){
    try{await owner.save();}catch(error){await accountApi.logout();throw new Error('Profile could not be uploaded. Your local progress is safe. Try signing in again.');}
   }
  }
- migrationId=null;cloud=owner;active=owner.profile.userId;notice='';resultTab='champion';
- dialog.close();dialogBody.replaceChildren();useProfileTheme();save();resumeCloud();
+ migrationId=null;cloud=owner;active=owner.profile.userId;notice='';resultTab='champion';friendsApi=null;kyfData=null;kyfScreenActive=false;
+ dialog.close();dialogBody.replaceChildren();useProfileTheme();save();
+ if(returnToKyf){openKnowYourFriends('games');}
+ else{resumeCloud();refreshKyf(true);}
 }
 function profileDialog(){
- if(cloud)return accountDialog("logout");
- dialogBody.innerHTML=`<h2>Who's playing?</h2><div class="inline"><button id="account-signin">Sign in</button>${emailReady?'<button id="account-join">Create account</button>':''}</div><p class="muted">Play without an account. Guest progress stays in this browser.</p><button id="play-guest" class="primary wide" ${ready?'':'disabled'}>${profiles['local-guest']?'Continue as guest':'Play as guest'}</button><div class="profiles">${Object.entries(profiles).filter(([id])=>id!=='local-guest').map(([id,p])=>`<div class="profile-row"><button class="profile-option" data-profile="${esc(id)}"><b>${esc(p.name)}</b><span>${(p.game?.votes||0).toLocaleString()} battles</span></button><button class="delete-profile" data-delete-profile="${esc(id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')}</div><form id="profile-form"><label for="name">New local player</label><div class="inline"><input id="name" maxlength="40" required placeholder="Enter your name" autocomplete="off"><button class="primary" ${ready?'':'disabled'}>Start</button></div></form>`;
- if(!dialog.open)dialog.showModal();
- bind('account-signin',()=>{migrationId=null;accountDialog();});bind('account-join',()=>{migrationId=null;accountDialog('join');});
- if(profiles[active]){const b=document.createElement('button');b.textContent='Save '+profiles[active].name+' to an account';b.onclick=()=>{migrationId=active;accountDialog();};dialogBody.prepend(b);}
- dialogBody.querySelector('#play-guest').onclick=()=>{dialog.close();playGuest();};
- dialogBody.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{active=b.dataset.profile;dialog.close();resultTab='champion';useProfileTheme();save();render();});
- dialogBody.querySelectorAll('[data-delete-profile]').forEach(b=>b.onclick=()=>{const id=b.dataset.deleteProfile;const target=profiles[id];if(!target)return;if(!confirm('Delete '+target.name+' and all their saved ranking progress? This cannot be undone.'))return;delete profiles[id];if(active===id){active=null;useProfileTheme();}save();render();profileDialog();});
- dialogBody.querySelector('form').onsubmit=e=>{e.preventDefault();const name=dialogBody.querySelector('#name').value.trim();if(!name||!ready)return;dialog.close();startNew(name);};
+ if(cloud)return accountDialog('logout');
+ migrationId=profiles[active]?active:null;
+ accountDialog();
 }
 function apiExtras(s,limit=30){const existing=Object.values(s.movies);return E.merge(existing,api).filter(m=>!s.movies[m.id]).slice(0,limit);}
-function playGuest(){if(!ready)return;active='local-guest';profiles[active]??={name:'Guest',kind:'guest',game:null,screen:'battle',unseen:{}};notice='';resultTab='champion';useProfileTheme();save();if(profiles[active].game)render();else openSetup(profiles[active]);}
-function startNew(name){active=crypto.randomUUID();profiles[active]={name,kind:'local',game:null,screen:'battle',unseen:{}};notice='';useProfileTheme();save();render();openSetup(profiles[active]);}
+function playGuest(){if(!ready)return;kyfScreenActive=false;active='local-guest';profiles[active]??={name:'Guest',kind:'guest',game:null,screen:'battle',unseen:{}};notice='';resultTab='champion';useProfileTheme();save();if(profiles[active].game)render();else openSetup(profiles[active]);}
 
 function home(){
+ kyfScreenActive=false;homeScreenActive=true;updateFriendsHeader();
  currentAssetGate=null;const p=profile(),resumable=p?.game?.version===2;
- set('<section class="start-screen"><div class="logo-mark start-mark">MB</div><div class="eyebrow">MOVIEBATTLE</div><h1>Group battles.<br>One favorite<span class="accent">.</span></h1><p>Pick your group winners. Crown your champion.</p><div class="inline">'+button('start',resumable?'Resume tournament':p?'New tournament':'Get started','primary large')+(p?button('switch',cloud?'Sign out':'Switch player','ghost'):button('switch','Sign in','ghost')+button('quick-guest','Play as guest','ghost'))+'</div></section>');
- document.getElementById('start').disabled=!ready;bind('start',()=>resumable?render():p?openSetup(p):profileDialog());bind('switch',()=>p?profileDialog():accountDialog());bind('quick-guest',playGuest);if(p){const b=document.createElement('button');b.className='ghost';b.textContent='Hall of Fame';b.onclick=hallOfFame;app.querySelector('.inline').append(b);accountShortcuts(p);}
+ set('<section class="start-screen"><div class="logo-mark start-mark">MB</div><div class="eyebrow">MOVIEBATTLE</div><h1>Group battles.<br>One favorite<span class="accent">.</span></h1><p>Pick your group winners. Crown your champion.</p><div class="inline">'+(p?button('start',resumable?'Resume tournament':'New tournament','primary large')+button('switch',cloud?'Sign out':'Save to an account','ghost'):button('quick-guest','Play as guest','primary large')+button('switch','Sign in','ghost'))+'</div></section>');
+ const primaryBtn=document.getElementById('start')||document.getElementById('quick-guest');if(primaryBtn)primaryBtn.disabled=!ready;
+ bind('start',()=>resumable?render():openSetup(p));
+ bind('switch',()=>{if(cloud){accountDialog('logout');return;}migrationId=p&&profiles[active]?active:null;accountDialog();});
+ bind('quick-guest',playGuest);
+ if(p){const b=document.createElement('button');b.className='ghost';b.textContent='Hall of Fame';b.onclick=hallOfFame;app.querySelector('.inline').append(b);}
+ accountShortcuts(p);
 }
 function statHTML(s,id){const st=s.stats[id],games=st.w+st.l,rate=games?Math.round(st.w/games*100):null,index=s.order.indexOf(id);return `<div class="performance"><div class="stat"><b>${st.w}</b><span>WINS</span></div><div class="stat"><b>${st.l}</b><span>LOSSES</span></div><div class="stat"><b>${rate===null?'—':rate+'%'}</b><span>WIN RATE</span></div><div class="stat"><b>${index>=0?'#'+(index+1):'—'}</b><span>RANK</span></div></div><div class="meter" aria-label="Win rate"><span style="width:${rate||0}%"></span></div>`;}
-function contender(s,m,side){return `<section class="contender ${side}"><button class="choice" data-pick="${esc(m.id)}" aria-label="Choose ${esc(m.title)}">${art(m)}<div class="choice-label"><div><h2>${esc(m.title)}</h2><span><span class="movie-year" data-year="${esc(m.id)}">${esc(m.year||media[m.id]?.value?.year||'Year unknown')}</span> · ${esc(m.source)}</span></div><div class="choice-arrow">${side==='left'?'1':'2'} <span>↗</span></div></div></button><div class="card-bottom">${credit(m)}<button class="unseen" data-unseen="${esc(m.id)}">Haven't seen</button></div></section>`;}
+function contender(s,m,side){return `<section class="contender ${side}"><button class="choice" data-pick="${esc(m.id)}" aria-label="Choose ${esc(m.title)}">${art(m)}<div class="choice-label"><div><h2>${esc(m.title)}</h2><span><span class="movie-year" data-year="${esc(m.id)}">${esc(m.year||media[m.id]?.value?.year||'Year unknown')}</span> · ${esc(m.source)}</span></div><div class="choice-arrow">${side==='left'?'1':'2'} <span>↗</span></div></div></button><div class="card-bottom"><button class="unseen" data-unseen="${esc(m.id)}">Haven't seen</button></div></section>`;}
 function topList(s,n=5){return s.order.slice(0,n).map((id,i)=>{const m=s.movies[id],st=s.stats[id];return `<div class="standing"><span class="place ${i===0?'first':''}">${String(i+1).padStart(2,'0')}</span><div class="standing-name"><b>${esc(m.title)}</b><small>${st.w}W · ${st.l}L</small></div>${i===0?'<span class="crown">★</span>':''}</div>`;}).join('');}
 function battle(){
  const s=game(), ids=E.pair(s);if(!ids){updateScreen('results');return;}
@@ -1384,18 +2931,26 @@ function addDialog(){
 function exportRanking(s){const payload={player:profile().name,decisions:s.votes,complete:s.queue.length===0,ranking:s.order.map((id,i)=>({rank:i+1,...s.movies[id],wins:s.stats[id].w,losses:s.stats[id].l})),unseen:s.skip.map(id=>s.movies[id]),remaining:s.queue.length};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='moviebattle-ranking.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function results(){
  const s=game(),counts=E.counts(s),done=counts.remaining===0, list=s.order.map((id,i)=>({id,rank:i+1})).filter(x=>E.normalize(s.movies[x.id].title).includes(E.normalize(rankFilter)));
- set(`<section class="results-head"><div><div class="eyebrow">${done?'CATALOG COMPLETE':'CURRENT RANKING'}</div><h1>${esc(profile().name)}’s movies<span class="accent">.</span></h1><p class="muted">${counts.placed} ranked · ${counts.skipped} unseen · ${s.votes.toLocaleString()} decisions${done?'':' · '+counts.remaining+' movies awaiting placement'}</p></div><div class="inline">${done?'':button('resume','Resume battle →','primary')}${button('extend',loading?'Finding movies…':'Add more movies','primary')}${button('export','Export','ghost')}</div></section><div class="podium">${s.order.slice(0,4).map((id,i)=>{const m=s.movies[id];return `<div class="podium-card"><div class="podium-rank">#${i+1}${i===0?' ★':''}</div>${art(m)}<h3>${esc(m.title)}</h3><span class="muted">${esc(m.year)}</span>${credit(m)}</div>`;}).join('')}</div><div class="ranking-heading"><div><h2>${done?'Final ranking':'Ranking so far'}</h2><p class="muted">${done?'Add more movies to challenge your current leaders.':'Only placed films are shown here. You can finish later.'}</p></div><input id="rank-search" value="${esc(rankFilter)}" placeholder="Search your ranking" aria-label="Search ranking"></div><div class="ranking-table"><div class="rank-row rank-header"><span>RANK / MOVIE</span><span>WINS</span><span>LOSSES</span><span>WIN %</span></div>${list.slice(0,rankLimit).map(({id,rank})=>{const m=s.movies[id],st=s.stats[id],n=st.w+st.l;return `<div class="rank-row"><div class="rank-movie"><b class="rank-no">${rank}</b><div><strong>${esc(m.title)}</strong><small>${esc(m.year)}</small></div></div><span>${st.w}</span><span>${st.l}</span><span>${n?Math.round(st.w/n*100)+'%':'—'}</span></div>`;}).join('')}</div>${list.length>rankLimit?button('more','Load more ranks','ghost wide'):''}<div class="controls">${button('another','Switch player','ghost')}${s.history.length?button('undo-results','↶ Undo last decision','ghost'):''}${button('add-film','Add a title','ghost')}${button('new-run','New ranking','ghost')}</div>${notice?`<p class="notice">${esc(notice)}</p>`:''}`);
+ set(`<section class="results-head"><div><div class="eyebrow">${done?'CATALOG COMPLETE':'CURRENT RANKING'}</div><h1>${esc(profile().name)}’s movies<span class="accent">.</span></h1><p class="muted">${counts.placed} ranked · ${counts.skipped} unseen · ${s.votes.toLocaleString()} decisions${done?'':' · '+counts.remaining+' movies awaiting placement'}</p></div><div class="inline">${done?'':button('resume','Resume battle →','primary')}${button('extend',loading?'Finding movies…':'Add more movies','primary')}${button('export','Export','ghost')}</div></section><div class="podium">${s.order.slice(0,4).map((id,i)=>{const m=s.movies[id];return `<div class="podium-card"><div class="podium-rank">#${i+1}${i===0?' ★':''}</div>${art(m)}<h3>${esc(m.title)}</h3><span class="muted">${esc(m.year)}</span></div>`;}).join('')}</div><div class="ranking-heading"><div><h2>${done?'Final ranking':'Ranking so far'}</h2><p class="muted">${done?'Add more movies to challenge your current leaders.':'Only placed films are shown here. You can finish later.'}</p></div><input id="rank-search" value="${esc(rankFilter)}" placeholder="Search your ranking" aria-label="Search ranking"></div><div class="ranking-table"><div class="rank-row rank-header"><span>RANK / MOVIE</span><span>WINS</span><span>LOSSES</span><span>WIN %</span></div>${list.slice(0,rankLimit).map(({id,rank})=>{const m=s.movies[id],st=s.stats[id],n=st.w+st.l;return `<div class="rank-row"><div class="rank-movie"><b class="rank-no">${rank}</b><div><strong>${esc(m.title)}</strong><small>${esc(m.year)}</small></div></div><span>${st.w}</span><span>${st.l}</span><span>${n?Math.round(st.w/n*100)+'%':'—'}</span></div>`;}).join('')}</div>${list.length>rankLimit?button('more','Load more ranks','ghost wide'):''}<div class="controls">${button('another',cloud?'Sign out':'Save to an account','ghost')}${s.history.length?button('undo-results','↶ Undo last decision','ghost'):''}${button('add-film','Add a title','ghost')}${button('new-run','New ranking','ghost')}</div>${notice?`<p class="notice">${esc(notice)}</p>`:''}`);
  document.getElementById('extend').disabled=loading;bind('resume',()=>updateScreen('battle'));bind('extend',extend);bind('export',()=>exportRanking(s));bind('another',profileDialog);bind('undo-results',()=>{if(E.undo(s)){save();updateScreen('battle');}});bind('add-film',addDialog);bind('new-run',()=>profileDialog());bind('more',()=>{rankLimit+=60;results();});
  document.querySelector('#rank-search').oninput=e=>{rankFilter=e.target.value;rankLimit=60;const pos=e.target.selectionStart;results();const input=document.querySelector('#rank-search');input.focus();input.setSelectionRange(pos,pos);};for(const id of s.order.slice(0,4))loadCover(s.movies[id]);
 }
-function render(){const p=profile();if(!p){home();return;}excludedFilms(p);if(p.game?.version===2&&p.game.mode==='tournament'){if(ready&&!p.game.dedupeVersion){T.repairUnplayed(p.game,base,api,Object.values(excludedFilms(p)));save();}if(p.game.largeGroups&&p.game.fairStartGroup===undefined){p.game.fairStartGroup=1+Math.max(-1,...p.game.log.filter(e=>Number.isInteger(e.g)).map(e=>e.g));save();}if(!p.game.largeGroups&&!p.keepSmallGroups){set('<section class="start-screen"><h1>New group format<span class="accent">.</span></h1><p>Groups now contain 15–20 movies. Your previous tournament will be saved in history.</p><button class="primary" id="upgrade-groups">Choose new format</button><button class="ghost" id="keep-groups">Continue previous tournament</button></section>');bind('upgrade-groups',()=>openSetup(p));bind('keep-groups',()=>{p.keepSmallGroups=true;save();render();});return;}if(p.screen==='results')tournamentResults();else tournamentBattle();return;}tournamentWelcome();}
-document.getElementById('header-account').onclick=()=>{if(cloud){settingsDialog();return;}migrationId=null;accountDialog();};document.getElementById('settings').onclick=settingsDialog;document.getElementById('close-dialog').onclick=()=>dialog.close();
+function render(){kyfScreenActive=false;const p=profile();if(!p){home();return;}homeScreenActive=false;updateFriendsHeader();excludedFilms(p);if(p.game?.version===2&&p.game.mode==='tournament'){if(ready&&!p.game.dedupeVersion){T.repairUnplayed(p.game,base,api,Object.values(excludedFilms(p)));save();}if(p.game.largeGroups&&p.game.fairStartGroup===undefined){p.game.fairStartGroup=1+Math.max(-1,...p.game.log.filter(e=>Number.isInteger(e.g)).map(e=>e.g));save();}if(!p.game.largeGroups&&!p.keepSmallGroups){set('<section class="start-screen"><h1>New group format<span class="accent">.</span></h1><p>Groups now contain 8–20 movies. Your previous tournament will be saved in history.</p><button class="primary" id="upgrade-groups">Choose new format</button><button class="ghost" id="keep-groups">Continue previous tournament</button></section>');bind('upgrade-groups',()=>openSetup(p));bind('keep-groups',()=>{p.keepSmallGroups=true;save();render();});return;}if(p.screen==='results')tournamentResults();else tournamentBattle();return;}tournamentWelcome();}
+headerFriends.onclick=()=>openKnowYourFriends('games');
+document.getElementById('how').onclick=()=>showHelp(false);document.getElementById('footer-credits').onclick=creditsDialog;document.getElementById('header-account').onclick=()=>{if(cloud){settingsDialog();return;}migrationId=null;accountDialog();};document.getElementById('settings').onclick=settingsDialog;document.getElementById('close-dialog').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 document.querySelector('#logo').onclick=e=>{e.preventDefault();home();window.scrollTo({top:0,behavior:'instant'});};
-document.addEventListener('keydown',e=>{if(dialog.open||selectionLocked||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;if(e.key==='1')app.querySelectorAll('[data-pick]')[0]?.click();if(e.key==='2')app.querySelectorAll('[data-pick]')[1]?.click();if(e.key.toLowerCase()==='u')document.getElementById('undo')?.click();if(e.key.toLowerCase()==='t')document.getElementById('tie')?.click();});
+document.addEventListener('keydown',e=>{if(dialog.open||guide.open||kyfGuide.open||selectionLocked||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;if(e.key==='1')app.querySelectorAll('[data-pick]')[0]?.click();if(e.key==='2')app.querySelectorAll('[data-pick]')[1]?.click();if(e.key.toLowerCase()==='u')document.getElementById('undo')?.click();if(e.key.toLowerCase()==='t')document.getElementById('tie')?.click();if(e.key.toLowerCase()==='i')app.querySelector('[data-info]')?.click();});
 async function init(){
  const readJSON=async url=>{try{const r=await fetch(url);return r.ok?await r.json():[]}catch{return []}};
  const [seed,remote]=await Promise.all([readJSON('./original.json'),readJSON('./api-movies.json')]);
  original=seed.map(hintedMovie);base=E.merge(original,starterMovies);api=E.merge(remote,api).filter(m=>m.source==='Wikidata');ready=true;render();
+ try{
+  if(!cloud&&Object.keys(localStorage).some(k=>/^sb-.*-auth-token/.test(k))){
+   accountApi??=await (await import('./accounts.mjs')).createAccounts();
+   const restored=await accountApi.restore();
+   if(restored&&!cloud){cloud=restored;active=restored.profile.userId;useProfileTheme();save();resumeCloud();refreshKyf(true);}
+  }
+ }catch{}
  if(!api.length)await discoverBatch();
 }
 // Confirmation redirects should never leave session data in the address bar.

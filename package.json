@@ -1,0 +1,15 @@
+{
+  "name": "moviebattle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MovieBattle — Ultimate Movie Showdown",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
