@@ -101,13 +101,47 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 .setup-select{display:block;width:100%;padding:12px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--line);border-radius:9px;font:inherit}.setup-preview{padding:14px 0;font-size:13px;line-height:1.55;color:var(--muted)}.setup-preview strong{color:var(--panel-ink)}.setup-preview small{display:block;color:var(--muted)}#skip-both{border:1px solid var(--line);white-space:nowrap}.tie-feedback{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}.asset-check{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;max-width:600px;margin:auto;padding:30px 10px}.asset-check p{color:var(--muted);line-height:1.5}.asset-spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:asset-spin .9s linear infinite}@keyframes asset-spin{to{transform:rotate(360deg)}}.minimal-game .title-art,.winner-reveal .title-art{visibility:hidden}.podium-card:has(>h3):not(:has(.art)){padding:24px;min-height:96px}.podium-card:has(>h3):not(:has(.art)) .podium-rank{position:static;display:inline-block;margin-bottom:10px}.repeat-report{margin-bottom:16px}.repeat-report .check-setting{margin:0}#cloud-note{display:block;margin:0 auto;padding:7px 12px;font-size:12px;color:var(--ink);border:0}.player-name{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cloud-note:empty{display:none}#account-form input{display:block;width:100%;margin:7px 0 16px}#account-links{margin:14px 0;flex-wrap:wrap}#account-form [role=status]{overflow-wrap:anywhere;color:var(--ink)}
 
 #header-account{white-space:nowrap;flex-shrink:0;font-size:12px;padding:8px 10px}.head-right{min-width:0}.logo{flex-shrink:0}@media(max-width:600px){.head-right{gap:5px}.head-right .player-name{display:none}.top{padding:0 10px}.logo{font-size:17px}.head-right #header-account{padding:8px;font-size:12px}}
+.setup fieldset{border:0;margin:0;padding:0}
+.setup legend,.setup label,.setup p,.setup button,#guide p,#guide button{font-size:1rem;line-height:1.45}
+.setup label{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
+.setup label:has(:checked),.practice button[aria-pressed=true]{border-color:var(--panel-ink);box-shadow:inset 5px 0 var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.setup small{display:block;font-size:.95rem;font-weight:400}
+.setup input[type=radio]{flex:none;min-width:0;width:21px;height:21px;margin:0;accent-color:var(--panel-ink)}
+.setup select{width:36%;margin-left:auto}
+#guide{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,580px);max-width:100%;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:0 22px calc(15px + env(safe-area-inset-bottom))}
+#guide h3{font-size:1.12rem}
+.guide-head,.practice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guide-head{position:sticky;top:0;background:var(--panel);padding:14px 0;border-bottom:1px solid var(--line)}
+#guide .guide-head button{font-size:28px;padding:0;width:46px;height:46px;border:0}
+.practice button{flex:1;min-height:68px;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){#guide[open]{animation:rise .23s ease-out}@keyframes rise{from{transform:translateY(100%)}}}
+#how{min-height:44px;padding:6px 10px;font-size:1rem}
+.contender .card-bottom{justify-content:center}
+.contender .unseen{font-size:1rem;min-height:44px;white-space:normal}
+@media(max-width:480px){.top{padding:0 6px}.top .logo{gap:3px;font-size:16px}.top .logo-mark{display:none}.top .head-right{gap:0}#how{font-size:.9rem;padding:4px}.top #settings{padding:5px!important}#dialog{padding:18px}}
+@media(max-width:355px){.top{flex-wrap:wrap;height:auto;min-height:58px}.head-right{flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="header-account" class="ghost" type="button">Sign in</button><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header><button id="cloud-note" class="ghost wide" aria-live="polite"></button>
+<header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="how" class="ghost">How to play</button><button id="header-account" class="ghost" type="button">Sign in</button><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header><button id="cloud-note" class="ghost wide" aria-live="polite"></button>
 <main id="app" tabindex="-1" aria-live="off"></main>
-<footer><span>MovieBattle · v28</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
+<footer><details id="sources"><summary>Movie credits</summary><div></div></details><span>MovieBattle · v29 preview</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
 <dialog id="dialog"><div id="dialog-body"></div><button id="close-dialog" class="ghost">Close</button></dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+ <div class="guide-head"><h2 id="guide-title">How to play</h2><button aria-label="Close help" autofocus>×</button></div>
+ <p>Choose your favorite of two movies. Keep picking until you crown a champion.</p>
+ <h3>Try a practice round</h3>
+ <div class="practice"><button>Shrek</button><button>Catching Fire</button></div>
+ <p role="status">Tap a title. This won’t change your game.</p>
+ <h3>Haven’t seen a movie?</h3>
+ <p>Tap <b>Haven’t seen</b> under its poster. If both are new to you, tap <b>Haven’t seen either</b>.</p>
+ <h3>Love them equally?</h3>
+ <p>Choose <b>Tie</b> when it’s available. In the playoffs, you’ll need to pick one.</p>
+ <h3>Picked by mistake?</h3>
+ <p>Tap <b>Undo</b> to go back one choice.</p>
+ <h3>How do I win?</h3>
+ <p>There’s no wrong answer. Your group winners face each other until one movie wins.</p>
+</dialog>
 <script type="module">
 const engine=(function createEngine(){
 const normalize=s=>String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -476,7 +510,7 @@ const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{retur
 let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v6-images',Object.fromEntries(Object.entries(read('mb-v5-images',{})).filter(([,c])=>c?.value?.url&&c.value.year&&c.value.year!=='unknown'))),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=0,rankFilter='',rankLimit=60;
 const decades=[2000,2010,1990,2020,1980,1970,1960,1950];
 const emailReady=true;
-let accountApi, cloud=null;
+let accountApi, recoveryApi, cloud=null;
 const cloudNote=document.getElementById('cloud-note');
 function resumeCloud(){
  const p=profile();
@@ -534,6 +568,18 @@ setInterval(()=>{if(cloud&&!document.hidden&&!dialog.open&&!cloud.newer)checkClo
 window.addEventListener('beforeunload',event=>{
  if(cloud?.dirty){event.preventDefault();event.returnValue=true;}
 });
+const guide=document.getElementById('guide');
+function showHelp(){
+ guide.querySelector('[role=status]').textContent='Tap a title. This won’t change your game.';
+ guide.querySelectorAll('.practice button').forEach(b=>b.removeAttribute('aria-pressed'));
+ guide.showModal();guide.scrollTop=0;
+}
+document.getElementById('how').onclick=showHelp;
+guide.querySelector('.guide-head button').onclick=()=>guide.close();
+for(const b of guide.querySelectorAll('.practice button'))b.onclick=()=>{
+ for(const other of guide.querySelectorAll('.practice button'))other.setAttribute('aria-pressed',String(b===other));
+ guide.querySelector('[role=status]').textContent='You picked '+b.textContent+'. In a game, that movie gets a win.';
+};
 let migrationId=null;
 function accountDialog(mode='login',email='',message=''){
  const titles={login:'Sign in',join:'Create account',request:'Forgot password?',verify:'Check your email',reset:'Choose a new password',logout:'Sign out',change:'Change password'};
@@ -574,16 +620,18 @@ function accountDialog(mode='login',email='',message=''){
   close.disabled=true;
   status.textContent='Working…';
   try{
-   accountApi??=await (await import('./accounts.mjs')).createAccounts();
+   const {createAccounts}=await import('./accounts.mjs');
+   if(['request','verify','reset'].includes(mode))recoveryApi??=await createAccounts(false);
+   else accountApi??=await createAccounts();
    if(mode==='join'){
-    await accountApi.register(f.username,f.email,f.password);
-    try{await enterAccount(await accountApi.login(f.email,f.password));}catch(error){accountDialog('login','','Account created. '+error.message);}
+    const registered=await accountApi.register(f.username,f.email,f.password);
+    try{await enterAccount(registered||await accountApi.login(f.email,f.password));}catch(error){accountDialog('login','','Account created. '+error.message);}
    }else if(mode==='request'){
-    await accountApi.requestCode(f.email);accountDialog('verify',f.email);
+    await recoveryApi.requestCode(f.email);accountDialog('verify',f.email);
    }else if(mode==='verify'){
-    await accountApi.verify(email,f.code);accountDialog('reset');
+    await recoveryApi.verify(email,f.code);accountDialog('reset');
    }else if(mode==='reset'){
-    await accountApi.reset(f.password);accountDialog('login','','Password updated. Sign in with your new password.');
+    await recoveryApi.reset(f.password);accountDialog('login','','Password updated. Sign in with your new password.');
    }else if(mode==='change'){
     await accountApi.changePassword(f.current,f.password);status.textContent='Password updated.';form.reset();
    }else if(mode==='logout'){
@@ -600,7 +648,7 @@ function accountDialog(mode='login',email='',message=''){
  dialog.onclose=()=>{
   if(!form.isConnected||dialog.open)return;
   form.reset();migrationId=null;
-  if(mode==='reset'){accountApi.logout().catch(()=>{});accountApi=null;}
+  if(mode==='reset'){recoveryApi?.logout().catch(()=>{});recoveryApi=null;}
   dialogBody.replaceChildren();
  };
 }
@@ -609,7 +657,7 @@ const profile=()=>cloud?.profile??profiles[active], game=()=>profile()?.game;
 function save(){syncAccount();try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(cloud?null:active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v6-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn);}
 const button=(id,label,cls='')=>`<button id="${id}" class="${cls}">${label}</button>`;
-function set(html){app.innerHTML=html;document.getElementById('header-account').textContent=cloud?'Account':'Sign in';document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';}
+function set(html){document.getElementById("sources").open=false;app.innerHTML=html;document.getElementById('header-account').textContent=cloud?'Account':'Sign in';document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';}
 function updateScreen(screen){profile().screen=screen;save();render();window.scrollTo({top:0,behavior:'instant'});}
 function gradient(m){let h=0;for(const c of m.title)h=(h*33+c.charCodeAt(0))|0;return Math.abs(h)%360}
 const movieHints={
@@ -627,6 +675,18 @@ const movieHints={
  'original:91':{year:'2015',wikiTitle:'Home (2015 film)'},'original:114':{year:'2012',wikiTitle:'Frankenweenie (2012 film)'}};
  function hintedMovie(m){return movieHints[m.id]?{...m,...movieHints[m.id]}:m;}
  function art(m,compact=false){const c=media[m.id]?.value;return `<div class="art ${compact?'compact':''}" data-art="${esc(m.id)}" style="--h:${gradient(m)}"><div class="title-art"><span class="film-icon">▰</span><strong>${esc(m.title)}</strong><span class="art-status">${media[m.id]&&!c?.url?"Poster unavailable":"Looking up artwork…"}</span></div>${c?.url?`<img src="${esc(c.url)}" alt="${esc(m.title)} film image" loading="eager">`:''}</div>`;}
+document.getElementById('sources').ontoggle=function(){
+ if(!this.open)return;
+ const list=this.querySelector('div');list.replaceChildren();
+ for(const btn of app.querySelectorAll('[data-pick]')){
+  const m=media[btn.dataset.pick]?.value;
+  if(!m?.page||!/^https?:/i.test(m.page))continue;
+  const line=document.createElement('p');
+  line.textContent=(btn.querySelector('h2')?.textContent||'Movie')+' · ';
+  line.insertAdjacentHTML('beforeend',creditHTML(m));list.append(line);
+ }
+ if(!list.children.length)list.textContent='Individual sources appear here while you choose movies.';
+};
 function credit(m){return `<div class="credit" data-credit="${esc(m.id)}">${media[m.id]?.value?.url?creditHTML(media[m.id].value):' '}</div>`;}
 function creditHTML(x){return `<a href="${esc(x.page)}" target="_blank" rel="noopener noreferrer">${esc(x.artist||'Wikimedia Commons')} · ${esc(x.license)}</a>`;}
 function plain(s){return new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.trim();}
@@ -962,27 +1022,35 @@ function tournamentNew(p,count,total,groupSize){
 
 function openSetup(p=profile()){
  if(!p){profileDialog();return;}
- excludedFilms(p);
- let count=p.groupCount||3,size=p.groupSize||'balanced';
- if(![3,4,8,16].includes(count))count=3;
- dialogBody.innerHTML='<h2>New tournament</h2><p class="muted">Every group has 15–20 movies. One winner per group reaches the playoffs.</p><label for="group-count">Number of groups</label><select class="setup-select" id="group-count">'+[3,4,8,16].map(n=>'<option value="'+n+'" '+(n===count?'selected':'')+'>'+n+' groups · '+n+' finalists</option>').join('')+'</select><label for="group-size">Movies per group</label><select class="setup-select" id="group-size"></select><div class="setup-preview" id="setup-preview"></div><button class="primary wide" id="launch-tournament">Start tournament</button><p class="tour-note">Every eligible movie gets two scoring battles when possible. Unbeaten films and close finishers compete for first place. Unseen films are excluded. Only films with verified artwork and a release year are shown; incomplete films are automatically replaced.</p>';
- if(!dialog.open)dialog.showModal();
- const num=dialogBody.querySelector('#group-count'),sizeSelect=dialogBody.querySelector('#group-size'),preview=dialogBody.querySelector('#setup-preview');
- function refresh(reset=false){
-  count=Number(num.value)||3;
-  if(reset||!sizeSelect.options.length){
-   if(count!==3&&size==='balanced')size='17';
-   sizeSelect.innerHTML=(count===3?'<option value="balanced">16–17 films · 50 total</option>':'')+[15,16,17,18,19,20].map(n=>'<option value="'+n+'">'+n+' movies per group</option>').join('');
-   sizeSelect.value=size;
-  }
-  size=sizeSelect.value;const total=size==='balanced'?50:count*Number(size);
-  const available=T.uniqueCatalog(base,api,Object.values(excludedFilms(p))).length;
-  preview.innerHTML='<strong>'+total+' films</strong><span> · '+count+' group winners · up to '+(count-1)+' playoff battles</span>'+(available<total?'<small>Only '+available+' eligible catalog films remain. The draw may be smaller.</small>':'');
-  dialogBody.querySelector('#launch-tournament').disabled=!ready||!available;
+ const available=T.uniqueCatalog(base,api,Object.values(excludedFilms(p))).length;
+ const formats=[[3,16,'Short'],[4,16,'Classic'],[8,16,'Extended']];
+ dialogBody.innerHTML=`<div class="setup"><h2>New tournament</h2>
+ <p>Choose how many movies to play with. One movie from each group goes to the finals.</p>
+ <fieldset><legend>Choose a size</legend>
+ ${formats.map(([n,k,title],i)=>`<label><input type="radio" name="draw" value="${i}" ${i===0?'checked':''}><span>${title} · ${n*k} movies<small>${n} groups of ${k}</small></span></label>`).join('')}
+ <label><input type="radio" name="draw" value="custom"><span>Choose my own size</span></label></fieldset>
+ <div id="custom-draw" hidden>
+ <label>Groups<select class="setup-select" id="group-count">${[3,4,8,16].map(n=>`<option ${p.groupCount===n?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label>Movies per group<select class="setup-select" id="group-size">${[15,16,17,18,19,20].map(n=>`<option ${Number(p.groupSize||16)===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
+ <p aria-live="polite" id="setup-preview"></p>
+ <button class="primary wide" id="launch-tournament">Start tournament</button>
+ <button class="ghost wide" id="setup-help">How to play</button></div>`;
+ const find=id=>dialogBody.querySelector('#'+id);
+ let count,size;
+ function refresh(){
+  const selected=dialogBody.querySelector('[name=draw]:checked').value;
+  find('custom-draw').hidden=selected!=='custom';
+  [count,size]=formats[selected]||[+find('group-count').value,+find('group-size').value];
+  const total=count*size;
+  find('setup-preview').textContent=total>available?'Only '+available+' movies available. Choose a smaller size.':total+' movies · '+count+' group winners · 1 champion';
+  find('launch-tournament').disabled=!ready||available<total;
  }
- num.onchange=()=>refresh(true);sizeSelect.onchange=()=>refresh();
- refresh(true);
- dialogBody.querySelector('#launch-tournament').onclick=()=>{const total=size==='balanced'?50:count*Number(size);if(ready){dialog.close();tournamentNew(p,count,total,size);}};
+ dialogBody.querySelector('.setup').onchange=refresh;
+ refresh();
+ find('launch-tournament').onclick=()=>{dialog.close();tournamentNew(p,count,count*size,String(size));};
+ find('setup-help').onclick=showHelp;
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
 }
 function downloadJSON(name,data){
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -1121,7 +1189,7 @@ function tourProgress(s,p){
 }
 function minimalContender(m,side){
  
- return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom">'+credit(m)+'<button class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button></div></section>';
+ return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom"><button class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button></div></section>';
 }
 
 let currentAssetGate=null;
@@ -1266,7 +1334,14 @@ function tourBracket(s,p){
 }
 function tourTable(s,p,g){
  const rows=p.standings[g]||[];
- return '<section class="group-results"><h3>'+groupLabel(g)+'</h3><table class="tour-table"><thead><tr><th>Movie</th><th>W</th><th>T</th><th>L</th><th>Pts</th><th>Pts/match</th></tr></thead><tbody>'+rows.map(id=>{const x=p.stats[id],q=p.winners[g]===id;return '<tr><td class="'+(q?'qual':'')+'">'+esc(s.movies[id].title)+(q?' ✓':'')+'</td><td>'+x.w+'</td><td>'+x.t+'</td><td>'+x.l+'</td><td>'+x.points+'</td><td>'+(x.played?(x.points/x.played).toFixed(2):'—')+'</td></tr>';}).join('')+'</tbody></table></section>';
+ const totals=Object.fromEntries(rows.map(id=>[id,{...p.stats[id]}]));
+ for(const e of s.log){
+  if(e.phase!=='playin'||e.g!==g||e.kind!=='pick')continue;
+  const win=totals[e.choice],loss=totals[e.choice===e.a?e.b:e.a];
+  if(!win||!loss)continue;
+  win.w++;win.played++;win.points++;loss.l++;loss.played++;
+ }
+ return '<section class="group-results"><h3>'+groupLabel(g)+'</h3><table class="tour-table"><thead><tr><th>Movie</th><th>W</th><th>T</th><th>L</th><th>Pts</th><th>Pts/match</th></tr></thead><tbody>'+rows.map(id=>{const x=totals[id],q=p.winners[g]===id;return '<tr><td class="'+(q?'qual':'')+'">'+esc(s.movies[id].title)+(q?' ✓':'')+'</td><td>'+x.w+'</td><td>'+x.t+'</td><td>'+x.l+'</td><td>'+x.points+'</td><td>'+(x.played?(x.points/x.played).toFixed(2):'—')+'</td></tr>';}).join('')+'</tbody></table></section>';
 }
 // Reuse a prior selection only when both opponents and their bracket slot match.
 function restorePicks(s){
@@ -1300,7 +1375,8 @@ function tournamentResults(){
  
 if(resultTab==='champion')content=winner?'<section class="result-champion"><div class="eyebrow">YOUR CHAMPION</div>'+(filmReady(winner)?'<div class="champion-poster">'+art(winner)+'</div>':'')+'<h1>'+esc(winner.title)+'</h1>'+(filmReady(winner)?'<p class="muted">'+esc(verifiedYear(winner,media[winner.id]?.value))+'</p>'+credit(winner):'<p class="muted">Saved result · artwork verification unavailable</p>')+'<p class="muted">Favorite of this '+s.groups.flat().length+'-film tournament.</p></section>'+ (finalists.length?'<div class="podium finalist-podium">'+finalists.map((id,i)=>'<div class="podium-card"><div class="podium-rank">'+(i===0&&p.runnerUp?'Runner-up':'Semifinalist')+'</div>'+(filmReady(s.movies[id])?art(s.movies[id]):'')+'<h3>'+esc(s.movies[id].title)+'</h3>'+(filmReady(s.movies[id])?'<p class="muted">'+esc(verifiedYear(s.movies[id],media[id]?.value))+'</p>'+credit(s.movies[id]):'<p class="tour-note">Saved result</p>')+'</div>').join('')+'</div>':''):'<section class="start-screen"><h1>No champion</h1><p>No eligible films remained.</p></section>';
  if(resultTab==='bracket')content='<h2 class="result-heading">Playoff results</h2>'+(p.bracket.length?tourBracket(s,p):'<p class="muted">No playoff matches were needed.</p>');
- if(resultTab==='rankings')content='<h2 class="result-heading">Preliminary group results</h2><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div><p class="tour-note">'+(s.fairStartGroup?'Earlier groups used previous rules. Updated scoring starts at '+groupLabel(s.fairStartGroup)+'.':'Unbeaten films and films within 0.25 points per match of the lead qualify for a group playoff.')+' The group winner is shown first; unseen films are omitted.</p>';
+ if(resultTab==='rankings')content='<h2 class="result-heading">Group results</h2><p>✓ Group winner</p><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div>';
+
  const repair=s.log.some(e=>e.kind.startsWith('asset-unavailable'))?'<p class="tour-note">Missing artwork or dates decided playoff matches. Replay keeps group results and matching picks. The original stays in History.</p>'+button('repair-playoffs','Replay missed matchups','primary'):'';
  set('<section class="results-minimal"><div class="results-header"><span class="eyebrow">'+esc(profile().name)+'’S TOURNAMENT</span><span class="muted">'+s.votes+' decisions</span></div>'+tabs+repair+content+'<div class="controls">'+button('new-tour','New tournament','primary')+button('export-tour','Export results','ghost')+button('undo','Undo last decision','ghost')+button('history','History','ghost')+'</div></section>');
  for(const btn of app.querySelectorAll('[data-result-tab]'))btn.onclick=()=>{resultTab=btn.dataset.resultTab;tournamentResults();};
@@ -1345,7 +1421,7 @@ function home(){
  document.getElementById('start').disabled=!ready;bind('start',()=>resumable?render():p?openSetup(p):profileDialog());bind('switch',()=>p?profileDialog():accountDialog());bind('quick-guest',playGuest);if(p){const b=document.createElement('button');b.className='ghost';b.textContent='Hall of Fame';b.onclick=hallOfFame;app.querySelector('.inline').append(b);accountShortcuts(p);}
 }
 function statHTML(s,id){const st=s.stats[id],games=st.w+st.l,rate=games?Math.round(st.w/games*100):null,index=s.order.indexOf(id);return `<div class="performance"><div class="stat"><b>${st.w}</b><span>WINS</span></div><div class="stat"><b>${st.l}</b><span>LOSSES</span></div><div class="stat"><b>${rate===null?'—':rate+'%'}</b><span>WIN RATE</span></div><div class="stat"><b>${index>=0?'#'+(index+1):'—'}</b><span>RANK</span></div></div><div class="meter" aria-label="Win rate"><span style="width:${rate||0}%"></span></div>`;}
-function contender(s,m,side){return `<section class="contender ${side}"><button class="choice" data-pick="${esc(m.id)}" aria-label="Choose ${esc(m.title)}">${art(m)}<div class="choice-label"><div><h2>${esc(m.title)}</h2><span><span class="movie-year" data-year="${esc(m.id)}">${esc(m.year||media[m.id]?.value?.year||'Year unknown')}</span> · ${esc(m.source)}</span></div><div class="choice-arrow">${side==='left'?'1':'2'} <span>↗</span></div></div></button><div class="card-bottom">${credit(m)}<button class="unseen" data-unseen="${esc(m.id)}">Haven't seen</button></div></section>`;}
+function contender(s,m,side){return `<section class="contender ${side}"><button class="choice" data-pick="${esc(m.id)}" aria-label="Choose ${esc(m.title)}">${art(m)}<div class="choice-label"><div><h2>${esc(m.title)}</h2><span><span class="movie-year" data-year="${esc(m.id)}">${esc(m.year||media[m.id]?.value?.year||'Year unknown')}</span> · ${esc(m.source)}</span></div><div class="choice-arrow">${side==='left'?'1':'2'} <span>↗</span></div></div></button><div class="card-bottom"><button class="unseen" data-unseen="${esc(m.id)}">Haven't seen</button></div></section>`;}
 function topList(s,n=5){return s.order.slice(0,n).map((id,i)=>{const m=s.movies[id],st=s.stats[id];return `<div class="standing"><span class="place ${i===0?'first':''}">${String(i+1).padStart(2,'0')}</span><div class="standing-name"><b>${esc(m.title)}</b><small>${st.w}W · ${st.l}L</small></div>${i===0?'<span class="crown">★</span>':''}</div>`;}).join('');}
 function battle(){
  const s=game(), ids=E.pair(s);if(!ids){updateScreen('results');return;}
@@ -1391,11 +1467,11 @@ function results(){
 function render(){const p=profile();if(!p){home();return;}excludedFilms(p);if(p.game?.version===2&&p.game.mode==='tournament'){if(ready&&!p.game.dedupeVersion){T.repairUnplayed(p.game,base,api,Object.values(excludedFilms(p)));save();}if(p.game.largeGroups&&p.game.fairStartGroup===undefined){p.game.fairStartGroup=1+Math.max(-1,...p.game.log.filter(e=>Number.isInteger(e.g)).map(e=>e.g));save();}if(!p.game.largeGroups&&!p.keepSmallGroups){set('<section class="start-screen"><h1>New group format<span class="accent">.</span></h1><p>Groups now contain 15–20 movies. Your previous tournament will be saved in history.</p><button class="primary" id="upgrade-groups">Choose new format</button><button class="ghost" id="keep-groups">Continue previous tournament</button></section>');bind('upgrade-groups',()=>openSetup(p));bind('keep-groups',()=>{p.keepSmallGroups=true;save();render();});return;}if(p.screen==='results')tournamentResults();else tournamentBattle();return;}tournamentWelcome();}
 document.getElementById('header-account').onclick=()=>{if(cloud){settingsDialog();return;}migrationId=null;accountDialog();};document.getElementById('settings').onclick=settingsDialog;document.getElementById('close-dialog').onclick=()=>dialog.close();
 document.querySelector('#logo').onclick=e=>{e.preventDefault();home();window.scrollTo({top:0,behavior:'instant'});};
-document.addEventListener('keydown',e=>{if(dialog.open||selectionLocked||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;if(e.key==='1')app.querySelectorAll('[data-pick]')[0]?.click();if(e.key==='2')app.querySelectorAll('[data-pick]')[1]?.click();if(e.key.toLowerCase()==='u')document.getElementById('undo')?.click();if(e.key.toLowerCase()==='t')document.getElementById('tie')?.click();});
+document.addEventListener('keydown',e=>{if(guide.open||dialog.open||selectionLocked||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;if(e.key==='1')app.querySelectorAll('[data-pick]')[0]?.click();if(e.key==='2')app.querySelectorAll('[data-pick]')[1]?.click();if(e.key.toLowerCase()==='u')document.getElementById('undo')?.click();if(e.key.toLowerCase()==='t')document.getElementById('tie')?.click();});
 async function init(){
  const readJSON=async url=>{try{const r=await fetch(url);return r.ok?await r.json():[]}catch{return []}};
  const [seed,remote]=await Promise.all([readJSON('./original.json'),readJSON('./api-movies.json')]);
- original=seed.map(hintedMovie);base=E.merge(original,starterMovies);api=E.merge(remote,api).filter(m=>m.source==='Wikidata');ready=true;render();
+ original=seed.map(hintedMovie);base=E.merge(original,starterMovies);api=E.merge(remote,api).filter(m=>m.source==='Wikidata');ready=true;resumeCloud();
  if(!api.length)await discoverBatch();
 }
 // Confirmation redirects should never leave session data in the address bar.
@@ -1409,7 +1485,25 @@ function handleEmailReturn(){
   params.get('type')==='signup'?'Email confirmed. Sign in to start playing.':'Sign in to continue.';
  accountDialog('login','',message);
 }
-useProfileTheme();home();handleEmailReturn();init();
+async function boot(){
+ let restore=false;
+ try{restore=!!localStorage.getItem('mb-auth-v29');}catch{}
+ if(restore){
+  app.textContent='Opening your account…';
+  document.querySelector('header').inert=true;
+  try{
+   accountApi=await (await import('./accounts.mjs')).createAccounts();
+   cloud=await accountApi.restore();
+   if(cloud){active=cloud.profile.userId;showCloud(cloud);}
+  }catch{
+   cloudNote.textContent='Could not load your account. Tap to retry.';
+   cloudNote.onclick=()=>{if(cloud)checkCloud(true);else location.reload();};
+  }finally{document.querySelector('header').inert=false;}
+ }
+ useProfileTheme();home();if(!cloud)handleEmailReturn();else if(/access_token=|refresh_token=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ init();
+}
+boot();
 })();
 </script>
 </body>
