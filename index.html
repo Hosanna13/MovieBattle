@@ -1381,7 +1381,18 @@ async function init(){
  original=seed.map(hintedMovie);base=E.merge(original,starterMovies);api=E.merge(remote,api).filter(m=>m.source==='Wikidata');ready=true;render();
  if(!api.length)await discoverBatch();
 }
-useProfileTheme();home();init();
+// Confirmation redirects should never leave session data in the address bar.
+// Keep login explicit on shared devices and preserve the active local player.
+function handleEmailReturn(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ const failed=params.has('error')||params.has('error_code');
+ if(!params.has('access_token')&&!params.has('refresh_token')&&!failed)return;
+ window.history.replaceState(null,'',location.pathname+location.search);
+ const message=failed?'This email link is invalid or expired. Please try again.':
+  params.get('type')==='signup'?'Email confirmed. Sign in to start playing.':'Sign in to continue.';
+ accountDialog('login','',message);
+}
+useProfileTheme();home();handleEmailReturn();init();
 })();
 </script>
 </body>
