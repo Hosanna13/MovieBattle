@@ -261,9 +261,31 @@ const tournamentEngine=(()=>{
  const unseenIds=e=>e.kind==='unseen'?[e.choice]:e.kind==='unseen-both'?[e.a,e.b].filter(Boolean):[];
  const assetIds=e=>e.kind==='asset-unavailable'?[e.choice]:e.kind==='asset-unavailable-both'?[e.a,e.b].filter(Boolean):[];
  function titleKey(m){
-  const raw=engine.normalize(String(m?.title||'').replace(/\s*\((?:\d{4}(?:\s+film)?|film)\)\s*$/i,'')).replace(/\s+/g,'');
+  const raw=engine.normalize(String(m?.title||'').replace(/\s*\((?:\d{4}(?:\s+[^)]*film)?|[^)]*film)\)\s*$/i,'').replace(/&/g,' and ')).replace(/\s+/g,'');
   const aliases={homealone2lostinnewyork:'homealone2',highschoolmusical3senioryear:'highschoolmusical3',spykids2theislandoflostdreams:'spykids2',spykids3dgameover:'spykids3dgameover',neighbors2sororityrising:'neighbors2',jurassicpark3:'jurassicparkiii',oceans11:'oceanseleven',oceans12:'oceanstwelve',oceans13:'oceansthirteen'};
   return aliases[raw]||raw;
+ }
+ function identityKeys(m){
+ if(!m)return [];
+ return [...new Set(['id:'+m.id,'title:'+titleKey(m),...(m.assetIdentity||[]),...(/^wd:Q\d+$/.test(m.id)?['entity:'+m.id.slice(3)]:[])].filter(x=>x!=='title:'&&x!=='id:undefined'))];
+ }
+ function claimAppearance(s,g,m){
+  if(!m||!Number.isInteger(g))return false;
+  const ledger=s.groupAppearances??={};let changed=false;
+  for(const k of identityKeys(m)){
+   if(!ledger[k]||ledger[k].g>g){ledger[k]={g,id:m.id};changed=true;}
+  }
+  return changed;
+ }
+ function appearanceConflict(s,g,m){
+  if(!m||!Number.isInteger(g))return false;
+  return identityKeys(m).some(k=>{const owner=s.groupAppearances?.[k];return owner&&(owner.g!==g||owner.id!==m.id);});
+ }
+ function migrationAppearances(s){
+  let changed=false;
+  const events=s.log.filter(e=>Number.isInteger(e.g)).slice().sort((a,b)=>a.g-b.g);
+  for(const e of events)for(const id of [e.a,e.b,e.choice].filter(Boolean))if(claimAppearance(s,e.g,s.movies[id]))changed=true;
+  return changed;
  }
  function availableCatalog(base,remote,excluded){
   const ids=new Set(excluded.map(m=>typeof m==='string'?m:m.id));
@@ -302,7 +324,7 @@ const tournamentEngine=(()=>{
   const selected=engine.shuffle([...a,...b,...engine.shuffle(all.filter(m=>!used.has(m.id)),rng).slice(0,Math.max(0,total-a.length-b.length))],rng);
   groupCount=Math.min(groupCount,Math.max(1,Math.floor(selected.length/15)));
   const groups=Array.from({length:groupCount},()=>[]);selected.forEach((m,i)=>groups[i%groupCount].push(m.id));
-  return {mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,format:groupCount,movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};
+  return {mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,groupAppearances:{},format:groupCount,movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};
  }
  function roundName(n){return n===2?'Grand final':n===4?'Semifinals':n===8?'Quarterfinals':'Round of '+n;}
  function plan(s){
@@ -311,6 +333,7 @@ const tournamentEngine=(()=>{
   for(const e of log){
    if(e.phase==='confirm'&&e.kind==='pick')seen.add(e.choice);
    if(e.phase==='prelim'&&(e.kind==='pick'||e.kind==='tie')){
+    if(Number.isInteger(e.g)&&(!s.groups[e.g]?.includes(e.a)||!s.groups[e.g]?.includes(e.b)))continue;
     seen.add(e.a);seen.add(e.b);
     if(before.has(e.a)||before.has(e.b))continue;
     const a=stats[e.a],b=stats[e.b];if(!a||!b)continue;
@@ -378,8 +401,9 @@ const tournamentEngine=(()=>{
    winners.push(winner);
    if(!log.some(e=>e.phase==='reveal'&&e.g===g&&e.kind==='advance'&&e.choice===winner))return {...context,winners,phase:'reveal',g,winner};
   }
-  context.winners=winners.map(id=>skipped.has(id)?null:id);
-  const entrants=winners.filter(id=>id&&!before.has(id));
+  const usedWinners=new Set(),uniqueWinners=winners.map(id=>{const keys=identityKeys(s.movies[id]);if(!id||keys.some(k=>usedWinners.has(k)))return null;keys.forEach(k=>usedWinners.add(k));return id;});
+  context.winners=uniqueWinners.map(id=>skipped.has(id)?null:id);
+  const entrants=uniqueWinners.filter(id=>id&&!before.has(id));
   if(entrants.length<=1)return {...context,phase:'complete',champion:entrants.find(id=>!skipped.has(id))||null};
   let size=2;while(size<entrants.length)size*=2;
   const byes=size-entrants.length;let current=entrants.slice(0,byes).flatMap(id=>[id,null]).concat(entrants.slice(byes));
@@ -409,7 +433,7 @@ const tournamentEngine=(()=>{
   s.log.push({...m,kind,choice:choice||null});s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return true;
  }
  function undo(s){if(!s.log.length)return null;let last=s.log.pop();while(last?.phase==='reveal'&&s.log.length)last=s.log.pop();s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return last;}
- return {start,plan,record,undo,groupSizes,unseenIds,titleKey,uniqueCatalog,repairUnplayed};
+ return {start,plan,record,undo,groupSizes,unseenIds,titleKey,uniqueCatalog,repairUnplayed,identityKeys,claimAppearance,appearanceConflict,migrationAppearances};
 })();
 
 const starterMovies=[{"id":"starter:1","title":"The Lion King","year":"1994","source":"Starter catalog"},{"id":"starter:2","title":"The Lion King II: Simba’s Pride","year":"1998","source":"Starter catalog"},{"id":"starter:3","title":"The Miracle Season","year":"2018","source":"Starter catalog"},{"id":"starter:4","title":"Shrek","year":"2001","source":"Starter catalog"},{"id":"starter:5","title":"Shrek 2","year":"2004","source":"Starter catalog"},{"id":"starter:6","title":"Gnomeo & Juliet","year":"2011","source":"Starter catalog"},{"id":"starter:7","title":"Bottoms","year":"2023","source":"Starter catalog"},{"id":"starter:8","title":"Interstellar","year":"2014","source":"Starter catalog"},{"id":"starter:9","title":"Spirited Away","year":"2001","source":"Starter catalog"},{"id":"starter:10","title":"The Dark Knight","year":"2008","source":"Starter catalog"},{"id":"starter:11","title":"Black Panther","year":"2018","source":"Starter catalog"},{"id":"starter:12","title":"Everything Everywhere All at Once","year":"2022","source":"Starter catalog"},{"id":"starter:13","title":"The Matrix","year":"1999","source":"Starter catalog"},{"id":"starter:14","title":"Get Out","year":"2017","source":"Starter catalog"},{"id":"starter:15","title":"Inception","year":"2010","source":"Starter catalog"},{"id":"starter:16","title":"Spider-Man: Into the Spider-Verse","year":"2018","source":"Starter catalog"},{"id":"starter:17","title":"Spider-Man: Across the Spider-Verse","year":"2023","source":"Starter catalog"},{"id":"starter:18","title":"The Incredibles","year":"2004","source":"Starter catalog"},{"id":"starter:19","title":"The Devil Wears Prada","year":"2006","source":"Starter catalog"},{"id":"starter:20","title":"Mean Girls","year":"2004","source":"Starter catalog"},{"id":"starter:21","title":"Legally Blonde","year":"2001","source":"Starter catalog"},{"id":"starter:22","title":"The Truman Show","year":"1998","source":"Starter catalog"},{"id":"starter:23","title":"The Shawshank Redemption","year":"1994","source":"Starter catalog"},{"id":"starter:24","title":"Parasite","year":"2019","source":"Starter catalog"},{"id":"starter:25","title":"The Grand Budapest Hotel","year":"2014","source":"Starter catalog"},{"id":"starter:26","title":"Titanic","year":"1997","source":"Starter catalog"},{"id":"starter:27","title":"The Lord of the Rings: The Fellowship of the Ring","year":"2001","source":"Starter catalog"},{"id":"starter:28","title":"Jurassic Park","year":"1993","source":"Starter catalog"},{"id":"starter:29","title":"The Princess and the Frog","year":"2009","source":"Starter catalog"},{"id":"starter:30","title":"Moana","year":"2016","source":"Starter catalog"},{"id":"starter:31","title":"Mulan","year":"1998","source":"Starter catalog"},{"id":"starter:32","title":"Ratatouille","year":"2007","source":"Starter catalog"},{"id":"starter:33","title":"Coco","year":"2017","source":"Starter catalog"},{"id":"starter:34","title":"Toy Story","year":"1995","source":"Starter catalog"},{"id":"starter:35","title":"Finding Nemo","year":"2003","source":"Starter catalog"},{"id":"starter:36","title":"The Parent Trap","year":"1998","source":"Starter catalog"},{"id":"starter:37","title":"Matilda","year":"1996","source":"Starter catalog"},{"id":"starter:38","title":"The Hunger Games","year":"2012","source":"Starter catalog"},{"id":"starter:39","title":"The Social Network","year":"2010","source":"Starter catalog"},{"id":"starter:40","title":"Whiplash","year":"2014","source":"Starter catalog"},{"id":"starter:41","title":"La La Land","year":"2016","source":"Starter catalog"},{"id":"starter:42","title":"Moonlight","year":"2016","source":"Starter catalog"},{"id":"starter:43","title":"The Color Purple","year":"1985","source":"Starter catalog"},{"id":"starter:44","title":"Hidden Figures","year":"2016","source":"Starter catalog"},{"id":"starter:45","title":"Clueless","year":"1995","source":"Starter catalog"},{"id":"starter:46","title":"10 Things I Hate About You","year":"1999","source":"Starter catalog"},{"id":"starter:47","title":"Friday","year":"1995","source":"Starter catalog"},{"id":"starter:48","title":"The Pursuit of Happyness","year":"2006","source":"Starter catalog"},{"id":"starter:49","title":"The Breakfast Club","year":"1985","source":"Starter catalog"},{"id":"starter:50","title":"The Sound of Music","year":"1965","source":"Starter catalog"},{"id":"starter:51","title":"Back to the Future","year":"1985","source":"Starter catalog"},{"id":"starter:52","title":"Jaws","year":"1975","source":"Starter catalog"},{"id":"starter:53","title":"Alien","year":"1979","source":"Starter catalog"},{"id":"starter:54","title":"Rocky","year":"1976","source":"Starter catalog"},{"id":"starter:55","title":"Good Will Hunting","year":"1997","source":"Starter catalog"},{"id":"starter:56","title":"The Godfather","year":"1972","source":"Starter catalog"},{"id":"starter:57","title":"Pulp Fiction","year":"1994","source":"Starter catalog"},{"id":"starter:58","title":"The Silence of the Lambs","year":"1991","source":"Starter catalog"},{"id":"starter:59","title":"The Prestige","year":"2006","source":"Starter catalog"},{"id":"starter:60","title":"The Avengers","year":"2012","source":"Starter catalog"},{"id":"starter:61","title":"Avengers: Endgame","year":"2019","source":"Starter catalog"},{"id":"starter:62","title":"The LEGO Movie","year":"2014","source":"Starter catalog"},{"id":"starter:63","title":"Frozen","year":"2013","source":"Starter catalog"},{"id":"starter:64","title":"Tangled","year":"2010","source":"Starter catalog"},{"id":"starter:65","title":"The Princess Bride","year":"1987","source":"Starter catalog"},{"id":"starter:66","title":"Dune","year":"2021","source":"Starter catalog"},{"id":"starter:67","title":"Dune: Part Two","year":"2024","source":"Starter catalog"},{"id":"starter:68","title":"Barbie","year":"2023","source":"Starter catalog"},{"id":"starter:69","title":"Oppenheimer","year":"2023","source":"Starter catalog"},{"id":"starter:70","title":"Wicked","year":"2024","source":"Starter catalog"}];
@@ -614,7 +638,7 @@ async function getCover(m,excluded=''){
   if(found?.year&&!metadata.year)metadata.year=found.year;
   if(found?.qid)metadata.qid=found.qid;
   if(found?.wikiTitle)metadata.wikiTitle=found.wikiTitle;
-  if(found?.url&&found.url!==excluded&&await imageWorks(found.url))return {...found,year:metadata.year||found.year||''};
+  if(found?.url&&found.url!==excluded&&await imageWorks(found.url))return {...found,year:metadata.year||found.year||'',qid:metadata.qid||found.qid||'',wikiTitle:metadata.wikiTitle||found.wikiTitle||''};
   return null;
  };
  try{const found=await check(await wikipediaCover(metadata));if(found?.year)return found;if(found)firstPoster=found;}catch{}
@@ -625,7 +649,7 @@ async function getCover(m,excluded=''){
    if(details.wikiTitle&&!firstPoster){const found=await check(await wikipediaCover(metadata));if(found)return found;}
   }
  }catch{}
- if(firstPoster)return {...firstPoster,year:metadata.year||''};
+ if(firstPoster)return {...firstPoster,year:metadata.year||'',qid:metadata.qid||firstPoster.qid||'',wikiTitle:metadata.wikiTitle||firstPoster.wikiTitle||''};
  const jobs=[alternateWikipediaCover(metadata,item),commonsCover(metadata,item),commonsSearchCover(metadata),jikanCover(metadata),openverseCover(metadata)];
  const results=await Promise.allSettled(jobs);
  for(const result of results)if(result.status==='fulfilled'){
@@ -635,6 +659,21 @@ async function getCover(m,excluded=''){
 }
 
 const checkedAssets=new Map(),checksInFlight=new Map();
+ function rememberAssetIdentity(m,v){
+  if(!m||!v)return;
+  const keys=new Set(m.assetIdentity||[]);
+  if(/^Q\d+$/.test(v.qid||''))keys.add('entity:'+v.qid);
+  if(v.wikiTitle){const k=T.titleKey({title:v.wikiTitle});if(k)keys.add('title:'+k);}
+  if(v.article)try{const u=new URL(v.article);keys.add('article:'+u.hostname+decodeURIComponent(u.pathname).toLowerCase());}catch{}
+  if(v.url)try{
+   const u=new URL(v.url);let path=decodeURIComponent(u.pathname);
+   // Different Wikimedia thumbnail dimensions still identify the same underlying poster.
+   if(path.includes('/thumb/'))path=path.replace('/thumb/','/').replace(/\/[^/]+$/,'');
+   keys.add('poster:'+u.hostname.toLowerCase()+path.toLowerCase());
+  }catch{}
+  m.assetIdentity=[...keys];
+ }
+
 function verifiedYear(m,v){
  const hint=hintedMovie(m),year=String(hint.year||v?.year||'');
  return /^(18|19|20)\d{2}$/.test(year)?year:'';
@@ -646,12 +685,12 @@ function validAsset(m,v){
 function filmReady(m){const v=media[m?.id]?.value;return !!(m&&validAsset(m,v)&&checkedAssets.get(m.id)===v.url);}
 async function verifyFilm(m,force=false,excluded=''){
  if(!m)return false;
- if(filmReady(m)&&!force&&!excluded)return true;
+ if(filmReady(m)&&!force&&!excluded){rememberAssetIdentity(m,media[m.id]?.value);return true;}
  if(checksInFlight.has(m.id))return checksInFlight.get(m.id);
  const task=(async()=>{
   const cached=media[m.id],value=cached?.value;
   if(!force&&!excluded&&validAsset(m,value)){
-   if(await imageWorks(value.url)){checkedAssets.set(m.id,value.url);m.year=verifiedYear(m,value);return true;}
+   if(await imageWorks(value.url)){checkedAssets.set(m.id,value.url);m.year=verifiedYear(m,value);rememberAssetIdentity(m,value);return true;}
    excluded=value.url;
   }
   if(!force&&!excluded&&cached&&!validAsset(m,value)&&Date.now()-cached.at<10*60000)return false;
@@ -659,7 +698,7 @@ async function verifyFilm(m,force=false,excluded=''){
    const found=await getCover(hintedMovie(m),excluded);
    media[m.id]={value:found,at:Date.now()};
    if(validAsset(m,found)){
-    checkedAssets.set(m.id,found.url);m.year=verifiedYear(m,found);save();return true;
+    checkedAssets.set(m.id,found.url);m.year=verifiedYear(m,found);rememberAssetIdentity(m,found);save();return true;
    }
   }catch{media[m.id]={value:null,at:Date.now()};}
   checkedAssets.delete(m.id);save();return false;
@@ -823,9 +862,31 @@ let currentAssetGate=null;
 const historicalAssetFailures=new WeakMap();
 function failedHistory(s){if(!historicalAssetFailures.has(s))historicalAssetFailures.set(s,new Set());return historicalAssetFailures.get(s);}
 function gateActive(token){return currentAssetGate===token&&profile()===token.owner&&game()===token.s;}
-function reserveCandidates(s,p){
+function refreshGroupLedger(s){
+ for(const e of s.log)if(Number.isInteger(e.g))for(const id of [e.a,e.b,e.choice].filter(Boolean))if(s.movies[id])rememberAssetIdentity(s.movies[id],media[id]?.value);
+ return T.migrationAppearances(s);
+ }
+ function groupConflicts(s,plan,ids){
+  if(!Number.isInteger(plan.g)||plan.phase==='knockout'||plan.phase==='complete')return [];
+  if(refreshGroupLedger(s))save();
+  const found=[],seen=new Set(),skipped=new Set(plan.skipped||[]);
+  const inspect=[...new Set([...ids,...(s.groups[plan.g]||[])].filter(id=>id&&!skipped.has(id)))];
+  for(const id of inspect){
+   const m=s.movies[id];rememberAssetIdentity(m,media[id]?.value);
+   const keys=T.identityKeys(m);
+   if(T.appearanceConflict(s,plan.g,m)||keys.some(k=>seen.has(k)))found.push(id);
+   else keys.forEach(k=>seen.add(k));
+  }
+  return [...new Set(found)];
+ }
+ function recordGroupAppearances(s,plan,ids){
+  if(!Number.isInteger(plan.g))return;
+  let changed=false;for(const id of ids.filter(Boolean))if(T.claimAppearance(s,plan.g,s.movies[id]))changed=true;
+  if(changed)save();
+ }
+ function reserveCandidates(s,p){
  const occupied=new Set(Object.values(s.movies).map(T.titleKey)),failed=new Set(s.metadataRejected||[]);
- return T.uniqueCatalog(base,api,Object.values(excludedFilms(p))).filter(m=>!occupied.has(T.titleKey(m))&&!failed.has(m.id))
+ return T.uniqueCatalog(base,api,Object.values(excludedFilms(p))).filter(m=>!occupied.has(T.titleKey(m))&&!failed.has(m.id)&&!T.identityKeys(m).some(k=>s.groupAppearances?.[k]))
  .sort((a,b)=>Number(filmReady(b))-Number(filmReady(a))+Number(!!media[b.id]?.value?.url)-Number(!!media[a.id]?.value?.url)||Number(!!b.year)-Number(!!a.year));
 }
 async function verifiedReplacement(s,p,oldId,token,force){
@@ -836,13 +897,12 @@ async function verifiedReplacement(s,p,oldId,token,force){
   if(!gateActive(token))return null;
   results.forEach((ok,j)=>{if(!ok)rejected.add(batch[j].id);});
   s.metadataRejected=[...rejected];
-  const idx=results.findIndex(Boolean);
+  const idx=results.findIndex((ok,i)=>ok&&!T.identityKeys(batch[i]).some(k=>s.groupAppearances?.[k]));
   if(idx!==-1){
-   const replacement=batch[idx],group=s.groups.find(g=>g.includes(oldId));
-   if(!group)return null;
+   const replacement=batch[idx],group=s.groups[token.group];
+   if(!group?.includes(oldId))return null;
    group[group.indexOf(oldId)]=replacement.id;s.movies[replacement.id]=replacement;
-   if(s.log.some(e=>[e.a,e.b,e.choice].includes(oldId)))(s.metadataRetired??=[]).push(oldId);
-   else delete s.movies[oldId];
+   if(!s.groups.some(g=>g.includes(oldId))){if(s.log.some(e=>[e.a,e.b,e.choice].includes(oldId)))(s.metadataRetired??=[]).push(oldId);else delete s.movies[oldId];}
    rejected.add(oldId);s.metadataRejected=[...rejected];save();return replacement;
   }
  }
@@ -855,17 +915,17 @@ function prefetchGroup(s,p){
  for(const id of group.filter(id=>!filmReady(s.movies[id])&&!checksInFlight.has(id)&&!(media[id]&&!validAsset(s.movies[id],media[id].value)&&Date.now()-media[id].at<600000)).slice(0,available))verifyFilm(s.movies[id]).catch(()=>{});
 }
 function ensureMatchAssets(s,plan,ids,force=false,history=false){
- const owner=profile(),missing=[...new Set(ids.filter(id=>id&&!filmReady(s.movies[id])&&(!history||!failedHistory(s).has(id))))];
+ const owner=profile(),duplicates=history?[]:groupConflicts(s,plan,ids),missing=[...new Set([...ids.filter(id=>id&&!filmReady(s.movies[id])&&(!history||!failedHistory(s).has(id))),...duplicates])];
  if(!missing.length)return false;
  if(currentAssetGate?.s===s&&currentAssetGate.key===missing.join('|')&&!force)return true;
- const token={s,owner,key:missing.join('|')};currentAssetGate=token;
+ const token={s,owner,group:plan.g,key:missing.join('|')};currentAssetGate=token;
  const status=message=>{if(gateActive(token)){const el=document.getElementById('asset-status');if(el)el.textContent=message;}};
  set('<section class="asset-check"><div class="asset-spinner" aria-hidden="true"></div><h2>Preparing movies</h2><p id="asset-status" role="status">Checking posters and release years…</p>'+button('pause-verify','Save & exit','ghost')+'</section>');
  bind('pause-verify',()=>{currentAssetGate=null;save();home();});
  (async()=>{
-  const ok=await Promise.all(missing.map(id=>verifyFilm(s.movies[id],force)));
+  const ok=await Promise.all(missing.map(id=>duplicates.includes(id)?Promise.resolve(false):verifyFilm(s.movies[id],force)));
   if(!gateActive(token))return;
-  const failed=missing.filter((id,i)=>!ok[i]);
+  const conflicts=history?[]:groupConflicts(s,plan,ids);const failed=[...new Set([...missing.filter((id,i)=>!ok[i]),...conflicts])];
   if(history){
    for(const id of failed)failedHistory(s).add(id);
   }else if(failed.length){
@@ -874,7 +934,7 @@ function ensureMatchAssets(s,plan,ids,force=false,history=false){
     s.metadataRejected=[...new Set([...(s.metadataRejected||[]),...failed])];save();
     notice='A film could not be verified and was withdrawn from the playoff.';
    }else{
-    status('Finding verified replacements…');
+    status(conflicts.length?'Replacing a movie that already appeared in another group…':'Finding verified replacements…');
     for(const id of failed){
      const replacement=await verifiedReplacement(s,owner,id,token,force);
      if(!gateActive(token))return;
@@ -918,7 +978,7 @@ function tournamentBattle(){
  if(p.phase==='complete'){tournamentResults();return;}
  const required=p.phase==='reveal'?[p.winner]:[p.match?.a,p.match?.b];
  if(ensureMatchAssets(s,p,required))return;
- prefetchGroup(s,p);
+ recordGroupAppearances(s,p,required);prefetchGroup(s,p);
  if(p.phase==='reveal'){
   const id=p.winner,m=id?s.movies[id]:null;
   set('<section class="winner-reveal">'+tourProgress(s,p)+'<div class="eyebrow">'+groupLabel(p.g)+' WINNER</div>'+(m?'<div class="reveal-poster">'+art(m)+'</div><h1>'+esc(m.title)+'</h1><p>Advances to the playoffs.</p>'+credit(m):'<h1>No eligible film</h1><p>This group is skipped.</p>')+'<div class="controls">'+button('next-group',p.g===s.groups.length-1?'Start playoffs →':'Next group →','primary')+button('undo','Undo','ghost')+'</div></section>');
