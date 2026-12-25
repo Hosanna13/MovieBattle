@@ -104,7 +104,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 <body>
 <header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header><button id="cloud-note" class="ghost wide" aria-live="polite"></button>
 <main id="app" tabindex="-1" aria-live="off"></main>
-<footer><span>MovieBattle · v27</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
+<footer><span>MovieBattle · v28</span><span>Movie data from <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a> · Reference thumbnails from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a> and artwork from Wikimedia Commons where available.</span></footer>
 <dialog id="dialog"><div id="dialog-body"></div><button id="close-dialog" class="ghost">Close</button></dialog>
 <script type="module">
 const engine=(function createEngine(){
@@ -532,9 +532,10 @@ setInterval(()=>{if(cloud&&!document.hidden&&!dialog.open&&!cloud.newer)checkClo
 window.addEventListener('beforeunload',event=>{
  if(cloud?.dirty){event.preventDefault();event.returnValue=true;}
 });
+let migrationId=null;
 function accountDialog(mode='login',email='',message=''){
- const titles={login:'Sign in',join:'Create account',request:'Forgot password?',verify:'Check your email',reset:'Choose a new password',logout:'Sign out'};
- const labels={login:'Sign in',join:'Create account',request:'Send code',verify:'Verify code',reset:'Update password',logout:'Sign out'};
+ const titles={login:'Sign in',join:'Create account',request:'Forgot password?',verify:'Check your email',reset:'Choose a new password',logout:'Sign out',change:'Change password'};
+ const labels={login:'Sign in',join:'Create account',request:'Send code',verify:'Verify code',reset:'Update password',logout:'Sign out',change:'Change password'};
  const field=(name,label,attrs)=>'<label for="mb-'+name+'">'+label+'</label><input required id="mb-'+name+'" name="'+name+'" '+attrs+'>';
  const password=field('password','Password','type="password" maxlength="256" '+(mode==='login'?'autocomplete="current-password"':'minlength="10" placeholder="At least 10 characters" autocomplete="new-password"'));
  const mail=field('email','Email','type="email" autocomplete="email" value="'+esc(email)+'"');
@@ -544,6 +545,7 @@ function accountDialog(mode='login',email='',message=''){
   request:mail,
   verify:'<p>If an account exists for '+esc(email)+', enter the code sent to that address.</p>'+field('code','Email code','autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6,10}"'),
   reset:password+field('repeat','Confirm password','type="password" autocomplete="new-password"'),
+  change:field('current','Current password','type="password" autocomplete="current-password"')+password+field('repeat','Confirm password','type="password" autocomplete="new-password"'),
   logout:'<p>'+esc(profile()?.name)+' · '+(cloud?.dirty?'You have unsaved progress.':'Your account will be removed from this tab.')+'</p>'
  };
  dialogBody.innerHTML='<h2>'+titles[mode]+'</h2><form id="account-form">'+fields[mode]+'<p role="status">'+esc(message)+'</p><button class="primary wide">'+labels[mode]+'</button></form><div class="inline" id="account-links"></div>';
@@ -554,16 +556,16 @@ function accountDialog(mode='login',email='',message=''){
   link('Create account',()=>accountDialog('join'));
   link('Forgot password?',()=>{const id=form.elements.identifier.value;accountDialog('request',id.includes('@')?id:'');});
   }else if(!message)status.textContent='New accounts and password resets are coming soon. You can play as a guest now.';
-  link('Guest & local players',profileDialog);
+  link('Guest & local players',()=>{migrationId=null;profileDialog();});
  }else if(mode==='verify')link('Request another code',()=>accountDialog('request',email));
- if(!['login','logout','reset'].includes(mode))link('Back to sign in',()=>accountDialog());
+ if(!['login','logout','reset','change'].includes(mode))link('Back to sign in',()=>accountDialog());
  if(!dialog.open)dialog.showModal();
  form.querySelector('input')?.focus();
  const close=document.getElementById('close-dialog');
  form.onsubmit=async event=>{
   event.preventDefault();
   const f=Object.fromEntries(new FormData(form));
-  if(mode==='reset'&&f.password!==f.repeat){status.textContent='Passwords do not match.';return;}
+  if(['reset','change'].includes(mode)&&f.password!==f.repeat){status.textContent='Passwords do not match.';return;}
   const prevent=e=>e.preventDefault();
   dialog.addEventListener('cancel',prevent);
   const controls=dialogBody.querySelectorAll('button,input');controls.forEach(b=>b.disabled=true);
@@ -573,29 +575,29 @@ function accountDialog(mode='login',email='',message=''){
    accountApi??=await (await import('./accounts.mjs')).createAccounts();
    if(mode==='join'){
     await accountApi.register(f.username,f.email,f.password);
-    accountDialog('login','','Check your email to confirm your account before signing in.');
+    try{await enterAccount(await accountApi.login(f.email,f.password));}catch(error){accountDialog('login','','Account created. '+error.message);}
    }else if(mode==='request'){
     await accountApi.requestCode(f.email);accountDialog('verify',f.email);
    }else if(mode==='verify'){
     await accountApi.verify(email,f.code);accountDialog('reset');
    }else if(mode==='reset'){
     await accountApi.reset(f.password);accountDialog('login','','Password updated. Sign in with your new password.');
+   }else if(mode==='change'){
+    await accountApi.changePassword(f.current,f.password);status.textContent='Password updated.';form.reset();
    }else if(mode==='logout'){
     try{if(cloud.dirty)await cloud.save();}
     catch{if(!confirm('The latest changes could not be saved. Sign out and discard unsaved changes?')){status.textContent='Still signed in.';return;}}
     await accountApi.logout();cloud=null;active=null;cloudNote.textContent='';
     dialog.close();dialogBody.replaceChildren();useProfileTheme();save();home();
    }else{
-    cloud=await accountApi.login(f.identifier,f.password);
-    active=cloud.profile.userId;notice='';resultTab='champion';
-    dialog.close();dialogBody.replaceChildren();useProfileTheme();save();resumeCloud();
+    await enterAccount(await accountApi.login(f.identifier,f.password));
    }
   }catch(error){status.textContent=error instanceof TypeError?'Unable to connect. Please try again.':error.message;}
   finally{dialog.removeEventListener('cancel',prevent);close.disabled=false;controls.forEach(b=>b.disabled=false);}
  };
  dialog.onclose=()=>{
   if(!form.isConnected||dialog.open)return;
-  form.reset();
+  form.reset();migrationId=null;
   if(mode==='reset'){accountApi.logout().catch(()=>{});accountApi=null;}
   dialogBody.replaceChildren();
  };
@@ -1054,7 +1056,7 @@ function settingsDialog(){
  const p=profile(),mode=document.documentElement.dataset.theme||'light',custom=prefs.custom?.[mode]||skins.paper[mode];
  dialogBody.innerHTML='<h2>Settings</h2><label>Appearance</label><div class="settings-segment">'+['light','dark','system'].map(x=>'<button data-mode="'+x+'" class="'+(prefs.appearance===x?'selected':'')+'">'+x[0].toUpperCase()+x.slice(1)+'</button>').join('')+'</div><label>Color theme</label><div class="skin-grid">'+Object.entries(skins).map(([id,skin])=>'<button class="skin '+(prefs.skin===id?'selected':'')+'" data-skin="'+id+'"><span class="swatches">'+skin[mode].map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+skin.name+'</span></button>').join('')+'<button class="skin '+(prefs.skin==='custom'?'selected':'')+'" data-skin="custom"><span class="swatches">'+custom.map(c=>'<i style="background:'+esc(c)+'"></i>').join('')+'</span><span>Custom</span></button></div>'+
  '<div id="custom-colors" '+(prefs.skin==='custom'?'':'hidden')+'><label>Custom colors · '+mode+'</label><div class="color-fields">'+['Background','Card surface','Accent','Secondary'].map((name,i)=>'<label>'+name+'<input type="color" data-color="'+i+'" value="'+esc(custom[i])+'"></label>').join('')+'</div><button class="ghost wide" id="reset-colors">Reset custom colors</button></div>'+
- '<label class="check-setting"><span>Selection animations</span><input id="animate-setting" type="checkbox" '+(prefs.animations?'checked':'')+'></label><div class="settings-links">'+(p?'<button class="ghost wide" id="manage-unseen">Manage unseen movies · '+Object.keys(excludedFilms(p)).length+'</button><button class="ghost wide" id="tour-history">Tournament history</button><button class="ghost wide" id="new-tour-setting">New tournament</button><button class="ghost wide" id="export-current">Export current tournament</button><button class="ghost wide" id="report-repeat">Report a repeated movie</button>':'')+'<button class="ghost wide" id="manage-players">'+(cloud?'Sign out':'Manage profiles')+'</button></div>';
+ '<label class="check-setting"><span>Selection animations</span><input id="animate-setting" type="checkbox" '+(prefs.animations?'checked':'')+'></label><div class="settings-links">'+(p?'<button class="ghost wide" id="manage-unseen">Manage unseen movies · '+Object.keys(excludedFilms(p)).length+'</button><button class="ghost wide" id="tour-history">Tournament history</button><button class="ghost wide" id="new-tour-setting">New tournament</button><button class="ghost wide" id="export-current">Export current tournament</button><button class="ghost wide" id="report-repeat">Report a repeated movie</button>':'')+(cloud?'<button class="ghost wide" id="change-password">Change password</button>':'')+'<button class="ghost wide" id="manage-players">'+(cloud?'Sign out':'Manage profiles')+'</button></div>';
  if(!dialog.open)dialog.showModal();
  dialogBody.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{prefs.appearance=btn.dataset.mode;applyTheme();settingsDialog();});
  dialogBody.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{prefs.skin=btn.dataset.skin;applyTheme();settingsDialog();});
@@ -1062,7 +1064,7 @@ function settingsDialog(){
  const reset=dialogBody.querySelector('#reset-colors');if(reset)reset.onclick=()=>{prefs.custom[mode]=[...skins.paper[mode]];applyTheme();settingsDialog();};
  dialogBody.querySelector('#animate-setting').onchange=e=>{prefs.animations=e.target.checked;applyTheme();};
  const attach=(id,fn)=>{const btn=dialogBody.querySelector('#'+id);if(btn)btn.onclick=fn;};
- attach('manage-players',profileDialog);attach('manage-unseen',unseenDialog);attach('tour-history',tournamentArchive);attach('new-tour-setting',()=>openSetup(p));attach('export-current',exportCurrentTournament);attach('report-repeat',reportRepeatDialog);
+ attach('change-password',()=>accountDialog('change'));attach('manage-players',profileDialog);attach('manage-unseen',unseenDialog);attach('tour-history',tournamentArchive);attach('new-tour-setting',()=>openSetup(p));attach('export-current',exportCurrentTournament);attach('report-repeat',reportRepeatDialog);
 }
 function exportCurrentTournament(){
  const s=game();if(!s){dialogBody.innerHTML='<h2>No active tournament</h2><p>Start a tournament first.</p>';return;}
@@ -1307,11 +1309,25 @@ if(resultTab==='champion')content=winner?'<section class="result-champion"><div 
  bind('new-tour',()=>openSetup(profile()));bind('export-tour',()=>downloadJSON('moviebattle-tournament.json',{player:profile().name,...s,results:p}));bind('undo',tournamentUndo);bind('history',tournamentArchive);const fame=document.createElement('button');fame.className='ghost';fame.textContent='Hall of Fame';fame.onclick=hallOfFame;app.querySelector('.controls').append(fame);
  
 }
+async function enterAccount(owner){
+ const source=profiles[migrationId];
+ if(source){
+  if(owner.hasCloudSave){alert('This account already has a cloud save. Your local profile has been kept unchanged.');}
+  else {
+   const identity={kind:'account',userId:owner.profile.userId,name:owner.profile.name};
+   Object.assign(owner.profile,structuredClone(source),identity);
+   try{await owner.save();}catch(error){await accountApi.logout();throw new Error('Profile could not be uploaded. Your local progress is safe. Try signing in again.');}
+  }
+ }
+ migrationId=null;cloud=owner;active=owner.profile.userId;notice='';resultTab='champion';
+ dialog.close();dialogBody.replaceChildren();useProfileTheme();save();resumeCloud();
+}
 function profileDialog(){
  if(cloud)return accountDialog("logout");
  dialogBody.innerHTML=`<h2>Who's playing?</h2><div class="inline"><button id="account-signin">Sign in</button>${emailReady?'<button id="account-join">Create account</button>':''}</div><p class="muted">Play without an account. Guest progress stays in this browser.</p><button id="play-guest" class="primary wide" ${ready?'':'disabled'}>${profiles['local-guest']?'Continue as guest':'Play as guest'}</button><div class="profiles">${Object.entries(profiles).filter(([id])=>id!=='local-guest').map(([id,p])=>`<div class="profile-row"><button class="profile-option" data-profile="${esc(id)}"><b>${esc(p.name)}</b><span>${(p.game?.votes||0).toLocaleString()} battles</span></button><button class="delete-profile" data-delete-profile="${esc(id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')}</div><form id="profile-form"><label for="name">New local player</label><div class="inline"><input id="name" maxlength="40" required placeholder="Enter your name" autocomplete="off"><button class="primary" ${ready?'':'disabled'}>Start</button></div></form>`;
  if(!dialog.open)dialog.showModal();
- bind('account-signin',()=>accountDialog());bind('account-join',()=>accountDialog('join'));
+ bind('account-signin',()=>{migrationId=null;accountDialog();});bind('account-join',()=>{migrationId=null;accountDialog('join');});
+ if(profiles[active]){const b=document.createElement('button');b.textContent='Save '+profiles[active].name+' to an account';b.onclick=()=>{migrationId=active;accountDialog();};dialogBody.prepend(b);}
  dialogBody.querySelector('#play-guest').onclick=()=>{dialog.close();playGuest();};
  dialogBody.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{active=b.dataset.profile;dialog.close();resultTab='champion';useProfileTheme();save();render();});
  dialogBody.querySelectorAll('[data-delete-profile]').forEach(b=>b.onclick=()=>{const id=b.dataset.deleteProfile;const target=profiles[id];if(!target)return;if(!confirm('Delete '+target.name+' and all their saved ranking progress? This cannot be undone.'))return;delete profiles[id];if(active===id){active=null;useProfileTheme();}save();render();profileDialog();});
