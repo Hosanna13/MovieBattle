@@ -254,7 +254,19 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 .kyf-friend-picker{display:grid;gap:6px;margin:8px 0 14px;max-height:220px;overflow:auto}
 .kyf-friend-pick{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:650;font-size:.92rem}
 .kyf-friend-pick input{width:18px;height:18px;flex:none;min-width:0;accent-color:var(--panel-ink)}
-@media(max-width:600px){#dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:100%;max-height:85dvh;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}#guide,#kyf-guide{padding:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0}.setup-switch{margin:0 0 10px;padding:3px;border-radius:11px}.setup-switch button{min-height:40px;padding:5px 6px;font-size:.84rem}.setup-switch button small{font-size:.69rem}.setup .eyebrow{font-size:10px;margin-bottom:4px}.setup h2{font-size:1.22rem}.setup>p{margin:4px 0 10px;font-size:.84rem;line-height:1.35}.setup legend{font-size:.84rem;margin-bottom:2px}.setup label{padding:8px 10px;margin:5px 0;gap:10px;font-size:.88rem;border-radius:10px}.setup small{font-size:.76rem}.setup input[type=radio]{width:17px;height:17px}.setup button{min-height:40px;font-size:.88rem;padding:8px 12px}#setup-preview{margin:8px 0;font-size:.84rem}#setup-help{margin-top:4px}.setup .format-options{gap:6px;margin-bottom:10px}.setup .format-options button{padding:9px 11px}.setup-choice-meta b{font-size:.9rem}.setup-choice-meta small{font-size:.76rem}.mini-groups{padding:4px;gap:2px;grid-template-columns:repeat(var(--cols,4),7px)}.mini-groups i{width:7px;height:9px}.guided-banner{padding:7px 10px;margin-bottom:8px;font-size:.8rem}#close-dialog{margin-top:10px;padding:10px;font-size:.9rem}.contender .card-bottom{padding:5px 6px;gap:4px}.contender .unseen{font-size:.82rem;min-height:36px;padding:4px}.contender .info-btn{width:30px;height:30px;min-height:30px;font-size:14px}.info-hero{grid-template-columns:84px minmax(0,1fr);gap:12px;margin-bottom:12px}.info-poster{width:84px}.info-meta h2{font-size:1.18rem}.info-summary{font-size:.92rem;line-height:1.5}.head-left{gap:6px}.kyf-movies{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kyf-card{padding:14px}.kyf-record-card{padding:16px}.kyf-tabs button{font-size:.86rem;padding:6px 4px;min-height:38px}.kyf-row{padding:11px 12px;gap:8px}}
+.kyf-fold{padding:0;overflow:hidden}
+.kyf-fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
+.kyf-fold>summary::-webkit-details-marker{display:none}
+.kyf-fold>summary:hover{background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.kyf-fold-title{min-width:0;flex:1}
+.kyf-fold-title h3{font-size:1rem;line-height:1.25}
+.kyf-fold-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.kyf-chevron{display:inline-block;font-size:.82rem;color:var(--muted);transition:transform .16s ease}
+.kyf-fold[open] .kyf-chevron{transform:rotate(180deg)}
+.kyf-fold-body{padding:12px 18px 16px;border-top:1px solid var(--line)}
+.kyf-fold-body .kyf-list{margin:0}
+.kyf-fold-body .kyf-card-foot{margin-top:12px;padding-top:10px}
+@media(max-width:600px){#dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:100%;max-height:85dvh;border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}#guide,#kyf-guide{padding:0 16px calc(16px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border-left:0;border-right:0;border-bottom:0}.setup-switch{margin:0 0 10px;padding:3px;border-radius:11px}.setup-switch button{min-height:40px;padding:5px 6px;font-size:.84rem}.setup-switch button small{font-size:.69rem}.setup .eyebrow{font-size:10px;margin-bottom:4px}.setup h2{font-size:1.22rem}.setup>p{margin:4px 0 10px;font-size:.84rem;line-height:1.35}.setup legend{font-size:.84rem;margin-bottom:2px}.setup label{padding:8px 10px;margin:5px 0;gap:10px;font-size:.88rem;border-radius:10px}.setup small{font-size:.76rem}.setup input[type=radio]{width:17px;height:17px}.setup button{min-height:40px;font-size:.88rem;padding:8px 12px}#setup-preview{margin:8px 0;font-size:.84rem}#setup-help{margin-top:4px}.setup .format-options{gap:6px;margin-bottom:10px}.setup .format-options button{padding:9px 11px}.setup-choice-meta b{font-size:.9rem}.setup-choice-meta small{font-size:.76rem}.mini-groups{padding:4px;gap:2px;grid-template-columns:repeat(var(--cols,4),7px)}.mini-groups i{width:7px;height:9px}.guided-banner{padding:7px 10px;margin-bottom:8px;font-size:.8rem}#close-dialog{margin-top:10px;padding:10px;font-size:.9rem}.contender .card-bottom{padding:5px 6px;gap:4px}.contender .unseen{font-size:.82rem;min-height:36px;padding:4px}.contender .info-btn{width:30px;height:30px;min-height:30px;font-size:14px}.info-hero{grid-template-columns:84px minmax(0,1fr);gap:12px;margin-bottom:12px}.info-poster{width:84px}.info-meta h2{font-size:1.18rem}.info-summary{font-size:.92rem;line-height:1.5}.head-left{gap:6px}.kyf-movies{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kyf-card{padding:14px}.kyf-fold{padding:0}.kyf-fold>summary{padding:12px 14px}.kyf-fold-body{padding:10px 14px 14px}.kyf-record-card{padding:16px}.kyf-tabs button{font-size:.86rem;padding:6px 4px;min-height:38px}.kyf-row{padding:11px 12px;gap:8px}}
 @media(max-width:600px) and (prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) #dialog[open]{animation:rise .23s ease-out}}
 @media(max-width:480px){.top{padding:0 8px;gap:4px;height:54px;flex-wrap:nowrap}.head-left{gap:5px;min-width:0}.top .logo{gap:3px;font-size:14px}.top .logo-mark{display:none}.top .head-right{gap:4px;flex-shrink:0}#header-friends,#how,#header-account{height:30px;min-height:30px;padding:0 6px;font-size:10.5px;border-radius:8px}#header-friends{max-width:132px;overflow:hidden;text-overflow:ellipsis}#settings.settings-icon{width:28px;height:28px;min-height:28px;font-size:17px}}
 </style>
@@ -366,7 +378,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 </dialog>
 <dialog id="kyf-guide" aria-labelledby="kyf-guide-title">
  <div class="guide-head"><h2 id="kyf-guide-title">Know Your Friends · How to play</h2><button type="button" aria-label="Close Know Your Friends help" autofocus>×</button></div>
- <p>Challenge your friends to guess which movie from your catalog will finish highest in your tournament.</p>
+ <p>Choose the movie you think your friend would pick—and customize your 4-movie lineup from the catalog to help your chances.</p>
  <h3>How Know Your Friends works</h3>
  <div class="flow-steps">
   <div class="flow-card">
@@ -393,7 +405,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
   </div>
   <div class="flow-arrow" aria-hidden="true">↓</div>
   <div class="flow-card">
-   <div class="flow-card-head"><span class="flow-num">2</span><b>Friends swap &amp; pick</b><span>4 films each</span></div>
+   <div class="flow-card-head"><span class="flow-num">2</span><b>Pick what your friend would choose</b><span>4 films each</span></div>
    <svg class="flow-diagram" viewBox="0 0 360 92" aria-hidden="true">
     <rect x="14" y="10" width="54" height="32" rx="6" fill="none" stroke="var(--line)" stroke-width="1.4"/>
     <text x="41" y="30" text-anchor="middle" fill="var(--panel-ink)" font-size="9.5" font-weight="700">Film 1</text>
@@ -406,10 +418,10 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
     <path d="M136 46 H166" stroke="var(--accent)" stroke-width="1.8"/>
     <polygon points="165,42 172,46 165,50" fill="var(--accent)"/>
     <rect x="176" y="18" width="168" height="56" rx="9" fill="none" stroke="var(--line)" stroke-width="1.5"/>
-    <text x="260" y="39" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="800">Swap ×2, then Pick film</text>
-    <text x="260" y="56" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="600">3rd swap opens catalog search</text>
+    <text x="260" y="39" text-anchor="middle" fill="var(--panel-ink)" font-size="10.5" font-weight="800">Pick 1 · Swap to boost odds</text>
+    <text x="260" y="56" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="600">Click Swap 3×, then Pick film</text>
    </svg>
-   <p>Every friend gets 4 movies from your seen catalog. They can tap <b>Swap</b> twice for random films—on the 3rd swap, <b>Pick film</b> lets them search your catalog before locking in their private guess.</p>
+   <p>Choose the <b>1 movie you think your friend would pick</b> out of your 4 films. To help your chances, you can also swap and choose the other movies in your 4-film set from the catalog—click <b>Swap</b> 3 times on any movie to unlock <b>Pick film</b> and search the catalog directly.</p>
   </div>
   <div class="flow-arrow" aria-hidden="true">↓</div>
   <div class="flow-card">
@@ -2532,56 +2544,76 @@ function kyfSessionCardHTML(sess,isHost){
    const slotKey=sess.id+':'+slotIdx;
    const slotSwaps=kyfLobbySwapCounts.get(slotKey)||0;
    const footBtn=canSwap
-    ?'<button type="button" class="kyf-mini-btn" data-kyf-swap="'+esc(sess.id)+'" data-slot-idx="'+slotIdx+'" data-movie-id="'+esc(m.id)+'">'+(slotSwaps>=2?'Pick film':'Swap')+'</button>'
+    ?'<button type="button" class="kyf-mini-btn" data-kyf-swap="'+esc(sess.id)+'" data-slot-idx="'+slotIdx+'" data-movie-id="'+esc(m.id)+'">'+(slotSwaps>=3?'Pick film':'Swap')+'</button>'
     :canPick
      ?'<span class="kyf-meta" style="margin:0;padding-left:2px">Tap to pick</span>'
      :'<span class="kyf-meta" style="margin:0;padding-left:2px">'+(isWinner?'Top film ★':isPicked?'Your pick':'')+'</span>';
    return '<div class="kyf-movie'+(isPicked?' picked':'')+(isWinner?' winner':'')+'"><button type="button" class="kyf-movie-pick" '+(canPick?'data-kyf-pick="'+esc(sess.id)+'" data-movie-id="'+esc(m.id)+'"':'disabled')+'>'+art(m,true)+'<div class="kyf-movie-label"><b>'+esc(m.title)+'</b><span>'+esc(verifiedYear(m,media[m.id]?.value)||m.year||'')+(isPicked?' · Your pick':'')+'</span></div></button><div class="kyf-movie-foot">'+footBtn+'<button type="button" class="info-btn" data-kyf-info="'+esc(sess.id)+'" data-movie-id="'+esc(m.id)+'" aria-label="Movie summary for '+esc(m.title)+'">i</button></div></div>';
   }).join('');
-  moviesGridHTML='<div class="kyf-movies">'+moviesHTML+'</div>';
+  const invitePrompt=sess.status==='open'
+   ?'<p class="kyf-meta" style="margin:6px 0 8px">Choose the movie you think <strong>'+esc(hostName)+'</strong> will pick, and change the other movies to boost your chances.</p>'
+   :'';
+  moviesGridHTML=invitePrompt+'<div class="kyf-movies">'+moviesHTML+'</div>';
  }
 
  let detailHTML='';
  if(isRevealed){
   const overallTitle=sess.overallChampionTitle||sess.championTitle||'Unknown';
   const myWinTitle=!isHost?(sess.myWinningMovieTitle||sess.championTitle||''):'';
-  const champNote=isHost
-   ?'Overall champion: <strong>'+esc(overallTitle)+'</strong>'
-   :'Top from your set: <strong>'+esc(myWinTitle||'Unknown')+'</strong>'+(overallTitle&&overallTitle!==myWinTitle?' · Overall champion: '+esc(overallTitle):'');
-  detailHTML='<p class="kyf-meta" style="margin:10px 0 8px">'+champNote+'</p><div class="kyf-list" style="margin-bottom:0">'+
+  const rowsHTML='<div class="kyf-list" style="margin-bottom:0">'+
    invites.map(inv=>{
     const pickedName=inv.predictedMovieId?(titleById[inv.predictedMovieId]||'Movie'):'';
     const topName=inv.winningMovieTitle||(inv.winningMovieId?titleById[inv.winningMovieId]:'')||'';
     const pickedText=pickedName
-     ?('Picked: '+pickedName+(topName&&topName!==pickedName?' · Top from set: '+topName:topName?' · Top from set ★':''))
+     ?('Picked: '+pickedName+(topName&&topName!==pickedName?' · Top: '+topName:topName?' · Top ★':''))
      :'Waiting for their pick';
     return '<div class="kyf-row"><div class="kyf-row-main"><strong>'+esc(kyfDisplayName(inv.username))+'</strong><small>'+esc(pickedText)+'</small></div><span class="kyf-num">'+(inv.awardedPoint?'+1 pt':'—')+'</span></div>';
    }).join('')+
    '</div>';
+  if(isHost){
+   detailHTML=rowsHTML;
+  }else{
+   const champNote='Top from your set: <strong>'+esc(myWinTitle||'Unknown')+'</strong>'+(overallTitle&&overallTitle!==myWinTitle?' · Overall champion: '+esc(overallTitle):'');
+   detailHTML='<p class="kyf-meta" style="margin:10px 0 8px">'+champNote+'</p>'+rowsHTML;
+  }
  }else if(isHost){
-  const readinessRows=invites.map(i=>'<div class="kyf-row"><div class="kyf-row-main"><strong>'+esc(kyfDisplayName(i.username))+'</strong><small>'+(i.hasPicked?'Pick locked in':'Swapping & choosing…')+'</small></div><span class="kyf-meta">'+(i.hasPicked?'Ready ✓':'Waiting')+'</span></div>').join('');
-  detailHTML='<div class="kyf-list" style="margin:10px 0 0">'+readinessRows+'</div>';
+  const readinessRows=invites.map(i=>'<div class="kyf-row"><div class="kyf-row-main"><strong>'+esc(kyfDisplayName(i.username))+'</strong><small>'+(i.hasPicked?'Pick locked in':'Choosing…')+'</small></div><span class="kyf-meta">'+(i.hasPicked?'Ready ✓':'Waiting')+'</span></div>').join('');
+  detailHTML='<div class="kyf-list">'+readinessRows+'</div>';
  }else if(sess.status==='completed'&&!sess.myPrediction){
   detailHTML='<div class="kyf-meta"><strong>'+esc(hostName)+' finished!</strong> Tap the movie you think finished highest from your set to reveal results.</div>';
  }else{
-  detailHTML='<div class="kyf-meta">'+(sess.status==='open'?(sess.myPrediction?'Your private pick is saved. You can still swap movies or change your pick until '+esc(hostName)+' starts.':'Tap Swap to change any movie (3rd swap opens search), then tap one movie above to lock in your pick so '+esc(hostName)+' can start.'):sess.status==='in_progress'?(sess.myPrediction?'Your pick is locked while '+esc(hostName)+' plays the tournament.':esc(hostName)+' started — tap one of your movies above to lock in your pick!'):'This game ended early without revealing guesses.')+'</div>';
+  detailHTML='<div class="kyf-meta">'+(sess.status==='open'?(sess.myPrediction?'Your private pick is saved. You can still swap movies (click Swap 3 times to unlock Pick film) or change your pick until '+esc(hostName)+' starts.':'Click Swap 3 times on any movie to unlock Pick film, then tap your pick above so '+esc(hostName)+' can start.'):sess.status==='in_progress'?(sess.myPrediction?'Your pick is locked while '+esc(hostName)+' plays the tournament.':esc(hostName)+' started — tap the movie you think they’ll pick above!'):'This game ended early without revealing guesses.')+'</div>';
  }
 
  let actionsHTML='';
  if(isHost&&sess.status==='open'){
   const waitText=allPicked
-   ?'All '+invites.length+' friend'+(invites.length===1?'':'s')+' ready · movies stay hidden until you play'
-   :pickedCount+' / '+invites.length+' friends ready · waiting for '+waitingCount+' more before you can start';
+   ?'All '+invites.length+' ready'
+   :pickedCount+' / '+invites.length+' ready';
   actionsHTML='<div class="kyf-card-foot"><span class="kyf-meta">'+esc(waitText)+'</span><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-edit="'+esc(sess.id)+'">Edit</button><button type="button" class="ghost" data-kyf-delete="'+esc(sess.id)+'">Delete</button><button type="button" class="primary" data-kyf-start="'+esc(sess.id)+'" '+(allPicked?'':'disabled')+'>Start tournament</button></div></div>';
  }else if(isHost&&sess.status==='in_progress'){
   const activeHere=game()?.kyfSessionId===sess.id;
-  actionsHTML='<div class="kyf-card-foot"><span class="kyf-meta">Friends’ guesses stay hidden until you finish</span><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-abandon="'+esc(sess.id)+'">End game</button><button type="button" class="ghost" data-kyf-delete="'+esc(sess.id)+'">Delete</button>'+(activeHere?'<button type="button" class="primary" id="kyf-resume-active">Resume tournament</button>':'')+'</div></div>';
+  actionsHTML='<div class="kyf-card-foot"><span class="kyf-meta">Guesses stay hidden until you finish</span><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-abandon="'+esc(sess.id)+'">End game</button><button type="button" class="ghost" data-kyf-delete="'+esc(sess.id)+'">Delete</button>'+(activeHere?'<button type="button" class="primary" id="kyf-resume-active">Resume tournament</button>':'')+'</div></div>';
  }else if(isHost){
-  actionsHTML='<div class="kyf-card-foot"><span class="kyf-meta">'+(sess.status==='completed'?'Finished tournament':'Ended early')+'</span><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-delete="'+esc(sess.id)+'">Delete</button></div></div>';
+  actionsHTML='<div class="kyf-card-foot" style="justify-content:flex-end"><div class="kyf-row-actions"><button type="button" class="ghost" data-kyf-delete="'+esc(sess.id)+'">Delete</button></div></div>';
  }
 
- const heading=isHost?'🏆 Your tournament':'🏆 '+esc(hostName)+'’s tournament';
- return '<article class="kyf-card"><div class="kyf-card-head"><div><h3>'+heading+'</h3><div class="kyf-meta">'+(sess.groupCount*sess.groupSize)+' movies · '+sess.groupCount+' groups of '+sess.groupSize+' · '+invites.length+' friend'+(invites.length===1?'':'s')+' · '+perFriend+' movie'+(perFriend===1?'':'s')+' each</div></div><span class="kyf-status-text">'+esc(kyfStatusLabel(sess,isHost))+'</span></div>'+moviesGridHTML+detailHTML+actionsHTML+'</article>';
+ if(isHost){
+  const overallTitle=sess.overallChampionTitle||sess.championTitle||'';
+  const friendWord=invites.length+' friend'+(invites.length===1?'':'s');
+  const summarySub=sess.status==='completed'
+   ?(overallTitle?'Winner: '+overallTitle+' · '+friendWord:friendWord)
+   :sess.status==='open'
+    ?(pickedCount+' / '+invites.length+' ready · '+(sess.groupCount*sess.groupSize)+' movies')
+    :sess.status==='in_progress'
+     ?(friendWord+' · '+(sess.groupCount*sess.groupSize)+' movies')
+     :friendWord;
+  const openAttr=(sess.status==='open'||sess.status==='in_progress')?' open':'';
+  return '<details class="kyf-card kyf-fold"'+openAttr+'><summary><div class="kyf-fold-title"><h3>🏆 Your tournament</h3><div class="kyf-meta">'+esc(summarySub)+'</div></div><div class="kyf-fold-right"><span class="kyf-status-text">'+esc(kyfStatusLabel(sess,true))+'</span><span class="kyf-chevron" aria-hidden="true">▾</span></div></summary><div class="kyf-fold-body">'+detailHTML+actionsHTML+'</div></details>';
+ }
+
+ const heading='🏆 '+esc(hostName)+'’s tournament';
+ return '<article class="kyf-card"><div class="kyf-card-head"><div><h3>'+heading+'</h3><div class="kyf-meta">'+(sess.groupCount*sess.groupSize)+' movies · '+sess.groupCount+' groups of '+sess.groupSize+' · '+invites.length+' friend'+(invites.length===1?'':'s')+' · '+perFriend+' movie'+(perFriend===1?'':'s')+' each</div></div><span class="kyf-status-text">'+esc(kyfStatusLabel(sess,false))+'</span></div>'+moviesGridHTML+detailHTML+actionsHTML+'</article>';
 }
 function kyfSearchResultsHTML(){
  const clean=kyfSearchQuery.trim().replace(/^@+/,'').toLowerCase();
@@ -2776,7 +2808,7 @@ function renderKyfView(){
   const ownTitles=(sess.candidates||[]).map(c=>c.title);
   const hostExcludedIds=Array.isArray(sess.hostExcludedIds)?sess.hostExcludedIds:[];
   const hostSeenIds=Array.isArray(sess.hostSeenIds)?sess.hostSeenIds:[];
-  if(count>=2){
+  if(count>=3){
    openKyfMoviePicker({
     currentMovie,
     excludeIds:ownIds,
