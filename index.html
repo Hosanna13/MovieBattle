@@ -301,7 +301,7 @@ const tournamentEngine=(()=>{
   const selected=engine.shuffle([...a,...b,...engine.shuffle(all.filter(m=>!used.has(m.id)),rng).slice(0,Math.max(0,total-a.length-b.length))],rng);
   groupCount=Math.min(groupCount,Math.max(1,Math.floor(selected.length/15)));
   const groups=Array.from({length:groupCount},()=>[]);selected.forEach((m,i)=>groups[i%groupCount].push(m.id));
-  return {mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,format:groupCount,movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};
+  return {mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,format:groupCount,movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};
  }
  function roundName(n){return n===2?'Grand final':n===4?'Semifinals':n===8?'Quarterfinals':'Round of '+n;}
  function plan(s){
@@ -325,7 +325,15 @@ const tournamentEngine=(()=>{
   const winners=[];
   for(let g=0;g<eligible.length;g++){
    const group=eligible[g];
-   if(s.largeGroups){
+   // Completed groups keep their recorded champion; later rule changes never reopen them.
+   const advanced=log.filter(e=>e.phase==='reveal'&&e.g===g&&e.kind==='advance').at(-1);
+   if(advanced){const winner=advanced.choice;winners.push(winner);if(winner&&!skipped.has(winner)&&context.standings[g].includes(winner))context.standings[g]=[winner,...context.standings[g].filter(id=>id!==winner)];continue;}
+   if(s.largeGroups&&g>=(s.fairStartGroup??Infinity)){
+    // A cycle gives every eligible title exactly two distinct comparisons. Removing unseen titles preserves existing surviving edges.
+    const edges=[];for(let i=0;i<group.length&&group.length>1;i++){const a=group[i],b=group[(i+1)%group.length];if(!edges.some(e=>key(e.a,e.b)===key(a,b)))edges.push({a,b});}
+    const next=edges.filter(e=>!played.has(key(e.a,e.b))).sort((x,y)=>stats[x.a].played+stats[x.b].played-stats[y.a].played-stats[y.b].played)[0];
+    if(next)return {...context,winners,phase:'prelim',g,match:{phase:'prelim',g,...next}};
+   }else if(s.largeGroups){
     // Balanced short league: two valid matchups per eligible film, rather than a 190-match round robin.
     const target=id=>Math.min(stats[id].t>0?3:2,group.length-1),queue=[...group].sort((a,b)=>stats[a].played-stats[b].played);
     for(const a of queue){
@@ -342,11 +350,26 @@ const tournamentEngine=(()=>{
    let winner=standings[g][0]||null;
    if(winner&&!seen.has(winner))return {...context,winners,phase:'confirm',g,match:{phase:'confirm',g,a:winner,b:null}};
    if(winner){
-    const tied=standings[g].filter(id=>score(id)===score(winner));
-    for(const a of tied.slice(1)){
-     const b=winner,e=log.find(x=>x.phase==='playin'&&x.g===g&&x.kind==='pick'&&key(x.a,x.b)===key(a,b));
-     if(!e)return {...context,winners,phase:'playin',g,match:{phase:'playin',g,a,b}};
-     winner=e.choice;
+    const best=score(winner);
+    // A tie is not a loss. Unbeaten films and films within half a point of the leader
+    // (on two equal-scoring matches) all qualify for a head-to-head first-place playoff.
+    const contenders=standings[g].filter(id=>s.largeGroups?(score(id)>=best-.25-1e-8||(stats[id].played>0&&stats[id].l===0)):score(id)===best);
+    if(contenders.length>1){
+     let capacity=2;while(capacity<contenders.length)capacity*=2;
+     const byes=capacity-contenders.length;
+     let round=contenders.slice(0,byes).flatMap(id=>[id,null]).concat(contenders.slice(byes));
+     while(round.length>1){
+      const next=[];
+      for(let i=0;i<round.length;i+=2){
+       const a=round[i],b=round[i+1];
+       if(!a||!b){next.push(a||b);continue;}
+       const e=log.find(x=>x.phase==='playin'&&x.g===g&&x.kind==='pick'&&key(x.a,x.b)===key(a,b));
+       if(!e)return {...context,winners,phase:'playin',g,contenders:contenders.length,contenderIds:contenders,match:{phase:'playin',g,a,b}};
+       next.push(e.choice);
+      }
+      round=next;
+     }
+     winner=round[0];
     }
     // The tie-break winner is explicitly first, even when point totals are equal.
     context.standings[g]=[winner,...context.standings[g].filter(id=>id!==winner&&!skipped.has(id))].filter(id=>!skipped.has(id));
@@ -355,7 +378,7 @@ const tournamentEngine=(()=>{
    if(!log.some(e=>e.phase==='reveal'&&e.g===g&&e.kind==='advance'&&e.choice===winner))return {...context,winners,phase:'reveal',g,winner};
   }
   context.winners=winners.map(id=>skipped.has(id)?null:id);
-  const entrants=winners.filter(Boolean);
+  const entrants=winners.filter(id=>id&&!before.has(id));
   if(entrants.length<=1)return {...context,phase:'complete',champion:entrants.find(id=>!skipped.has(id))||null};
   let size=2;while(size<entrants.length)size*=2;
   const byes=size-entrants.length;let current=entrants.slice(0,byes).flatMap(id=>[id,null]).concat(entrants.slice(byes));
@@ -690,7 +713,7 @@ function openSetup(p=profile()){
  excludedFilms(p);
  let count=p.groupCount||3,size=p.groupSize||'balanced';
  if(![3,4,8,16].includes(count))count=3;
- dialogBody.innerHTML='<h2>New tournament</h2><p class="muted">Every group has 15–20 movies. One winner per group reaches the playoffs.</p><label for="group-count">Number of groups</label><select class="setup-select" id="group-count">'+[3,4,8,16].map(n=>'<option value="'+n+'" '+(n===count?'selected':'')+'>'+n+' groups · '+n+' finalists</option>').join('')+'</select><label for="group-size">Movies per group</label><select class="setup-select" id="group-size"></select><div class="setup-preview" id="setup-preview"></div><button class="primary wide" id="launch-tournament">Start tournament</button><p class="tour-note">Each eligible movie gets two points-based battles where possible. Tied films get an extra comparison; tied leaders play a decider. Unseen films are excluded.</p>';
+ dialogBody.innerHTML='<h2>New tournament</h2><p class="muted">Every group has 15–20 movies. One winner per group reaches the playoffs.</p><label for="group-count">Number of groups</label><select class="setup-select" id="group-count">'+[3,4,8,16].map(n=>'<option value="'+n+'" '+(n===count?'selected':'')+'>'+n+' groups · '+n+' finalists</option>').join('')+'</select><label for="group-size">Movies per group</label><select class="setup-select" id="group-size"></select><div class="setup-preview" id="setup-preview"></div><button class="primary wide" id="launch-tournament">Start tournament</button><p class="tour-note">Every eligible movie gets two scoring battles when possible. Unbeaten films and close finishers compete for first place. Unseen films are excluded.</p>';
  if(!dialog.open)dialog.showModal();
  const num=dialogBody.querySelector('#group-count'),sizeSelect=dialogBody.querySelector('#group-size'),preview=dialogBody.querySelector('#setup-preview');
  function refresh(reset=false){
@@ -752,7 +775,7 @@ function tournamentWelcome(){
 function groupLabel(g){return 'Group '+String.fromCharCode(65+g);}
 function tourProgress(s,p){
  const total=s.groups.length,done=p.phase==='prelim'||p.phase==='playin'||p.phase==='confirm'?p.g:p.phase==='reveal'?p.g+1:total;
- const label=p.phase==='knockout'?p.label:p.phase==='playin'?'First-place tie-break':p.phase==='confirm'?'Check eligibility':p.phase==='reveal'?groupLabel(p.g)+' complete':groupLabel(p.g);
+ const label=p.phase==='knockout'?p.label:p.phase==='playin'?'Group playoff · '+(p.contenders||2)+' contenders':p.phase==='confirm'?'Check eligibility':p.phase==='reveal'?groupLabel(p.g)+' complete':groupLabel(p.g);
  const appeared=new Set(s.log.filter(e=>e.g===p.g&&['prelim','playin','confirm'].includes(e.phase)).flatMap(e=>[e.a,e.b].filter(Boolean)));const groupSize=s.groups[p.g]?.length||0;
  const progress=p.phase==='knockout'?100:Math.round((done+(p.phase==='prelim'||p.phase==='playin'||p.phase==='confirm'?appeared.size/Math.max(1,groupSize):0))/Math.max(1,total)*100);
  return '<div class="minimal-progress"><div class="progress-track"><span style="width:'+progress+'%"></span></div><div class="progress-details"><span>'+esc(label)+'</span><span>'+ (p.phase==='knockout'?'Playoffs':(groupSize?appeared.size+' / '+groupSize+' films appeared · ':'')+(Math.min(p.g+1,total)+' of '+total+' groups'))+'</span></div></div>';
@@ -767,7 +790,7 @@ function commitChoice(kind,id){
  if(!T.record(s,kind,id))return;
  for(const excludedId of T.unseenIds(s.log.at(-1)))markUnseen(p,excludedId);
  save();
- if(kind==='tie')notice='Tie recorded — both movies earn ½ point and remain eligible.';else notice='';
+ if(kind==='tie')notice='Tie recorded — both earn ½ point and remain eligible for the group playoff.';else notice='';
  if(kind!=='pick'||!prefs.animations||window.matchMedia('(prefers-reduced-motion: reduce)').matches){render();return;}
  selectionLocked=true;
  for(const card of app.querySelectorAll('.contender')){
@@ -813,7 +836,7 @@ function tournamentResults(){
  let content='';
  if(resultTab==='champion')content=winner?'<section class="result-champion"><div class="eyebrow">YOUR CHAMPION</div><div class="champion-poster">'+art(winner)+'</div><h1>'+esc(winner.title)+'</h1>'+credit(winner)+'<p class="muted">Favorite of this '+Object.keys(s.movies).length+'-film tournament.</p></section>'+ (finalists.length?'<div class="podium finalist-podium">'+finalists.map((id,i)=>'<div class="podium-card"><div class="podium-rank">'+(i===0&&p.runnerUp?'Runner-up':'Semifinalist')+'</div>'+art(s.movies[id])+'<h3>'+esc(s.movies[id].title)+'</h3>'+credit(s.movies[id])+'</div>').join('')+'</div>':''):'<section class="start-screen"><h1>No champion</h1><p>No eligible films remained.</p></section>';
  if(resultTab==='bracket')content='<h2 class="result-heading">Playoff results</h2>'+(p.bracket.length?tourBracket(s,p):'<p class="muted">No playoff matches were needed.</p>');
- if(resultTab==='rankings')content='<h2 class="result-heading">Preliminary group results</h2><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div><p class="tour-note">Group winners are determined by points per completed comparison; tied leaders face a forced-choice battle. Unseen films are omitted.</p>';
+ if(resultTab==='rankings')content='<h2 class="result-heading">Preliminary group results</h2><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div><p class="tour-note">Scoring comparisons are balanced. Unbeaten films and films within half a point of the lead qualify for a forced-choice group playoff. The group winner is shown first; unseen films are omitted.</p>';
  set('<section class="results-minimal"><div class="results-header"><span class="eyebrow">'+esc(profile().name)+'’S TOURNAMENT</span><span class="muted">'+s.votes+' decisions</span></div>'+tabs+content+'<div class="controls">'+button('new-tour','New tournament','primary')+button('export-tour','Export results','ghost')+button('undo','Undo last decision','ghost')+button('history','History','ghost')+'</div></section>');
  for(const btn of app.querySelectorAll('[data-result-tab]'))btn.onclick=()=>{resultTab=btn.dataset.resultTab;tournamentResults();};
  bind('new-tour',()=>openSetup(profile()));bind('export-tour',()=>downloadJSON('moviebattle-tournament.json',{player:profile().name,...s,results:p}));bind('undo',tournamentUndo);bind('history',tournamentArchive);
@@ -878,7 +901,7 @@ function results(){
  document.getElementById('extend').disabled=loading;bind('resume',()=>updateScreen('battle'));bind('extend',extend);bind('export',()=>exportRanking(s));bind('another',profileDialog);bind('undo-results',()=>{if(E.undo(s)){save();updateScreen('battle');}});bind('add-film',addDialog);bind('new-run',()=>profileDialog());bind('more',()=>{rankLimit+=60;results();});
  document.querySelector('#rank-search').oninput=e=>{rankFilter=e.target.value;rankLimit=60;const pos=e.target.selectionStart;results();const input=document.querySelector('#rank-search');input.focus();input.setSelectionRange(pos,pos);};for(const id of s.order.slice(0,4))loadCover(s.movies[id]);
 }
-function render(){const p=profile();if(!p){home();return;}excludedFilms(p);if(p.game?.version===2&&p.game.mode==='tournament'){if(ready&&!p.game.dedupeVersion){T.repairUnplayed(p.game,base,api,Object.values(excludedFilms(p)));save();}if(!p.game.largeGroups&&!p.keepSmallGroups){set('<section class="start-screen"><h1>New group format<span class="accent">.</span></h1><p>Groups now contain 15–20 movies. Your previous tournament will be saved in history.</p><button class="primary" id="upgrade-groups">Choose new format</button><button class="ghost" id="keep-groups">Continue previous tournament</button></section>');bind('upgrade-groups',()=>openSetup(p));bind('keep-groups',()=>{p.keepSmallGroups=true;save();render();});return;}if(p.screen==='results')tournamentResults();else tournamentBattle();return;}tournamentWelcome();}
+function render(){const p=profile();if(!p){home();return;}excludedFilms(p);if(p.game?.version===2&&p.game.mode==='tournament'){if(ready&&!p.game.dedupeVersion){T.repairUnplayed(p.game,base,api,Object.values(excludedFilms(p)));save();}if(p.game.largeGroups&&p.game.fairStartGroup===undefined){p.game.fairStartGroup=1+Math.max(-1,...p.game.log.filter(e=>Number.isInteger(e.g)).map(e=>e.g));save();}if(!p.game.largeGroups&&!p.keepSmallGroups){set('<section class="start-screen"><h1>New group format<span class="accent">.</span></h1><p>Groups now contain 15–20 movies. Your previous tournament will be saved in history.</p><button class="primary" id="upgrade-groups">Choose new format</button><button class="ghost" id="keep-groups">Continue previous tournament</button></section>');bind('upgrade-groups',()=>openSetup(p));bind('keep-groups',()=>{p.keepSmallGroups=true;save();render();});return;}if(p.screen==='results')tournamentResults();else tournamentBattle();return;}tournamentWelcome();}
 document.getElementById('settings').onclick=settingsDialog;document.getElementById('close-dialog').onclick=()=>dialog.close();
 document.querySelector('#logo').onclick=e=>{e.preventDefault();home();window.scrollTo({top:0,behavior:'instant'});};
 document.addEventListener('keydown',e=>{if(dialog.open||selectionLocked||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;if(e.key==='1')app.querySelectorAll('[data-pick]')[0]?.click();if(e.key==='2')app.querySelectorAll('[data-pick]')[1]?.click();if(e.key.toLowerCase()==='u')document.getElementById('undo')?.click();if(e.key.toLowerCase()==='t')document.getElementById('tie')?.click();});
