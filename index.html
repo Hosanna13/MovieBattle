@@ -874,13 +874,16 @@ function allStarScreen(){
  const pool=allStarPool(p);
  const a=p.allStars;
  if(!a||a.champion){
-  set('<section class="start-screen"><div class="eyebrow">ALL-STARS</div><h1>'+ (a?.champion?'Ultimate Champion: '+esc(a.champion.title):'Champions collide.')+'</h1><p>'+pool.length+' unique champions · 8 required</p>'+button('start-stars','Start All-Stars season','primary')+button('exit-stars','Home','ghost')+'<div class="archive-row"><strong>Previous All-Stars winners</strong><span>'+esc((p.allStarHistory||[]).map(e=>e.title).join(' · ')||'None yet')+'</span></div></section>');
-  document.getElementById('start-stars').disabled=pool.length<8;
-  bind('start-stars',()=>{const draw=pool.slice();for(let i=draw.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[draw[i],draw[j]]=[draw[j],draw[i]];}p.allStars={round:draw.slice(0,8),next:[],index:0,log:[]};save();allStarScreen();});
+  set('<section class="start-screen"><div class="eyebrow">ALL-STARS</div><h1>'+ (a?.champion?'Ultimate Champion: '+esc(a.champion.title):'Champions collide.')+'</h1><p>'+pool.length+' unique champions · 8 required</p>'+ (pool.length>=8?'<label>Season size <select id="star-count">'+Array.from({length:pool.length-7},(_,i)=>'<option value="'+(i+8)+'">'+(i+8)+(i+8===pool.length?' (All)':'')+'</option>').join('')+'</select></label><label><input type="checkbox" id="star-manual"> Choose champions manually</label><div id="star-picks" hidden>'+pool.map((m,i)=>'<label class="check-setting"><span>'+esc(m.title)+' '+esc(m.year||'')+'</span><input type="checkbox" data-star-pick="'+i+'"></label>').join('')+'</div><p id="star-status" aria-live="polite"></p>':'')+button('start-stars','Start All-Stars season','primary')+button('exit-stars','Home','ghost')+'<div class="archive-row"><strong>Previous All-Stars winners</strong><span>'+esc((p.allStarHistory||[]).map(e=>e.title).join(' · ')||'None yet')+'</span></div></section>');
+  const startBtn=document.getElementById('start-stars'),count=document.getElementById('star-count'),manual=document.getElementById('star-manual');
+  const selected=()=>[...app.querySelectorAll('[data-star-pick]:checked')].map(b=>pool[Number(b.dataset.starPick)]);
+  const refresh=()=>{if(!count){startBtn.disabled=true;return;}document.getElementById('star-picks').hidden=!manual.checked;startBtn.disabled=manual.checked&&selected().length!==Number(count.value);document.getElementById('star-status').textContent=manual.checked?selected().length+' / '+count.value+' selected':(Number(count.value)-1)+' matches';};
+  if(count){count.onchange=refresh;manual.onchange=refresh;app.querySelectorAll('[data-star-pick]').forEach(b=>b.onchange=refresh);}refresh();
+  bind('start-stars',()=>{if(startBtn.disabled||!count)return;const n=Number(count.value),draw=manual.checked?selected():pool.slice();for(let i=draw.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[draw[i],draw[j]]=[draw[j],draw[i]];}const entrants=draw.slice(0,n),byes=2**Math.ceil(Math.log2(n))-n;p.allStars={round:entrants.slice(byes),next:entrants.slice(0,byes),index:0,log:[],size:n};save();allStarScreen();});
   bind('exit-stars',home);return;
  }
  const l=a.round[a.index],r=a.round[a.index+1];
- const label=a.round.length===8?'Quarterfinal':a.round.length===4?'Semifinal':'Grand final';
+ const field=a.round.length+a.next.length-Math.floor(a.index/2); const label=a.round.length===2&&a.next.length===0?'Grand final':a.round.length===4&&field<=4?'Semifinal':a.round.length===8&&field<=8?'Quarterfinal':'Elimination round';
  set('<section class="minimal-game"><div class="eyebrow">ALL-STARS · '+label+'</div><h1>Which champion wins?</h1><div class="battle-grid">'+[l,r].map((m,i)=>'<section class="contender '+(i?'right':'left')+'"><button class="choice" data-star="'+i+'">'+art(m)+'<div class="choice-label"><h2>'+esc(m.title)+'</h2></div></button></section>').join('')+'<div class="versus">VS</div></div><div class="controls">'+button('pause-stars','Save & exit','ghost')+'</div></section>');
  app.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
   if(p.allStars!==a||!app.contains(b))return;
