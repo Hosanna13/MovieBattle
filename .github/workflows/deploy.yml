@@ -1,4 +1,4 @@
-name: Deploy MovieBattle with TMDB
+name: Deploy MovieBattle
 on:
   push:
     branches: [main]
@@ -24,10 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Prepare and refresh catalog
+      - name: Refresh public Wikidata catalog
         run: node scripts/refresh-catalog.mjs
-        env:
-          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
