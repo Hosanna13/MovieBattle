@@ -36,7 +36,7 @@ export function accounts(client) {
       const name = await check(client.rpc('my_moviebattle_name'), 'Could not load your username.')
       if (!name) throw new Error('This account has no username.')
       const row = await playerStore(session).load()
-      const profile = {...(row?.state ?? {game:null,screen:'battle',unseen:{}}),
+      const { _writeId, ...profile } = {...(row?.state ?? {game:null,screen:'battle',unseen:{}}),
         kind:'account',userId:session.user.id,name}
       return cloudProfile(auth,profile,row?.revision ?? null)
     } catch {
@@ -67,31 +67,77 @@ export function accounts(client) {
   }
 }
 
-// Serialize writes so a slow request cannot replace a more recent game.
-export function cloudProfile(auth,profile,revision) {
-  let saved = JSON.stringify(profile), pending, running, conflict = false
-  async function flush() {
-    while (pending !== saved) {
-      const snapshot = pending
-      const {data,error} = await auth.getSession()
-      if (error || data.session?.user.id !== profile.userId) throw new Error('Session expired')
-      const row = await playerStore(data.session).save(JSON.parse(snapshot), revision)
+// A write ID distinguishes a lost acknowledgement from a competing device.
+// Never apply a background read while the player is making a choice.
+export function cloudProfile(auth, profile, revision) {
+  let saved = JSON.stringify(profile), pending = saved, running, checking
+  let remote = null, uncertain = null
+  const identity = {kind:'account', userId:profile.userId, name:profile.name}
+  async function store() {
+    const {data,error} = await auth.getSession()
+    if (error || data.session?.user.id !== identity.userId) throw new Error('Session expired')
+    return playerStore(data.session)
+  }
+  function inspect(row) {
+    if (!row || row.revision <= (revision ?? -1)) return
+    if (uncertain && row.state._writeId === uncertain.id) {
+      saved = uncertain.snapshot
       revision = row.revision
-      saved = snapshot
+      uncertain = null
+    } else if (!remote || row.revision > remote.revision) {
+      remote = row
+    }
+  }
+  async function flush() {
+    const db = await store()
+    if (uncertain) {
+      inspect(await db.load(revision))
+      if (!remote && uncertain) uncertain = null
+    }
+    while (pending !== saved) {
+      if (remote) throw new SaveConflict()
+      const snapshot = pending
+      const id = crypto.randomUUID()
+      uncertain = {snapshot,id}
+      try {
+        const result = await db.save({...JSON.parse(snapshot), _writeId:id}, revision)
+        revision = result.revision
+        saved = snapshot
+        uncertain = null
+      } catch (error) {
+        if (!(error instanceof SaveConflict)) throw error
+        inspect(await db.load(revision))
+        if (remote || uncertain) throw error
+      }
     }
   }
   return {
     profile,
-    get dirty() { return saved !== JSON.stringify(profile) },
-    get conflict() { return conflict },
+    get dirty() { return !!running || !!uncertain || saved !== JSON.stringify(profile) },
+    get conflict() { return !!remote && this.dirty },
+    get newer() { return remote?.updated_at || (remote ? 'pending' : null) },
     save() {
-      if (conflict) return Promise.reject(new SaveConflict())
       pending = JSON.stringify(profile)
-      if (!running && pending === saved) return Promise.resolve()
-      return running ??= flush().catch(error => {
-        if (error instanceof SaveConflict) conflict = true
-        throw error
-      }).finally(() => { running = null })
+      if (running) return running
+      if (pending === saved && !uncertain) return Promise.resolve()
+      if (remote) return Promise.reject(new SaveConflict())
+      return running = flush().finally(() => { running = null })
+    },
+    check() {
+      if (running) return running
+      if (checking) return checking
+      const start = revision
+      checking = (async () => {
+        const row = await (await store()).load(start)
+        if (revision === start && !running) inspect(row)
+      })().finally(() => { checking = null })
+      return checking
+    },
+    // Create a fresh owner, so callbacks for the old game cannot alter this one.
+    accept(discard = false) {
+      if (!remote || running || (this.dirty && !discard)) throw new SaveConflict()
+      const { _writeId, ...state } = remote.state
+      return cloudProfile(auth, {...state,...identity}, remote.revision)
     }
   }
 }
