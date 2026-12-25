@@ -1,7 +1,7 @@
 import { projectUrl, publishableKey, playerStore, SaveConflict } from './player-store.mjs'
-export async function createAccounts() {
+export async function createAccounts(persistSession=true) {
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.121.0?bundle');
- return accounts(createClient(projectUrl,publishableKey,{auth:{persistSession:false,detectSessionInUrl:false,autoRefreshToken:true}}));
+ return accounts(createClient(projectUrl,publishableKey,{auth:{persistSession,storageKey:persistSession?'mb-auth-v29':'mb-recovery',detectSessionInUrl:false,autoRefreshToken:true}}));
 }
 export function accounts(client){
  const auth=client.auth;
@@ -11,9 +11,16 @@ export function accounts(client){
  const id=identifier.trim().toLowerCase(),invalid='Check your username or email and password.';let session;
  if(id.includes('@'))session=(await check(auth.signInWithPassword({email:id,password}),invalid)).session;
  else {if(!/^[a-z0-9_]{3,24}$/.test(id))throw new Error(invalid);const tokens=await check(client.functions.invoke('moviebattle-login',{body:{username:id,password}}),invalid);session=(await check(auth.setSession(tokens),invalid)).session;}
- try{const name=await check(client.rpc('my_moviebattle_name'),'Could not load your username.');if(!name)throw new Error('Missing username');const row=await playerStore(session).load();const {_writeId,...profile}={...(row?.state??{game:null,screen:'battle',unseen:{}}),kind:'account',userId:session.user.id,name};return cloudProfile(auth,profile,row?.revision??null);}catch{await logout();throw new Error('Could not open your cloud save. Please sign in again.');}
+ return openProfile(session);
  }
- return {login,logout,async register(username,email,password){const name=username.trim().toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(name))throw new Error('Use 3–24 letters, numbers or underscores.');await check(auth.signUp({email:email.trim(),password,options:{data:{username:name}}}),'Could not register. Try another username or email.');},
+ async function restore(){
+  const {session}=await check(auth.getSession(),'Could not restore session.');
+  return session?openProfile(session):null;
+ }
+ async function openProfile(session){
+ try{const name=await check(client.rpc('my_moviebattle_name'),'Could not load your username.');if(!name)throw new Error('Missing username');const row=await playerStore(session).load();const {_writeId,...profile}={...(row?.state??{game:null,screen:'battle',unseen:{}}),kind:'account',userId:session.user.id,name};return cloudProfile(auth,profile,row?.revision??null);}catch{throw new Error('Could not open your cloud save. Please sign in again.');}
+ }
+ return {login,logout,restore,async register(username,email,password){const name=username.trim().toLowerCase();if(!/^[a-z0-9_]{3,24}$/.test(name))throw new Error('Use 3–24 letters, numbers or underscores.');const data=await check(auth.signUp({email:email.trim(),password,options:{data:{username:name}}}),'Could not register. Try another username or email.');return data.session?openProfile(data.session):null;},
  async changePassword(current,password){const {session}=await check(auth.getSession(),'Sign in again.');if(!session?.user?.email)throw new Error('Sign in again.');const verified=await check(auth.signInWithPassword({email:session.user.email,password:current}),'Current password is incorrect.');if(verified.session?.user.id!==session.user.id)throw new Error('Account mismatch.');await check(auth.updateUser({password}),'Could not change password. Choose a different password.');},
  async requestCode(email){await check(auth.resetPasswordForEmail(email.trim()),'Could not send a code. Check email delivery or try later.');},async verify(email,token){await check(auth.verifyOtp({email:email.trim(),token:token.trim(),type:'recovery'}),'Invalid or expired code. Try again or request a new code.');},async reset(password){await check(auth.updateUser({password}),'Choose a different password or request a new code.');await logout();}};
 }
