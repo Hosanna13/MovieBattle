@@ -853,6 +853,26 @@ function downloadJSON(name,data){
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function historyEntries(p){return [...new Set([...(p.archive||[]),...(p.pastTournaments||[]),p.legacyGame,p.currentTournament,p.game?.version!==2?p.game:null].filter(s=>s))];}
+function championHistory(p){
+ const games=[...new Set([...historyEntries(p),p.game].filter(Boolean))];
+ return games.flatMap(s=>{
+  if(s.mode!=='tournament')return [];
+  try{
+   const plan=s.version===2?T.plan(s):legacyTournamentEngine.plan(s);
+   if(plan.phase!=='complete'||!plan.champion||!s.movies[plan.champion])return [];
+   return [{movie:s.movies[plan.champion],votes:s.votes||0}];
+  }catch{return [];}
+ });
+}
+function hallOfFame(){
+ const p=profile();if(!p)return;
+ const entries=championHistory(p),unique=new Map();
+ for(const e of entries){const key=T.titleKey(e.movie);const prior=unique.get(key);if(prior)prior.wins++;else unique.set(key,{...e,wins:1});}
+ const leaders=[...unique.values()].sort((a,b)=>b.wins-a.wins||a.movie.title.localeCompare(b.movie.title));
+ dialogBody.innerHTML='<h2>Hall of Fame</h2><p>'+entries.length+' completed tournaments · '+leaders.length+' unique champions</p><p class="muted">All-Stars qualification: '+Math.min(8,leaders.length)+' / 8 unique champions.</p>'+(!leaders.length?'<p>Finish a tournament to crown your first champion.</p>':leaders.map(e=>'<div class="archive-row"><div><strong>'+esc(e.movie.title)+'</strong><small>'+esc(e.movie.year||'')+'</small></div><strong>'+e.wins+' title'+(e.wins===1?'':'s')+'</strong></div>').join(''))+'<button id="champion-history" class="ghost wide">Tournament history</button>';
+ if(!dialog.open)dialog.showModal();
+ dialogBody.querySelector('#champion-history').onclick=tournamentArchive;
+}
 function tournamentArchive(){
  const p=profile();if(!p){profileDialog();return;}
  const list=historyEntries(p);
@@ -1103,7 +1123,7 @@ if(resultTab==='champion')content=winner?'<section class="result-champion"><div 
   const owner=profile();if(game()!==s)return;
   const copy=replayMissing(s);archiveGame(owner);owner.game=copy;owner.screen='battle';resultTab='champion';save();render();
  });
- bind('new-tour',()=>openSetup(profile()));bind('export-tour',()=>downloadJSON('moviebattle-tournament.json',{player:profile().name,...s,results:p}));bind('undo',tournamentUndo);bind('history',tournamentArchive);
+ bind('new-tour',()=>openSetup(profile()));bind('export-tour',()=>downloadJSON('moviebattle-tournament.json',{player:profile().name,...s,results:p}));bind('undo',tournamentUndo);bind('history',tournamentArchive);const fame=document.createElement('button');fame.className='ghost';fame.textContent='Hall of Fame';fame.onclick=hallOfFame;app.querySelector('.controls').append(fame);
  
 }
 function profileDialog(){
@@ -1119,7 +1139,7 @@ function startNew(name){active=crypto.randomUUID();profiles[active]={name,game:n
 function home(){
  currentAssetGate=null;const p=profile(),resumable=p?.game?.version===2;
  set('<section class="start-screen"><div class="logo-mark start-mark">MB</div><div class="eyebrow">MOVIEBATTLE</div><h1>Group battles.<br>One favorite<span class="accent">.</span></h1><p>Pick your group winners. Crown your champion.</p><div class="inline">'+button('start',resumable?'Resume tournament':p?'New tournament':'Get started','primary large')+(p?button('switch','Switch player','ghost'):button('switch','Profiles','ghost'))+'</div></section>');
- document.getElementById('start').disabled=!ready;bind('start',()=>resumable?render():p?openSetup(p):profileDialog());bind('switch',profileDialog);
+ document.getElementById('start').disabled=!ready;bind('start',()=>resumable?render():p?openSetup(p):profileDialog());bind('switch',profileDialog);if(p){const b=document.createElement('button');b.className='ghost';b.textContent='Hall of Fame';b.onclick=hallOfFame;app.querySelector('.inline').append(b);}
 }
 function statHTML(s,id){const st=s.stats[id],games=st.w+st.l,rate=games?Math.round(st.w/games*100):null,index=s.order.indexOf(id);return `<div class="performance"><div class="stat"><b>${st.w}</b><span>WINS</span></div><div class="stat"><b>${st.l}</b><span>LOSSES</span></div><div class="stat"><b>${rate===null?'—':rate+'%'}</b><span>WIN RATE</span></div><div class="stat"><b>${index>=0?'#'+(index+1):'—'}</b><span>RANK</span></div></div><div class="meter" aria-label="Win rate"><span style="width:${rate||0}%"></span></div>`;}
 function contender(s,m,side){return `<section class="contender ${side}"><button class="choice" data-pick="${esc(m.id)}" aria-label="Choose ${esc(m.title)}">${art(m)}<div class="choice-label"><div><h2>${esc(m.title)}</h2><span><span class="movie-year" data-year="${esc(m.id)}">${esc(m.year||media[m.id]?.value?.year||'Year unknown')}</span> · ${esc(m.source)}</span></div><div class="choice-arrow">${side==='left'?'1':'2'} <span>↗</span></div></div></button><div class="card-bottom">${credit(m)}<button class="unseen" data-unseen="${esc(m.id)}">Haven't seen</button></div></section>`;}
