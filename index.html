@@ -864,6 +864,33 @@ function championHistory(p){
   }catch{return [];}
  });
 }
+function allStarPool(p){
+ const unique=new Map();
+ for(const e of championHistory(p)){const k=T.titleKey(e.movie);if(!unique.has(k))unique.set(k,e.movie);}
+ return [...unique.values()];
+}
+function allStarScreen(){
+ const p=profile();if(!p)return;
+ const pool=allStarPool(p);
+ const a=p.allStars;
+ if(!a||a.champion){
+  set('<section class="start-screen"><div class="eyebrow">ALL-STARS</div><h1>'+ (a?.champion?'Ultimate Champion: '+esc(a.champion.title):'Champions collide.')+'</h1><p>'+pool.length+' unique champions · 8 required</p>'+button('start-stars','Start All-Stars season','primary')+button('exit-stars','Home','ghost')+'<div class="archive-row"><strong>Previous All-Stars winners</strong><span>'+esc((p.allStarHistory||[]).map(e=>e.title).join(' · ')||'None yet')+'</span></div></section>');
+  document.getElementById('start-stars').disabled=pool.length<8;
+  bind('start-stars',()=>{const draw=pool.slice();for(let i=draw.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[draw[i],draw[j]]=[draw[j],draw[i]];}p.allStars={round:draw.slice(0,8),next:[],index:0,log:[]};save();allStarScreen();});
+  bind('exit-stars',home);return;
+ }
+ const l=a.round[a.index],r=a.round[a.index+1];
+ const label=a.round.length===8?'Quarterfinal':a.round.length===4?'Semifinal':'Grand final';
+ set('<section class="minimal-game"><div class="eyebrow">ALL-STARS · '+label+'</div><h1>Which champion wins?</h1><div class="battle-grid">'+[l,r].map((m,i)=>'<section class="contender '+(i?'right':'left')+'"><button class="choice" data-star="'+i+'">'+art(m)+'<div class="choice-label"><h2>'+esc(m.title)+'</h2></div></button></section>').join('')+'<div class="versus">VS</div></div><div class="controls">'+button('pause-stars','Save & exit','ghost')+'</div></section>');
+ app.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{
+  if(p.allStars!==a||!app.contains(b))return;
+  const winner=Number(b.dataset.star)?r:l;
+  a.log.push({left:l.id,right:r.id,winner:winner.id});a.next.push(winner);a.index+=2;
+  if(a.index>=a.round.length){if(a.next.length===1){a.champion=a.next[0];(p.allStarHistory??=[]).push(a.champion);}else{a.round=a.next;a.next=[];a.index=0;}}
+  save();allStarScreen();
+ });
+ bind('pause-stars',()=>{save();home();});loadCover(l);loadCover(r);
+}
 function hallOfFame(){
  const p=profile();if(!p)return;
  const entries=championHistory(p),unique=new Map();
@@ -871,7 +898,7 @@ function hallOfFame(){
  const leaders=[...unique.values()].sort((a,b)=>b.wins-a.wins||a.movie.title.localeCompare(b.movie.title));
  dialogBody.innerHTML='<h2>Hall of Fame</h2><p>'+entries.length+' completed tournaments · '+leaders.length+' unique champions</p><p class="muted">All-Stars qualification: '+Math.min(8,leaders.length)+' / 8 unique champions.</p>'+(!leaders.length?'<p>Finish a tournament to crown your first champion.</p>':leaders.map(e=>'<div class="archive-row"><div><strong>'+esc(e.movie.title)+'</strong><small>'+esc(e.movie.year||'')+'</small></div><strong>'+e.wins+' title'+(e.wins===1?'':'s')+'</strong></div>').join(''))+'<button id="champion-history" class="ghost wide">Tournament history</button>';
  if(!dialog.open)dialog.showModal();
- dialogBody.querySelector('#champion-history').onclick=tournamentArchive;
+ dialogBody.querySelector('#champion-history').onclick=tournamentArchive;const stars=document.createElement('button');stars.className='primary wide';stars.textContent=p.allStars&&!p.allStars.champion?'Resume All-Stars':'All-Stars';stars.disabled=leaders.length<8&&!p.allStars;stars.onclick=()=>{dialog.close();allStarScreen();};dialogBody.append(stars);
 }
 function tournamentArchive(){
  const p=profile();if(!p){profileDialog();return;}
