@@ -352,7 +352,7 @@ const tournamentEngine=(()=>{
   const selected=engine.shuffle([...a,...b,...engine.shuffle(all.filter(m=>!used.has(m.id)),rng).slice(0,Math.max(0,total-a.length-b.length))],rng);
   groupCount=Math.min(groupCount,Math.max(1,Math.floor(selected.length/15)));
   const groups=Array.from({length:groupCount},()=>[]);selected.forEach((m,i)=>groups[i%groupCount].push(m.id));
-  const state={mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,groupAppearances:{},format:groupCount,movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};seedRoster(state);return state;
+  const state={mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,groupAppearances:{},format:groupCount,knockoutGroupOrder:engine.shuffle(groups.map((_,i)=>i),rng),movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};seedRoster(state);return state;
  }
  function roundName(n){return n===2?'Grand final':n===4?'Semifinals':n===8?'Quarterfinals':'Round of '+n;}
  function plan(s){
@@ -431,7 +431,8 @@ const tournamentEngine=(()=>{
   }
   const usedWinners=new Set(),uniqueWinners=winners.map(id=>{const keys=identityKeys(s.movies[id]);if(!id||keys.some(k=>usedWinners.has(k)))return null;keys.forEach(k=>usedWinners.add(k));return id;});
   context.winners=uniqueWinners.map(id=>skipped.has(id)?null:id);
-  const entrants=uniqueWinners.filter(id=>id&&!before.has(id));
+  const orderedWinners=Array.isArray(s.knockoutGroupOrder)&&s.knockoutGroupOrder.length===uniqueWinners.length? s.knockoutGroupOrder.map(i=>uniqueWinners[i]):uniqueWinners;
+  const entrants=orderedWinners.filter(id=>id&&!before.has(id));
   if(entrants.length<=1)return {...context,phase:'complete',champion:entrants.find(id=>!skipped.has(id))||null};
   let size=2;while(size<entrants.length)size*=2;
   const byes=size-entrants.length;let current=entrants.slice(0,byes).flatMap(id=>[id,null]).concat(entrants.slice(byes));
