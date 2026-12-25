@@ -614,7 +614,7 @@ async function init(){
   }
 ]
 ),read('./api-movies.json')]);base=mergeMovies(original,starter);api=mergeMovies(remote,api);updateCatalog();
- if(remote.length)document.querySelector('#source-note').innerHTML='Movie data from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> and Wikidata. This product uses the TMDB API but is not endorsed or certified by TMDB.';
+ if(remote.length||original.some(m=>m.poster))document.querySelector('#source-note').innerHTML='<a href="https://www.themoviedb.org/" target="_blank" rel="noopener"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" style="width:82px;vertical-align:middle;margin-right:8px"></a> This product uses the TMDB API but is not endorsed or certified by TMDB. Supplemental search: Wikidata.';
  render();
 }
 init();
