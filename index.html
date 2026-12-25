@@ -98,7 +98,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 .format-options{display:grid;gap:9px;margin-bottom:14px}.format-option{display:flex;flex-direction:column;text-align:left;gap:5px;padding:13px}.format-option span,.format-option small{color:var(--muted);font-size:12px;font-weight:500}.format-option small{font-size:10px}
 .profile-option,.profile-row,.delete-profile{color:var(--panel-ink);background:var(--panel);border-color:var(--line)}
 @media(max-width:600px){.top{height:58px}.head-right{gap:7px}.logo{font-size:18px}.player-name{font-size:11px}main{padding:16px 10px 30px}.minimal-heading{margin:16px 0}.minimal-heading h1{font-size:22px}.battle-grid{gap:9px}.choice .art{max-height:none;aspect-ratio:2/3}.choice-label{padding:9px;min-height:65px}.choice-label h2{font-size:16px}.choice-label span{font-size:10px}.pick-key{display:none}.versus{width:27px;height:27px;font-size:10px}.card-bottom{padding:5px;min-height:32px;gap:3px}.credit{font-size:7px;max-width:50%}.unseen{font-size:10px;padding:4px}.controls{margin-top:14px;gap:4px}.controls button.ghost{font-size:12px}.skin-grid{grid-template-columns:repeat(2,1fr)}.tour-summary{grid-template-columns:1fr}.result-tabs button{font-size:11px}.results-header{font-size:11px}.keyhint{display:none}}
-.setup-select{display:block;width:100%;padding:12px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--line);border-radius:9px;font:inherit}.setup-preview{padding:14px 0;font-size:13px;line-height:1.55;color:var(--muted)}.setup-preview strong{color:var(--panel-ink)}.setup-preview small{display:block;color:var(--muted)}#skip-both{border:1px solid var(--line);white-space:nowrap}.tie-feedback{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}</style>
+.setup-select{display:block;width:100%;padding:12px;background:var(--panel);color:var(--panel-ink);border:1px solid var(--line);border-radius:9px;font:inherit}.setup-preview{padding:14px 0;font-size:13px;line-height:1.55;color:var(--muted)}.setup-preview strong{color:var(--panel-ink)}.setup-preview small{display:block;color:var(--muted)}#skip-both{border:1px solid var(--line);white-space:nowrap}.tie-feedback{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 0}.asset-check{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;text-align:center;max-width:600px;margin:auto;padding:30px 10px}.asset-check p{color:var(--muted);line-height:1.5}.asset-spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:asset-spin .9s linear infinite}@keyframes asset-spin{to{transform:rotate(360deg)}}.minimal-game .title-art,.winner-reveal .title-art{visibility:hidden}.podium-card:has(>h3):not(:has(.art)){padding:24px;min-height:96px}.podium-card:has(>h3):not(:has(.art)) .podium-rank{position:static;display:inline-block;margin-bottom:10px}</style>
 </head>
 <body>
 <header class="top"><a class="logo" id="logo" href="#home"><span class="logo-mark">MB</span> MovieBattle<span class="accent">.</span></a><div class="head-right"><span id="header-progress"></span><span class="player-name" id="player-label">Guest</span><button id="settings" class="ghost settings-icon" aria-label="Settings" title="Settings">⚙</button></div></header>
@@ -259,6 +259,7 @@ const legacyTournamentEngine=(()=>{
 const tournamentEngine=(()=>{
  const groupSizes=[3,4,8,16],key=(a,b)=>[a,b].sort().join('|');
  const unseenIds=e=>e.kind==='unseen'?[e.choice]:e.kind==='unseen-both'?[e.a,e.b].filter(Boolean):[];
+ const assetIds=e=>e.kind==='asset-unavailable'?[e.choice]:e.kind==='asset-unavailable-both'?[e.a,e.b].filter(Boolean):[];
  function titleKey(m){
   const raw=engine.normalize(String(m?.title||'').replace(/\s*\((?:\d{4}(?:\s+film)?|film)\)\s*$/i,'')).replace(/\s+/g,'');
   const aliases={homealone2lostinnewyork:'homealone2',highschoolmusical3senioryear:'highschoolmusical3',spykids2theislandoflostdreams:'spykids2',spykids3dgameover:'spykids3dgameover',neighbors2sororityrising:'neighbors2',jurassicpark3:'jurassicparkiii',oceans11:'oceanseleven',oceans12:'oceanstwelve',oceans13:'oceansthirteen'};
@@ -305,7 +306,7 @@ const tournamentEngine=(()=>{
  }
  function roundName(n){return n===2?'Grand final':n===4?'Semifinals':n===8?'Quarterfinals':'Round of '+n;}
  function plan(s){
-  const log=s.log,skipped=new Set(log.flatMap(unseenIds)),before=new Set(log.filter(e=>e.phase!=='knockout').flatMap(unseenIds));
+  const log=s.log,retired=s.metadataRetired||[],skipped=new Set([...retired,...log.flatMap(e=>[...unseenIds(e),...assetIds(e)])]),before=new Set([...retired,...log.filter(e=>e.phase!=='knockout').flatMap(e=>[...unseenIds(e),...assetIds(e)])]);
   const stats=Object.fromEntries(Object.keys(s.movies).map(id=>[id,{w:0,t:0,l:0,points:0,played:0}])),played=new Set(),seen=new Set();
   for(const e of log){
    if(e.phase==='confirm'&&e.kind==='pick')seen.add(e.choice);
@@ -388,7 +389,7 @@ const tournamentEngine=(()=>{
    for(let i=0;i<current.length;i+=2){
     const a=current[i],b=current[i+1],n=i/2;
     const e=log.find(x=>x.phase==='knockout'&&x.r===r&&x.n===n&&x.a===a&&x.b===b);
-    const winner=!a||!b?a||b:e?(e.kind==='unseen-both'?null:e.kind==='unseen'?(e.choice===a?b:a):e.choice):null;
+    const winner=!a||!b?a||b:e?(['unseen-both','asset-unavailable-both'].includes(e.kind)?null:['unseen','asset-unavailable'].includes(e.kind)?(e.choice===a?b:a):e.choice):null;
     const done=!a||!b||!!e;
     pairs.push({a,b,winner,done,r,n});next.push(winner);
     if(a&&b&&done&&winner)lost.push(winner===a?b:a);
@@ -403,8 +404,8 @@ const tournamentEngine=(()=>{
  function record(s,kind,choice){
   const p=plan(s),m=p.match;
   if(p.phase==='reveal'&&kind==='advance'){s.log.push({phase:'reveal',g:p.g,kind,choice:p.winner});return true;}
-  if(!m||!['pick','tie','unseen','unseen-both'].includes(kind)||kind==='tie'&&m.phase!=='prelim'||kind==='unseen-both'&&(!m.a||!m.b)||!['tie','unseen-both'].includes(kind)&&choice!==m.a&&choice!==m.b)return false;
-  if(!choice&&!['tie','unseen-both'].includes(kind))return false;
+  if(!m||!['pick','tie','unseen','unseen-both','asset-unavailable','asset-unavailable-both'].includes(kind)||kind.startsWith('asset-')&&m.phase!=='knockout'||kind==='tie'&&m.phase!=='prelim'||['unseen-both','asset-unavailable-both'].includes(kind)&&(!m.a||!m.b)||!['tie','unseen-both','asset-unavailable-both'].includes(kind)&&choice!==m.a&&choice!==m.b)return false;
+  if(!choice&&!['tie','unseen-both','asset-unavailable-both'].includes(kind))return false;
   s.log.push({...m,kind,choice:choice||null});s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return true;
  }
  function undo(s){if(!s.log.length)return null;let last=s.log.pop();while(last?.phase==='reveal'&&s.log.length)last=s.log.pop();s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return last;}
@@ -416,16 +417,18 @@ const starterMovies=[{"id":"starter:1","title":"The Lion King","year":"1994","so
 const E=engine, app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), dialogBody=document.querySelector('#dialog-body');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v5-images',Object.fromEntries(Object.entries(read('mb-v4-images',{})).filter(([,c])=>c?.value?.url&&c.value.year))),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=0,rankFilter='',rankLimit=60;
+let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v6-images',Object.fromEntries(Object.entries(read('mb-v5-images',{})).filter(([,c])=>c?.value?.url&&c.value.year&&c.value.year!=='unknown'))),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=0,rankFilter='',rankLimit=60;
 const decades=[2000,2010,1990,2020,1980,1970,1960,1950];
 const profile=()=>profiles[active], game=()=>profile()?.game;
-function save(){try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v5-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
+function save(){try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v6-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn);}
 const button=(id,label,cls='')=>`<button id="${id}" class="${cls}">${label}</button>`;
 function set(html){app.innerHTML=html;document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';}
 function updateScreen(screen){profile().screen=screen;save();render();window.scrollTo({top:0,behavior:'instant'});}
 function gradient(m){let h=0;for(const c of m.title)h=(h*33+c.charCodeAt(0))|0;return Math.abs(h)%360}
-function art(m,compact=false){const c=media[m.id]?.value;return `<div class="art ${compact?'compact':''}" data-art="${esc(m.id)}" style="--h:${gradient(m)}"><div class="title-art"><span class="film-icon">▰</span><strong>${esc(m.title)}</strong><span class="art-status">${media[m.id]&&!c?.url?"Poster not found":"Looking up artwork…"}</span></div>${c?.url?`<img src="${esc(c.url)}" alt="${esc(m.title)} film image" loading="lazy">`:''}</div>`;}
+const movieHints={'original:91':{year:'2015',wikiTitle:'Home (2015 film)'},'original:114':{year:'2012',wikiTitle:'Frankenweenie (2012 film)'}};
+ function hintedMovie(m){return movieHints[m.id]?{...m,...movieHints[m.id]}:m;}
+ function art(m,compact=false){const c=media[m.id]?.value;return `<div class="art ${compact?'compact':''}" data-art="${esc(m.id)}" style="--h:${gradient(m)}"><div class="title-art"><span class="film-icon">▰</span><strong>${esc(m.title)}</strong><span class="art-status">${media[m.id]&&!c?.url?"Poster not found":"Looking up artwork…"}</span></div>${c?.url?`<img src="${esc(c.url)}" alt="${esc(m.title)} film image" loading="eager">`:''}</div>`;}
 function credit(m){return `<div class="credit" data-credit="${esc(m.id)}">${media[m.id]?.value?.url?creditHTML(media[m.id].value):' '}</div>`;}
 function creditHTML(x){return `<a href="${esc(x.page)}" target="_blank" rel="noopener noreferrer">${esc(x.artist||'Wikimedia Commons')} · ${esc(x.license)}</a>`;}
 function plain(s){return new DOMParser().parseFromString(String(s||''),'text/html').body.textContent.trim();}
@@ -604,6 +607,7 @@ async function jikanCover(m){
  return url&&page?{url,page,artist:'MyAnimeList via Jikan',license:'Reference thumbnail',year:String(x.aired?.from||'').slice(0,4)||m.year||''}:null;
 }
 async function getCover(m,excluded=''){
+ m=hintedMovie(m);
  if(!m.year&&E.normalize(m.title)==='frankenweenie')m={...m,year:'2012'};
  let metadata={...m},item=null,firstPoster=null;
  const check=async found=>{
@@ -629,31 +633,61 @@ async function getCover(m,excluded=''){
  }
  return metadata.year?{year:metadata.year}:null;
 }
+
+const checkedAssets=new Map(),checksInFlight=new Map();
+function verifiedYear(m,v){
+ const hint=hintedMovie(m),year=String(hint.year||v?.year||'');
+ return /^(18|19|20)\d{2}$/.test(year)?year:'';
+}
+function validAsset(m,v){
+ const year=verifiedYear(m,v);
+ return !!(year&&v?.url&&httpsURL(v.url)&&v.page&&httpsURL(v.page)&&(!v.year||!hintedMovie(m).year||v.year===hintedMovie(m).year));
+}
+function filmReady(m){const v=media[m?.id]?.value;return !!(m&&validAsset(m,v)&&checkedAssets.get(m.id)===v.url);}
+async function verifyFilm(m,force=false,excluded=''){
+ if(!m)return false;
+ if(filmReady(m)&&!force&&!excluded)return true;
+ if(checksInFlight.has(m.id))return checksInFlight.get(m.id);
+ const task=(async()=>{
+  const cached=media[m.id],value=cached?.value;
+  if(!force&&!excluded&&validAsset(m,value)){
+   if(await imageWorks(value.url)){checkedAssets.set(m.id,value.url);m.year=verifiedYear(m,value);return true;}
+   excluded=value.url;
+  }
+  if(!force&&!excluded&&cached&&!validAsset(m,value)&&Date.now()-cached.at<10*60000)return false;
+  try{
+   const found=await getCover(hintedMovie(m),excluded);
+   media[m.id]={value:found,at:Date.now()};
+   if(validAsset(m,found)){
+    checkedAssets.set(m.id,found.url);m.year=verifiedYear(m,found);save();return true;
+   }
+  }catch{media[m.id]={value:null,at:Date.now()};}
+  checkedAssets.delete(m.id);save();return false;
+ })().finally(()=>checksInFlight.delete(m.id));
+ checksInFlight.set(m.id,task);return task;
+}
 function updateArt(id){
  const value=media[id]?.value;
  for(const el of app.querySelectorAll('[data-art]'))if(el.dataset.art===id&&value?.url&&!el.querySelector('img')){
-  const img=new Image();img.src=value.url;img.alt='Movie artwork';img.loading='lazy';el.append(img);
+  const img=new Image();img.src=value.url;img.alt='Movie artwork';img.loading='eager';el.append(img);
  }
  for(const el of app.querySelectorAll('[data-credit]'))if(el.dataset.credit===id)el.innerHTML=value?.url?creditHTML(value):'';
  for(const el of app.querySelectorAll('[data-year]'))if(el.dataset.year===id&&value?.year&&el.textContent==='Year unknown')el.textContent=value.year;
- if(media[id]&&!value?.url)for(const el of app.querySelectorAll('[data-art]'))if(el.dataset.art===id){const label=el.querySelector('.art-status');if(label)label.textContent='Poster not found';}
 }
-function loadCover(m,excluded=''){
- const cached=media[m.id];if(!excluded&&cached&&Date.now()-cached.at<(cached.value?.url&&(m.year||cached.value.year)?14*86400000:10*60000)){updateArt(m.id);return;}
- if(pending.has(m.id))return;
- const task=getCover(m,excluded).then(value=>{media[m.id]={value,at:Date.now()};save();updateArt(m.id);}).catch(()=>{media[m.id]={value:null,at:Date.now()};save();updateArt(m.id);}).finally(()=>pending.delete(m.id));pending.set(m.id,task);
-}
+function loadCover(m,excluded=''){return verifyFilm(m,!!excluded,excluded).then(ok=>{if(ok)updateArt(m.id);return ok;});}
 app.addEventListener('error',e=>{
  const img=e.target;if(img.tagName!=='IMG')return;
  const parent=img.closest('[data-art]');if(!parent)return;
- const id=parent.dataset.art,broken=img.src;img.remove();
- const movie=profile()?.game?.movies?.[id];
- if(!movie||pending.has(id)||media[id]?.value?.url!==broken)return;
- delete media[id];save();
- const label=parent.querySelector('.art-status');if(label)label.textContent='Finding backup artwork…';
+ const id=parent.dataset.art,broken=img.src,movie=profile()?.game?.movies?.[id];
+ if(!movie||media[id]?.value?.url!==broken)return;
+ checkedAssets.delete(id);delete media[id];save();
+ if(app.querySelector('.results-minimal')){failedHistory(game()).add(id);render();return;}
+ if(app.querySelector('.minimal-game')||app.querySelector('.winner-reveal')){
+  currentAssetGate=null;render();return;
+ }
+ img.remove();
  loadCover(movie,broken);
 },true);
-
 
 const T=tournamentEngine;
 const skins={
@@ -713,7 +747,7 @@ function openSetup(p=profile()){
  excludedFilms(p);
  let count=p.groupCount||3,size=p.groupSize||'balanced';
  if(![3,4,8,16].includes(count))count=3;
- dialogBody.innerHTML='<h2>New tournament</h2><p class="muted">Every group has 15–20 movies. One winner per group reaches the playoffs.</p><label for="group-count">Number of groups</label><select class="setup-select" id="group-count">'+[3,4,8,16].map(n=>'<option value="'+n+'" '+(n===count?'selected':'')+'>'+n+' groups · '+n+' finalists</option>').join('')+'</select><label for="group-size">Movies per group</label><select class="setup-select" id="group-size"></select><div class="setup-preview" id="setup-preview"></div><button class="primary wide" id="launch-tournament">Start tournament</button><p class="tour-note">Every eligible movie gets two scoring battles when possible. Unbeaten films and close finishers compete for first place. Unseen films are excluded.</p>';
+ dialogBody.innerHTML='<h2>New tournament</h2><p class="muted">Every group has 15–20 movies. One winner per group reaches the playoffs.</p><label for="group-count">Number of groups</label><select class="setup-select" id="group-count">'+[3,4,8,16].map(n=>'<option value="'+n+'" '+(n===count?'selected':'')+'>'+n+' groups · '+n+' finalists</option>').join('')+'</select><label for="group-size">Movies per group</label><select class="setup-select" id="group-size"></select><div class="setup-preview" id="setup-preview"></div><button class="primary wide" id="launch-tournament">Start tournament</button><p class="tour-note">Every eligible movie gets two scoring battles when possible. Unbeaten films and close finishers compete for first place. Unseen films are excluded. Only films with verified artwork and a release year are shown; incomplete films are automatically replaced.</p>';
  if(!dialog.open)dialog.showModal();
  const num=dialogBody.querySelector('#group-count'),sizeSelect=dialogBody.querySelector('#group-size'),preview=dialogBody.querySelector('#setup-preview');
  function refresh(reset=false){
@@ -781,12 +815,92 @@ function tourProgress(s,p){
  return '<div class="minimal-progress"><div class="progress-track"><span style="width:'+progress+'%"></span></div><div class="progress-details"><span>'+esc(label)+'</span><span>'+ (p.phase==='knockout'?'Playoffs':(groupSize?appeared.size+' / '+groupSize+' films appeared · ':'')+(Math.min(p.g+1,total)+' of '+total+' groups'))+'</span></div></div>';
 }
 function minimalContender(m,side){
- return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(m.year||media[m.id]?.value?.year||'Year unknown')+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom">'+credit(m)+'<button class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button></div></section>';
+ if(!filmReady(m))throw Error('Unverified film cannot be displayed');
+ return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom">'+credit(m)+'<button class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button></div></section>';
 }
+
+let currentAssetGate=null;
+const historicalAssetFailures=new WeakMap();
+function failedHistory(s){if(!historicalAssetFailures.has(s))historicalAssetFailures.set(s,new Set());return historicalAssetFailures.get(s);}
+function gateActive(token){return currentAssetGate===token&&profile()===token.owner&&game()===token.s;}
+function reserveCandidates(s,p){
+ const occupied=new Set(Object.values(s.movies).map(T.titleKey)),failed=new Set(s.metadataRejected||[]);
+ return T.uniqueCatalog(base,api,Object.values(excludedFilms(p))).filter(m=>!occupied.has(T.titleKey(m))&&!failed.has(m.id))
+ .sort((a,b)=>Number(filmReady(b))-Number(filmReady(a))+Number(!!media[b.id]?.value?.url)-Number(!!media[a.id]?.value?.url)||Number(!!b.year)-Number(!!a.year));
+}
+async function verifiedReplacement(s,p,oldId,token,force){
+ const pool=reserveCandidates(s,p),rejected=new Set(s.metadataRejected||[]);
+ for(let i=0;i<Math.min(16,pool.length);i+=4){
+  if(!gateActive(token))return null;
+  const batch=pool.slice(i,i+4).map(hintedMovie),results=await Promise.all(batch.map(m=>verifyFilm(m,force)));
+  if(!gateActive(token))return null;
+  results.forEach((ok,j)=>{if(!ok)rejected.add(batch[j].id);});
+  s.metadataRejected=[...rejected];
+  const idx=results.findIndex(Boolean);
+  if(idx!==-1){
+   const replacement=batch[idx],group=s.groups.find(g=>g.includes(oldId));
+   if(!group)return null;
+   group[group.indexOf(oldId)]=replacement.id;s.movies[replacement.id]=replacement;
+   if(s.log.some(e=>[e.a,e.b,e.choice].includes(oldId)))(s.metadataRetired??=[]).push(oldId);
+   else delete s.movies[oldId];
+   rejected.add(oldId);s.metadataRejected=[...rejected];save();return replacement;
+  }
+ }
+ save();return null;
+}
+function prefetchGroup(s,p){
+ const g=p.phase==='reveal'?p.g+1:p.g;if(!Number.isInteger(g)||!s.groups[g])return;
+ const skipped=new Set(p.skipped),blocked=new Set(s.metadataRejected||[]),group=s.groups[g].filter(id=>!skipped.has(id)&&!blocked.has(id));
+ const available=Math.max(0,3-checksInFlight.size);
+ for(const id of group.filter(id=>!filmReady(s.movies[id])&&!checksInFlight.has(id)&&!(media[id]&&!validAsset(s.movies[id],media[id].value)&&Date.now()-media[id].at<600000)).slice(0,available))verifyFilm(s.movies[id]).catch(()=>{});
+}
+function ensureMatchAssets(s,plan,ids,force=false,history=false){
+ const owner=profile(),missing=[...new Set(ids.filter(id=>id&&!filmReady(s.movies[id])&&(!history||!failedHistory(s).has(id))))];
+ if(!missing.length)return false;
+ if(currentAssetGate?.s===s&&currentAssetGate.key===missing.join('|')&&!force)return true;
+ const token={s,owner,key:missing.join('|')};currentAssetGate=token;
+ const status=message=>{if(gateActive(token)){const el=document.getElementById('asset-status');if(el)el.textContent=message;}};
+ set('<section class="asset-check"><div class="asset-spinner" aria-hidden="true"></div><h2>Preparing movies</h2><p id="asset-status" role="status">Checking posters and release years…</p>'+button('pause-verify','Save & exit','ghost')+'</section>');
+ bind('pause-verify',()=>{currentAssetGate=null;save();home();});
+ (async()=>{
+  const ok=await Promise.all(missing.map(id=>verifyFilm(s.movies[id],force)));
+  if(!gateActive(token))return;
+  const failed=missing.filter((id,i)=>!ok[i]);
+  if(history){
+   for(const id of failed)failedHistory(s).add(id);
+  }else if(failed.length){
+   if(plan.phase==='knockout'){
+    T.record(s,failed.length===2?'asset-unavailable-both':'asset-unavailable',failed.length===1?failed[0]:null);
+    s.metadataRejected=[...new Set([...(s.metadataRejected||[]),...failed])];save();
+    notice='A film could not be verified and was withdrawn from the playoff.';
+   }else{
+    status('Finding verified replacements…');
+    for(const id of failed){
+     const replacement=await verifiedReplacement(s,owner,id,token,force);
+     if(!gateActive(token))return;
+     if(!replacement){
+      currentAssetGate=null;
+      set('<section class="asset-check"><h2>Artwork service unavailable</h2><p>We couldn’t verify a complete replacement right now. Your progress is saved; no film with missing information will be shown.</p><div class="controls">'+button('retry-assets','Retry lookup','primary')+button('pause-verify','Save & exit','ghost')+'</div></section>');
+      bind('retry-assets',()=>{s.metadataRejected=[...(s.metadataRetired||[])];save();const current=T.plan(s);ensureMatchAssets(s,current,current.match?[current.match.a,current.match.b]:[current.winner],true);});
+      bind('pause-verify',()=>{save();home();});return;
+     }
+    }
+   }
+  }
+  if(!gateActive(token))return;
+  currentAssetGate=null;save();render();
+ })().catch(()=>{
+  if(!gateActive(token))return;currentAssetGate=null;
+  set('<section class="asset-check"><h2>Couldn’t verify movies</h2><p>Your progress is saved. Please retry the lookup.</p>'+button('retry-assets','Retry','primary')+'</section>');bind('retry-assets',()=>render());
+ });
+ return true;
+}
+
 let selectionLocked=false;
 function commitChoice(kind,id){
- if(selectionLocked)return;
+ if(selectionLocked||currentAssetGate)return;
  const p=profile(),s=game();if(!p||s?.version!==2)return;
+ const match=T.plan(s).match;if(!match||[match.a,match.b].filter(Boolean).some(mid=>!filmReady(s.movies[mid]))){render();return;}
  if(!T.record(s,kind,id))return;
  for(const excludedId of T.unseenIds(s.log.at(-1)))markUnseen(p,excludedId);
  save();
@@ -802,6 +916,9 @@ function commitChoice(kind,id){
 function tournamentBattle(){
  const s=game(),p=T.plan(s);
  if(p.phase==='complete'){tournamentResults();return;}
+ const required=p.phase==='reveal'?[p.winner]:[p.match?.a,p.match?.b];
+ if(ensureMatchAssets(s,p,required))return;
+ prefetchGroup(s,p);
  if(p.phase==='reveal'){
   const id=p.winner,m=id?s.movies[id]:null;
   set('<section class="winner-reveal">'+tourProgress(s,p)+'<div class="eyebrow">'+groupLabel(p.g)+' WINNER</div>'+(m?'<div class="reveal-poster">'+art(m)+'</div><h1>'+esc(m.title)+'</h1><p>Advances to the playoffs.</p>'+credit(m):'<h1>No eligible film</h1><p>This group is skipped.</p>')+'<div class="controls">'+button('next-group',p.g===s.groups.length-1?'Start playoffs →':'Next group →','primary')+button('undo','Undo','ghost')+'</div></section>');
@@ -832,15 +949,17 @@ function tournamentResults(){
  if(p.phase!=='complete'){tournamentBattle();return;}
  const winner=p.champion?s.movies[p.champion]:null;
  const finalists=[p.runnerUp,...p.semifinalists].filter(Boolean);
+ if(resultTab==='champion'&&ensureMatchAssets(s,p,[p.champion,...finalists],false,true))return;
  const tabs='<div class="result-tabs">'+[['champion','Champion'],['bracket','Bracket'],['rankings','Group rankings']].map(([id,label])=>'<button data-result-tab="'+id+'" class="'+(resultTab===id?'selected':'')+'">'+label+'</button>').join('')+'</div>';
  let content='';
- if(resultTab==='champion')content=winner?'<section class="result-champion"><div class="eyebrow">YOUR CHAMPION</div><div class="champion-poster">'+art(winner)+'</div><h1>'+esc(winner.title)+'</h1>'+credit(winner)+'<p class="muted">Favorite of this '+Object.keys(s.movies).length+'-film tournament.</p></section>'+ (finalists.length?'<div class="podium finalist-podium">'+finalists.map((id,i)=>'<div class="podium-card"><div class="podium-rank">'+(i===0&&p.runnerUp?'Runner-up':'Semifinalist')+'</div>'+art(s.movies[id])+'<h3>'+esc(s.movies[id].title)+'</h3>'+credit(s.movies[id])+'</div>').join('')+'</div>':''):'<section class="start-screen"><h1>No champion</h1><p>No eligible films remained.</p></section>';
+ 
+if(resultTab==='champion')content=winner?'<section class="result-champion"><div class="eyebrow">YOUR CHAMPION</div>'+(filmReady(winner)?'<div class="champion-poster">'+art(winner)+'</div>':'')+'<h1>'+esc(winner.title)+'</h1>'+(filmReady(winner)?'<p class="muted">'+esc(verifiedYear(winner,media[winner.id]?.value))+'</p>'+credit(winner):'<p class="muted">Saved result · artwork verification unavailable</p>')+'<p class="muted">Favorite of this '+s.groups.flat().length+'-film tournament.</p></section>'+ (finalists.length?'<div class="podium finalist-podium">'+finalists.map((id,i)=>'<div class="podium-card"><div class="podium-rank">'+(i===0&&p.runnerUp?'Runner-up':'Semifinalist')+'</div>'+(filmReady(s.movies[id])?art(s.movies[id]):'')+'<h3>'+esc(s.movies[id].title)+'</h3>'+(filmReady(s.movies[id])?'<p class="muted">'+esc(verifiedYear(s.movies[id],media[id]?.value))+'</p>'+credit(s.movies[id]):'<p class="tour-note">Saved result</p>')+'</div>').join('')+'</div>':''):'<section class="start-screen"><h1>No champion</h1><p>No eligible films remained.</p></section>';
  if(resultTab==='bracket')content='<h2 class="result-heading">Playoff results</h2>'+(p.bracket.length?tourBracket(s,p):'<p class="muted">No playoff matches were needed.</p>');
  if(resultTab==='rankings')content='<h2 class="result-heading">Preliminary group results</h2><div class="tour-summary">'+s.groups.map((_,g)=>tourTable(s,p,g)).join('')+'</div><p class="tour-note">Scoring comparisons are balanced. Unbeaten films and films within half a point of the lead qualify for a forced-choice group playoff. The group winner is shown first; unseen films are omitted.</p>';
  set('<section class="results-minimal"><div class="results-header"><span class="eyebrow">'+esc(profile().name)+'’S TOURNAMENT</span><span class="muted">'+s.votes+' decisions</span></div>'+tabs+content+'<div class="controls">'+button('new-tour','New tournament','primary')+button('export-tour','Export results','ghost')+button('undo','Undo last decision','ghost')+button('history','History','ghost')+'</div></section>');
  for(const btn of app.querySelectorAll('[data-result-tab]'))btn.onclick=()=>{resultTab=btn.dataset.resultTab;tournamentResults();};
  bind('new-tour',()=>openSetup(profile()));bind('export-tour',()=>downloadJSON('moviebattle-tournament.json',{player:profile().name,...s,results:p}));bind('undo',tournamentUndo);bind('history',tournamentArchive);
- if(resultTab==='champion'&&winner){loadCover(winner);for(const id of finalists)loadCover(s.movies[id]);}
+ 
 }
 function profileDialog(){
  dialogBody.innerHTML=`<h2>Who's playing?</h2><p class="muted">Your rankings are saved on this device.</p><div class="profiles">${Object.entries(profiles).map(([id,p])=>`<div class="profile-row"><button class="profile-option" data-profile="${esc(id)}"><b>${esc(p.name)}</b><span>${(p.game?.votes||0).toLocaleString()} battles</span></button><button class="delete-profile" data-delete-profile="${esc(id)}" aria-label="Delete ${esc(p.name)}">Delete</button></div>`).join('')}</div><form id="profile-form"><label for="name">New player</label><div class="inline"><input id="name" maxlength="40" required placeholder="Enter your name" autocomplete="off"><button class="primary" ${ready?'':'disabled'}>Start</button></div></form>`;
@@ -853,7 +972,7 @@ function apiExtras(s,limit=30){const existing=Object.values(s.movies);return E.m
 function startNew(name){active=crypto.randomUUID();profiles[active]={name,game:null,screen:'battle',unseen:{}};notice='';useProfileTheme();save();render();openSetup(profiles[active]);}
 
 function home(){
- const p=profile(),resumable=p?.game?.version===2;
+ currentAssetGate=null;const p=profile(),resumable=p?.game?.version===2;
  set('<section class="start-screen"><div class="logo-mark start-mark">MB</div><div class="eyebrow">MOVIEBATTLE</div><h1>Group battles.<br>One favorite<span class="accent">.</span></h1><p>Pick your group winners. Crown your champion.</p><div class="inline">'+button('start',resumable?'Resume tournament':p?'New tournament':'Get started','primary large')+(p?button('switch','Switch player','ghost'):button('switch','Profiles','ghost'))+'</div></section>');
  document.getElementById('start').disabled=!ready;bind('start',()=>resumable?render():p?openSetup(p):profileDialog());bind('switch',profileDialog);
 }
@@ -908,7 +1027,7 @@ document.addEventListener('keydown',e=>{if(dialog.open||selectionLocked||/INPUT|
 async function init(){
  const readJSON=async url=>{try{const r=await fetch(url);return r.ok?await r.json():[]}catch{return []}};
  const [seed,remote]=await Promise.all([readJSON('./original.json'),readJSON('./api-movies.json')]);
- original=seed;base=E.merge(seed,starterMovies);api=E.merge(remote,api).filter(m=>m.source==='Wikidata');ready=true;render();
+ original=seed.map(hintedMovie);base=E.merge(original,starterMovies);api=E.merge(remote,api).filter(m=>m.source==='Wikidata');ready=true;render();
  if(!api.length)await discoverBatch();
 }
 useProfileTheme();home();init();
