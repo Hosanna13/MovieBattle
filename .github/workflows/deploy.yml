@@ -25,15 +25,14 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .movie-cache/api-movies.json
-          key: movie-catalog-${{ github.run_id }}
-          restore-keys: movie-catalog-
+          key: movie-catalog-v2-${{ hashFiles('api-movies.json', 'scripts/catalog-candidates.json') }}-${{ github.run_id }}
+          restore-keys: movie-catalog-v2-${{ hashFiles('api-movies.json', 'scripts/catalog-candidates.json') }}-
       - name: Prepare static files immediately
         run: |
           mkdir -p dist
           cp index.html original.json api-movies.json accounts.mjs player-store.mjs friends.mjs dist/
           if [ -s .movie-cache/api-movies.json ]; then
             cp .movie-cache/api-movies.json dist/api-movies.json
-            cp .movie-cache/api-movies.json api-movies.json
           fi
       - uses: actions/setup-node@v4
         if: github.event_name != 'push'
@@ -50,7 +49,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .movie-cache/api-movies.json
-          key: movie-catalog-${{ github.run_id }}
+          key: movie-catalog-v2-${{ hashFiles('api-movies.json', 'scripts/catalog-candidates.json') }}-${{ github.run_id }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
