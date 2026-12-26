@@ -121,3 +121,64 @@ test('new tournament caps returning movies at 10% and pulls from every previous 
  const from3=returning.filter(id=>tour3.some(m=>m.id===id)).length
  assert.ok(from1>=1&&from2>=1&&from3>=1,'expected returning movies pulled from every previous tournament, got '+[from1,from2,from3])
 })
+
+test('unseen choices are available in group matchups but not contender or playoff rounds',()=>{
+  const game=engine.start(movies,[],4,[],random(2026),40)
+  const checked=new Set()
+  for(let i=0;i<5000;i++){
+    const plan=engine.plan(game)
+    if(plan.phase==='complete'){
+      assert.deepEqual([...checked].sort(),['knockout','playin','prelim','runnerup'])
+      return
+    }
+    if(plan.phase==='reveal'){
+      assert.ok(engine.record(game,'advance'))
+      continue
+    }
+    if(plan.phase==='confirm'){
+      assert.ok(engine.record(game,'pick',plan.match.a))
+      continue
+    }
+    const {a,b}=plan.match
+    if(!checked.has(plan.phase)){
+      const before=JSON.stringify(game)
+      if(plan.phase==='prelim'){
+        for(const [kind,choice] of [['unseen',a],['unseen',b],['unseen-both',undefined]]){
+          const copy=JSON.parse(before)
+          assert.ok(engine.record(copy,kind,choice))
+        }
+      }else{
+        assert.equal(engine.record(game,'unseen',a),false)
+        assert.equal(engine.record(game,'unseen',b),false)
+        assert.equal(engine.record(game,'unseen-both'),false)
+        assert.equal(JSON.stringify(game),before)
+      }
+      checked.add(plan.phase)
+    }
+    assert.ok(plan.phase==='prelim'?engine.record(game,'tie'):engine.record(game,'pick',a))
+  }
+  assert.fail('Tournament did not finish')
+})
+
+test('battle screens show skip controls only in preliminary matchups',()=>{
+  const sourceFor=(name,next)=>html.slice(html.indexOf('function '+name+'('),html.indexOf('function '+next+'('))
+  const s={movies:{a:{id:'a',title:'Movie A'},b:{id:'b',title:'Movie B'}},log:[]}
+  const ctx=vm.createContext({
+    game:()=>s,T:{plan:()=>ctx.plan},esc:String,art:()=>'',media:{},verifiedYear:()=>2026,
+    updateFriendsHeader:()=>{},ensureMatchAssets:()=>false,recordGroupAppearances:()=>{},
+    prefetchGroup:()=>{},tourProgress:()=>'',button:(id,label)=>`<button id="${id}">${label}</button>`,
+    set:markup=>ctx.markup=markup,app:{querySelectorAll:()=>[]},bind:()=>{},
+    document:{getElementById:()=>({})},loadCover:()=>{},notice:'',
+    kyfScreenActive:false,homeScreenActive:false,endTournamentDialog:()=>{}
+  })
+  vm.runInContext(sourceFor('minimalContender','trimSummary')+sourceFor('tournamentBattle','tourBracket'),ctx)
+  for(const phase of ['prelim','playin','knockout','runnerup']){
+    ctx.plan={phase,match:{phase,a:'a',b:'b'}}
+    vm.runInContext('tournamentBattle()',ctx)
+    assert.equal((ctx.markup.match(/data-unseen=/g)||[]).length,phase==='prelim'?2:0)
+    assert.equal(ctx.markup.includes('id="skip-both"'),phase==='prelim')
+    assert.equal(ctx.markup.includes('id="tie"'),phase==='prelim')
+    assert.equal((ctx.markup.match(/data-pick=/g)||[]).length,2)
+    assert.equal((ctx.markup.match(/data-info=/g)||[]).length,2)
+  }
+})

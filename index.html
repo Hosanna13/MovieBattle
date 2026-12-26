@@ -130,6 +130,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
 .practice button{flex:1;min-height:68px;margin-top:10px}
 @media(prefers-reduced-motion:no-preference){:root:not([data-motion="off"]) #guide[open],:root:not([data-motion="off"]) #kyf-guide[open]{animation:rise .23s ease-out}@keyframes rise{from{transform:translateY(100%)}}}
 .contender .card-bottom{flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:6px;padding:6px 8px}
+.contender .card-bottom .info-btn:only-child{margin-left:auto}
 .contender .unseen{flex:1;min-width:0;width:auto;font-size:.92rem;min-height:40px;white-space:normal}
 .contender .info-btn{flex:none;width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;display:grid;place-items:center;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:16px;line-height:1;color:var(--muted);border:1px solid var(--line);background:transparent}
 .contender .info-btn:hover{color:var(--panel-ink);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
@@ -370,7 +371,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
  <div class="practice"><button type="button">Shrek</button><button type="button">Catching Fire</button></div>
  <p role="status">Tap a title. This won’t change your game.</p>
  <h3>Haven’t seen a movie?</h3>
- <p>Tap <b>Haven’t seen</b> under its poster. If both are new to you, tap <b>Haven’t seen either</b>.</p>
+ <p>During initial group matchups, tap <b>Haven’t seen</b> under a poster, or <b>Haven’t seen either</b>. Once contenders compete for the group win or enter the playoffs, choose a winner.</p>
  <h3>Love them equally?</h3>
  <p>Choose <b>Tie</b> when it’s available. In the playoffs, you’ll need to pick one.</p>
  <h3>Picked by mistake?</h3>
@@ -969,6 +970,7 @@ const tournamentEngine=(()=>{
   const p=plan(s),m=p.match;
   if(p.phase==='reveal'&&kind==='advance'){s.log.push({phase:'reveal',g:p.g,kind,choice:p.winner});return true;}
   if(!m||!['pick','tie','unseen','unseen-both'].includes(kind)||kind==='tie'&&m.phase!=='prelim'||['unseen-both','asset-unavailable-both'].includes(kind)&&(!m.a||!m.b)||!['tie','unseen-both','asset-unavailable-both'].includes(kind)&&choice!==m.a&&choice!==m.b)return false;
+  if((kind==='unseen'||kind==='unseen-both')&&!['prelim','confirm'].includes(m.phase))return false;
   if(!choice&&!['tie','unseen-both','asset-unavailable-both'].includes(kind))return false;
   s.log.push({...m,kind,choice:choice||null});s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return true;
  }
@@ -1889,8 +1891,8 @@ function tourProgress(s,p){
  const kyfTag=s.kyfSessionId?' · Know Your Friends (guesses hidden)':'';
  return '<div class="minimal-progress"><div class="progress-track"><span style="width:'+progress+'%"></span></div><div class="progress-details"><span>'+esc(label+kyfTag)+'</span><span>'+ (p.phase==='runnerup'?'Second-chance 2nd place':p.phase==='knockout'?'Playoffs':(groupSize?appeared.size+' / '+groupSize+' films appeared · ':'')+(Math.min(p.g+1,total)+' of '+total+' groups'))+'</span></div></div>';
 }
-function minimalContender(m,side){
- return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom"><button type="button" class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button><button type="button" class="info-btn" data-info="'+esc(m.id)+'" aria-label="Movie summary for '+esc(m.title)+'" title="Movie info (I)">i</button></div></section>';
+function minimalContender(m,side,allowUnseen){
+ return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom">'+(allowUnseen?'<button type="button" class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button>':'')+'<button type="button" class="info-btn" data-info="'+esc(m.id)+'" aria-label="Movie summary for '+esc(m.title)+'" title="Movie info (I)">i</button></div></section>';
 }
 function trimSummary(raw){
  const clean=String(raw||'').replace(/\s+/g,' ').trim();
@@ -2085,7 +2087,7 @@ function tournamentBattle(){
  const l=s.movies[p.match.a],r=s.movies[p.match.b],prelim=p.phase==='prelim',isRunnerUp=p.phase==='runnerup';
  const heading=isRunnerUp?'Who takes 2nd place?':'Which movie do you prefer?';
  const subline=isRunnerUp&&p.champion&&s.movies[p.champion]?'<p class="muted" style="margin-top:6px">Champion: <b>'+esc(s.movies[p.champion].title)+'</b> · Second-chance matchup for runner-up.</p>':'';
- set('<section class="minimal-game">'+tourProgress(s,p)+'<div class="minimal-heading"><h1>'+heading+'</h1>'+subline+'</div><div class="battle-grid">'+minimalContender(l,'left')+'<div class="versus">vs</div>'+minimalContender(r,'right')+'</div><div class="controls">'+button('undo','↶ Undo','ghost')+(prelim?button('tie','Tie','ghost'):'')+button('skip-both','Haven’t seen either','ghost')+button('pause','Save & exit','ghost')+button('end-tour','End tournament','ghost')+'</div>'+(notice?'<p class="tie-feedback" role="status">'+esc(notice)+'</p>':'')+'<p class="keyhint"><kbd>1</kbd> Left <kbd>2</kbd> Right '+(prelim?'<kbd>T</kbd> Tie ':'')+'<kbd>I</kbd> Info <kbd>U</kbd> Undo</p></section>');
+ set('<section class="minimal-game">'+tourProgress(s,p)+'<div class="minimal-heading"><h1>'+heading+'</h1>'+subline+'</div><div class="battle-grid">'+minimalContender(l,'left',prelim)+'<div class="versus">vs</div>'+minimalContender(r,'right',prelim)+'</div><div class="controls">'+button('undo','↶ Undo','ghost')+(prelim?button('tie','Tie','ghost')+button('skip-both','Haven’t seen either','ghost'):'')+button('pause','Save & exit','ghost')+button('end-tour','End tournament','ghost')+'</div>'+(notice?'<p class="tie-feedback" role="status">'+esc(notice)+'</p>':'')+'<p class="keyhint"><kbd>1</kbd> Left <kbd>2</kbd> Right '+(prelim?'<kbd>T</kbd> Tie ':'')+'<kbd>I</kbd> Info <kbd>U</kbd> Undo</p></section>');
  for(const btn of app.querySelectorAll('[data-pick]'))btn.onclick=()=>commitChoice('pick',btn.dataset.pick);
  for(const btn of app.querySelectorAll('[data-unseen]'))btn.onclick=()=>commitChoice('unseen',btn.dataset.unseen);
  for(const btn of app.querySelectorAll('[data-info]'))btn.onclick=()=>filmInfoDialog([l,r],btn.dataset.info);
