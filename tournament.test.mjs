@@ -122,6 +122,94 @@ test('new tournament caps returning movies at 10% and pulls from every previous 
  assert.ok(from1>=1&&from2>=1&&from3>=1,'expected returning movies pulled from every previous tournament, got '+[from1,from2,from3])
 })
 
+test('fallback prefers least recently drawn movies and preserves the intentional 10% repeat target',()=>{
+ const small=movies.slice(0,100);
+ const prior=[small.slice(0,60),small.slice(60,100)];
+ const g=engine.start(small,[],4,[],random(81),40,[],prior);
+ const drawn=Array.from(g.groups.flat());
+ assert.equal(drawn.length,40);
+ // At most four deliberate round-robin returns are exempt from the LRS fallback.
+ assert.ok(drawn.filter(id=>prior[0].some(m=>m.id===id)).length>=36);
+ assert.equal(g.initialDraw.returning,40);
+});
+
+test('least-recent index recognizes title aliases as well as IDs',()=>{
+ const a={id:'local:1',title:'Spider-Man',year:'2002'};
+ const b={id:'wd:Q42',title:'Spider-Man',year:'2002'};
+ const c={id:'local:2',title:'Other Film',year:'2005'};
+ const never={id:'local:3',title:'Never Seen',year:'2006'};
+ const chosen=engine.leastRecentlySeen([b,c,never],[[c],[a]],random(5));
+ assert.deepEqual(Array.from(chosen,m=>m.id),[never.id,c.id,b.id]);
+});
+
+test('unseen replacement restores group size, keeps unaffected picks and undoes after saving',()=>{
+ let g=engine.start(movies,[],4,[],random(9),40);
+ assert.ok(engine.record(g,'pick',engine.plan(g).match.a));
+ const before=JSON.stringify(g.groups),first=JSON.stringify(g.log[0]),old=engine.plan(g).match.a;
+ assert.ok(engine.record(g,'unseen',old));
+ assert.equal(engine.replaceUnseen(g,movies,[],[g.movies[old]],[],random(99)),1);
+ assert.equal(g.groups[0].length,10);
+ assert.ok(!g.groups.flat().includes(old));
+ assert.equal(new Set(g.groups.flat()).size,40);
+ assert.equal(JSON.stringify(g.log[0]),first);
+ const replacement=g.log.at(-1).replacements[0].newId;
+ g=JSON.parse(JSON.stringify(g));
+ assert.ok(engine.undo(g));
+ assert.equal(JSON.stringify(g.groups),before);
+ assert.equal(JSON.stringify(g.log[0]),first);
+ assert.ok(!g.groups.flat().includes(replacement));
+ // Never reintroduce a previously reserved title into a later slot.
+ assert.ok(engine.everReserved(g,movies.find(m=>m.id===replacement)));
+});
+
+test('skip both replaces distinct movies, allows exhaustion, and finishes with no duplicates',()=>{
+ const g=engine.start(movies,[],4,[],random(13),40);
+ const {a,b}=engine.plan(g).match;
+ assert.ok(engine.record(g,'unseen-both'));
+ assert.equal(engine.replaceUnseen(g,movies,[],[g.movies[a],g.movies[b]],[],random(93)),2);
+ assert.equal(g.groups[0].length,10);
+ assert.equal(new Set(g.groups.flat()).size,40);
+ assert.ok(!g.groups.flat().includes(a)&&!g.groups.flat().includes(b));
+ let sawPlayin=false;
+ for(let i=0;i<5000;i++){
+  const plan=engine.plan(g);
+  if(plan.phase==='complete'){assert.ok(plan.champion);assert.ok(sawPlayin);return;}
+  if(['playin','knockout','runnerup'].includes(plan.phase)){
+   if(plan.phase==='playin')sawPlayin=true;
+   assert.equal(engine.record(g,'unseen',plan.match.a),false);
+  }
+  assert.ok(plan.phase==='reveal'?engine.record(g,'advance'):engine.record(g,'pick',plan.match.a));
+ }
+ assert.fail('Replacement tournament did not finish');
+});
+
+test('exhausted catalog cannot recycle any reserved movie',()=>{
+ const small=movies.slice(0,40),g=engine.start(small,[],4,[],random(8),40);
+ const m=engine.plan(g).match;
+ assert.ok(engine.record(g,'unseen',m.a));
+ assert.equal(engine.replaceUnseen(g,small,[],[g.movies[m.a]],[],random(2)),0);
+ assert.ok(engine.plan(g).skipped.includes(m.a));
+});
+
+test('anonymous telemetry exposes counts only, not identities or decisions',()=>{
+ const counts=vm.runInNewContext(source+'\ngameplayCounts');
+ const g=engine.start(movies,[],4,[],random(2),40,[],[movies.slice(0,40)]);
+ const start=counts(g,'start');
+ assert.equal(start.p_films,40);
+ assert.equal(start.p_returning,4);
+ const {a,b}=engine.plan(g).match;
+ engine.record(g,'unseen-both');
+ engine.replaceUnseen(g,movies,[],[g.movies[a],g.movies[b]],[],random(2));
+ const end=counts(g,'abandon',engine.plan(g));
+ assert.equal(end.p_unseen_actions,1);
+ assert.equal(end.p_unseen_films,2);
+ assert.equal(end.p_replacements,2);
+ assert.equal(end.p_eligible,40);
+ assert.ok(Object.values(end).every(value=>typeof value==='number'||value==='abandon'));
+ assert.equal(Object.keys(end).length,10);
+});
+
+
 test('unseen choices are available in group matchups but not contender or playoff rounds',()=>{
   const game=engine.start(movies,[],4,[],random(2026),40)
   const checked=new Set()

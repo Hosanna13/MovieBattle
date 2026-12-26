@@ -371,7 +371,7 @@ input{background:var(--panel);color:var(--panel-ink);border-color:var(--line)}
  <div class="practice"><button type="button">Shrek</button><button type="button">Catching Fire</button></div>
  <p role="status">Tap a title. This won’t change your game.</p>
  <h3>Haven’t seen a movie?</h3>
- <p>During initial group matchups, tap <b>Haven’t seen</b> under a poster, or <b>Haven’t seen either</b>. Once contenders compete for the group win or enter the playoffs, choose a winner.</p>
+ <p>During initial group matchups, tap <b>Haven’t seen</b> under a poster, or <b>Haven’t seen either</b>. Unseen movies are replaced when possible. Once contenders compete for the group win or enter the playoffs, choose a winner.</p>
  <h3>Love them equally?</h3>
  <p>Choose <b>Tie</b> when it’s available. In the playoffs, you’ll need to pick one.</p>
  <h3>Picked by mistake?</h3>
@@ -696,6 +696,20 @@ const tournamentEngine=(()=>{
   }
   s.dedupeVersion=1;return changed;
  }
+ // Previous pools are ordered oldest to newest. Index by both ID and canonical title.
+ function lastAppearances(pools){
+  const last=new Map();
+  (pools||[]).forEach((list,i)=>{for(const m of list||[]){
+   const id=typeof m==='string'?m:m?.id;
+   if(id)last.set('id:'+id,i);
+   if(typeof m==='object'&&m?.title){const tk=titleKey(m);if(tk)last.set('title:'+tk,i);}
+  }});return last;
+ }
+ function lastSeen(m,last){return Math.max(last.get('id:'+m.id)??-1,last.get('title:'+titleKey(m))??-1);}
+ function leastRecentlySeen(pool,pools,rng=Math.random){
+  const last=lastAppearances(pools);
+  return engine.shuffle(pool,rng).sort((a,b)=>lastSeen(a,last)-lastSeen(b,last));
+ }
  function start(base,remote,groupCount=4,excluded=[],rng=Math.random,requestedTotal=40,mustInclude=[],previousTournaments=[]){
   if(!groupSizes.includes(groupCount))groupCount=4;
   const total=Math.max(1,Math.min(groupCount*20,Math.max(groupCount*8,Number(requestedTotal)||40)));
@@ -765,7 +779,7 @@ const tournamentEngine=(()=>{
    const freshPicks=[...fa,...fb,...engine.shuffle(freshPool.filter(m=>!fUsed.has(m.id)),rng).slice(0,Math.max(0,freshNeed-fa.length-fb.length))];
    const pickedIds=new Set([...chosenReturning,...freshPicks].map(m=>m.id));
    const fallbackNeed=Math.max(0,need-chosenReturning.length-freshPicks.length);
-   const fallback=fallbackNeed?engine.shuffle(all.filter(m=>!pickedIds.has(m.id)),rng).slice(0,fallbackNeed):[];
+   const fallback=fallbackNeed?leastRecentlySeen(all.filter(m=>!pickedIds.has(m.id)),prevLists,rng).slice(0,fallbackNeed):[];
    filler=engine.shuffle([...chosenReturning,...freshPicks,...fallback],rng);
   }else{
    const a=engine.shuffle(all.filter(m=>m.source!=='Wikidata'),rng).slice(0,Math.floor(need*.8));
@@ -785,7 +799,10 @@ const tournamentEngine=(()=>{
   let cursor=required.length;
   for(const m of trimmedFiller){groups[cursor%groupCount].push(m.id);cursor++;}
   groups.forEach((g,idx)=>{groups[idx]=engine.shuffle(g,rng);});
-  const state={mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,runnerUpPlayoff:true,groupAppearances:{},format:groupCount,knockoutGroupOrder:engine.shuffle(groups.map((_,i)=>i),rng),movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};seedRoster(state);return state;
+  const state={mode:'tournament',version:2,largeGroups:true,dedupeVersion:1,fairStartGroup:0,runnerUpPlayoff:true,groupAppearances:{},format:groupCount,knockoutGroupOrder:engine.shuffle(groups.map((_,i)=>i),rng),movies:Object.fromEntries(selected.map(m=>[m.id,m])),groups,log:[],votes:0};seedRoster(state);
+  const last=lastAppearances(previousTournaments);
+  state.initialDraw={films:selected.length,returning:selected.filter(m=>lastSeen(m,last)>=0).length,groups:groupCount};
+  return state;
  }
  function roundName(n){return n===2?'Grand final':n===4?'Semifinals':n===8?'Quarterfinals':'Round of '+n;}
  function plan(s){
@@ -969,23 +986,113 @@ const tournamentEngine=(()=>{
  function record(s,kind,choice){
   const p=plan(s),m=p.match;
   if(p.phase==='reveal'&&kind==='advance'){s.log.push({phase:'reveal',g:p.g,kind,choice:p.winner});return true;}
-  if(!m||!['pick','tie','unseen','unseen-both'].includes(kind)||kind==='tie'&&m.phase!=='prelim'||['unseen-both','asset-unavailable-both'].includes(kind)&&(!m.a||!m.b)||!['tie','unseen-both','asset-unavailable-both'].includes(kind)&&choice!==m.a&&choice!==m.b)return false;
-  if((kind==='unseen'||kind==='unseen-both')&&!['prelim','confirm'].includes(m.phase))return false;
+  if(!m||!['pick','tie','unseen','unseen-both'].includes(kind)||kind.startsWith('unseen')&&!['prelim','confirm'].includes(m.phase)||kind==='tie'&&m.phase!=='prelim'||['unseen-both','asset-unavailable-both'].includes(kind)&&(!m.a||!m.b)||!['tie','unseen-both','asset-unavailable-both'].includes(kind)&&choice!==m.a&&choice!==m.b)return false;
   if(!choice&&!['tie','unseen-both','asset-unavailable-both'].includes(kind))return false;
   s.log.push({...m,kind,choice:choice||null});s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return true;
  }
- function undo(s){if(!s.log.length)return null;let last=s.log.pop();while(last?.phase==='reveal'&&s.log.length)last=s.log.pop();s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return last;}
- return {start,plan,record,undo,groupSizes,unseenIds,titleKey,uniqueCatalog,repairUnplayed,identityKeys,claimAppearance,appearanceConflict,migrationAppearances,reserveGroupMovie,rosterConflict,everReserved,seedRoster};
+ // Replace skipped preliminary films without replaying unaffected decisions.
+ // The unseen event records the original slot so undo survives reloads.
+ function replaceUnseen(s,base,remote,excluded,previousTournaments=[],rng=Math.random){
+  const e=s.log.at(-1);
+  if(!e||!['prelim','confirm'].includes(e.phase)||!Number.isInteger(e.g)||e.replacements)return 0;
+  const ids=unseenIds(e);if(!ids.length)return 0;
+  const group=s.groups[e.g];if(!group)return 0;
+  const occupied=new Set(Object.values(s.movies).flatMap(identityKeys));
+  const banned=new Set([...excluded,...ids.map(id=>s.movies[id]).filter(Boolean)].flatMap(m=>typeof m==='string'?['id:'+m]:identityKeys(m)));
+  const pool=leastRecentlySeen(uniqueCatalog(base,remote,excluded,rng).filter(m=>!identityKeys(m).some(k=>occupied.has(k)||banned.has(k))&&!everReserved(s,m)&&!(s.metadataRejected||[]).includes(m.id)),previousTournaments,rng);
+  const last=lastAppearances(previousTournaments);
+  e.replacements=[];
+  for(const id of ids){
+   const slot=group.indexOf(id);if(slot<0||!pool.length)continue;
+   const oldest=lastSeen(pool[0],last),source=s.movies[id]?.source;
+   const same=pool.findIndex(m=>lastSeen(m,last)===oldest&&(m.source==='Wikidata')===(source==='Wikidata'));
+   const replacement=pool.splice(same<0?0:same,1)[0];
+   reserveGroupMovie(s,e.g,s.movies[id]);
+   group[slot]=replacement.id;s.movies[replacement.id]=replacement;
+   reserveGroupMovie(s,e.g,replacement);
+   e.replacements.push({slot,oldId:id,newId:replacement.id});
+  }
+  return e.replacements.length;
+ }
+ function undo(s){if(!s.log.length)return null;let last=s.log.pop();while(last?.phase==='reveal'&&s.log.length)last=s.log.pop();
+  for(const swap of last?.replacements||[]){
+   const group=s.groups[last.g];if(!group)continue;
+   // A metadata repair may already have swapped the replacement again.
+   const current=group[swap.slot];group[swap.slot]=swap.oldId;
+   if(current!==swap.oldId&&!s.groups.some(g=>g.includes(current))&&!s.log.some(e=>[e.a,e.b,e.choice].includes(current)))delete s.movies[current];
+   if(swap.newId!==current&&!s.groups.some(g=>g.includes(swap.newId))&&!s.log.some(e=>[e.a,e.b,e.choice].includes(swap.newId)))delete s.movies[swap.newId];
+  }
+  s.votes=s.log.filter(e=>e.kind==='pick'&&e.phase!=='confirm'||e.kind==='tie').length;return last;}
+ return {start,plan,record,undo,groupSizes,unseenIds,titleKey,uniqueCatalog,repairUnplayed,identityKeys,claimAppearance,appearanceConflict,migrationAppearances,reserveGroupMovie,rosterConflict,everReserved,seedRoster,replaceUnseen,leastRecentlySeen,lastAppearances,lastSeen};
 })();
 
 const starterMovies=[{"id":"starter:1","title":"The Lion King","year":"1994","source":"Starter catalog"},{"id":"starter:2","title":"The Lion King II: Simba’s Pride","year":"1998","source":"Starter catalog"},{"id":"starter:3","title":"The Miracle Season","year":"2018","source":"Starter catalog"},{"id":"starter:4","title":"Shrek","year":"2001","source":"Starter catalog"},{"id":"starter:5","title":"Shrek 2","year":"2004","source":"Starter catalog"},{"id":"starter:6","title":"Gnomeo & Juliet","year":"2011","source":"Starter catalog"},{"id":"starter:7","title":"Bottoms","year":"2023","source":"Starter catalog"},{"id":"starter:8","title":"Interstellar","year":"2014","source":"Starter catalog"},{"id":"starter:9","title":"Spirited Away","year":"2001","source":"Starter catalog"},{"id":"starter:10","title":"The Dark Knight","year":"2008","source":"Starter catalog"},{"id":"starter:11","title":"Black Panther","year":"2018","source":"Starter catalog"},{"id":"starter:12","title":"Everything Everywhere All at Once","year":"2022","source":"Starter catalog"},{"id":"starter:13","title":"The Matrix","year":"1999","source":"Starter catalog"},{"id":"starter:14","title":"Get Out","year":"2017","source":"Starter catalog"},{"id":"starter:15","title":"Inception","year":"2010","source":"Starter catalog"},{"id":"starter:16","title":"Spider-Man: Into the Spider-Verse","year":"2018","source":"Starter catalog"},{"id":"starter:17","title":"Spider-Man: Across the Spider-Verse","year":"2023","source":"Starter catalog"},{"id":"starter:18","title":"The Incredibles","year":"2004","source":"Starter catalog"},{"id":"starter:19","title":"The Devil Wears Prada","year":"2006","source":"Starter catalog"},{"id":"starter:20","title":"Mean Girls","year":"2004","source":"Starter catalog"},{"id":"starter:21","title":"Legally Blonde","year":"2001","source":"Starter catalog"},{"id":"starter:22","title":"The Truman Show","year":"1998","source":"Starter catalog"},{"id":"starter:23","title":"The Shawshank Redemption","year":"1994","source":"Starter catalog"},{"id":"starter:24","title":"Parasite","year":"2019","source":"Starter catalog"},{"id":"starter:25","title":"The Grand Budapest Hotel","year":"2014","source":"Starter catalog"},{"id":"starter:26","title":"Titanic","year":"1997","source":"Starter catalog"},{"id":"starter:27","title":"The Lord of the Rings: The Fellowship of the Ring","year":"2001","source":"Starter catalog"},{"id":"starter:28","title":"Jurassic Park","year":"1993","source":"Starter catalog"},{"id":"starter:29","title":"The Princess and the Frog","year":"2009","source":"Starter catalog"},{"id":"starter:30","title":"Moana","year":"2016","source":"Starter catalog"},{"id":"starter:31","title":"Mulan","year":"1998","source":"Starter catalog"},{"id":"starter:32","title":"Ratatouille","year":"2007","source":"Starter catalog"},{"id":"starter:33","title":"Coco","year":"2017","source":"Starter catalog"},{"id":"starter:34","title":"Toy Story","year":"1995","source":"Starter catalog"},{"id":"starter:35","title":"Finding Nemo","year":"2003","source":"Starter catalog"},{"id":"starter:36","title":"The Parent Trap","year":"1998","source":"Starter catalog"},{"id":"starter:37","title":"Matilda","year":"1996","source":"Starter catalog"},{"id":"starter:38","title":"The Hunger Games","year":"2012","source":"Starter catalog"},{"id":"starter:39","title":"The Social Network","year":"2010","source":"Starter catalog"},{"id":"starter:40","title":"Whiplash","year":"2014","source":"Starter catalog"},{"id":"starter:41","title":"La La Land","year":"2016","source":"Starter catalog"},{"id":"starter:42","title":"Moonlight","year":"2016","source":"Starter catalog"},{"id":"starter:43","title":"The Color Purple","year":"1985","source":"Starter catalog"},{"id":"starter:44","title":"Hidden Figures","year":"2016","source":"Starter catalog"},{"id":"starter:45","title":"Clueless","year":"1995","source":"Starter catalog"},{"id":"starter:46","title":"10 Things I Hate About You","year":"1999","source":"Starter catalog"},{"id":"starter:47","title":"Friday","year":"1995","source":"Starter catalog"},{"id":"starter:48","title":"The Pursuit of Happyness","year":"2006","source":"Starter catalog"},{"id":"starter:49","title":"The Breakfast Club","year":"1985","source":"Starter catalog"},{"id":"starter:50","title":"The Sound of Music","year":"1965","source":"Starter catalog"},{"id":"starter:51","title":"Back to the Future","year":"1985","source":"Starter catalog"},{"id":"starter:52","title":"Jaws","year":"1975","source":"Starter catalog"},{"id":"starter:53","title":"Alien","year":"1979","source":"Starter catalog"},{"id":"starter:54","title":"Rocky","year":"1976","source":"Starter catalog"},{"id":"starter:55","title":"Good Will Hunting","year":"1997","source":"Starter catalog"},{"id":"starter:56","title":"The Godfather","year":"1972","source":"Starter catalog"},{"id":"starter:57","title":"Pulp Fiction","year":"1994","source":"Starter catalog"},{"id":"starter:58","title":"The Silence of the Lambs","year":"1991","source":"Starter catalog"},{"id":"starter:59","title":"The Prestige","year":"2006","source":"Starter catalog"},{"id":"starter:60","title":"The Avengers","year":"2012","source":"Starter catalog"},{"id":"starter:61","title":"Avengers: Endgame","year":"2019","source":"Starter catalog"},{"id":"starter:62","title":"The LEGO Movie","year":"2014","source":"Starter catalog"},{"id":"starter:63","title":"Frozen","year":"2013","source":"Starter catalog"},{"id":"starter:64","title":"Tangled","year":"2010","source":"Starter catalog"},{"id":"starter:65","title":"The Princess Bride","year":"1987","source":"Starter catalog"},{"id":"starter:66","title":"Dune","year":"2021","source":"Starter catalog"},{"id":"starter:67","title":"Dune: Part Two","year":"2024","source":"Starter catalog"},{"id":"starter:68","title":"Barbie","year":"2023","source":"Starter catalog"},{"id":"starter:69","title":"Oppenheimer","year":"2023","source":"Starter catalog"},{"id":"starter:70","title":"Wicked","year":"2024","source":"Starter catalog"}];
+// Only counts are sent. Delivery receipts are generated independently of profiles.
+function gameplayCounts(s,kind,plan=null){
+ const start=kind==='start',draw=s.initialDraw||{};
+ const log=s.log||[],unseenEvents=log.filter(e=>e.kind==='unseen'||e.kind==='unseen-both');
+ const removed=new Set(plan?.skipped||[]);
+ const sizes=(s.groups||[]).map(group=>group.filter(id=>!removed.has(id)).length);
+ return {
+  p_kind:kind,p_films:start?draw.films||0:0,p_returning:start?draw.returning||0:0,
+  p_comparisons:start?0:s.votes||0,
+  p_unseen_actions:start?0:unseenEvents.length,
+  p_unseen_films:start?0:unseenEvents.reduce((n,e)=>n+(e.kind==='unseen-both'?2:1),0),
+  p_replacements:start?0:unseenEvents.reduce((n,e)=>n+(e.replacements||[]).length,0),
+  p_eligible:start?0:sizes.reduce((a,b)=>a+b,0),
+  p_groups:start?0:sizes.length,p_undersized:start?0:sizes.filter(n=>n<4).length
+ };
+}
 (function movieBattleApp(){
 const E=engine, app=document.querySelector('#app'), dialog=document.querySelector('#dialog'), dialogBody=document.querySelector('#dialog-body');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
-let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v6-images',Object.fromEntries(Object.entries(read('mb-v5-images',{})).filter(([,c])=>c?.value?.url&&c.value.year&&c.value.year!=='unknown'))),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=0,rankFilter='',rankLimit=60;
+let profiles=read('mb-v2-profiles',{}),active=read('mb-v2-active',null),api=read('mb-v2-api',[]),media=read('mb-v6-images',Object.fromEntries(Object.entries(read('mb-v5-images',{})).filter(([,c])=>c?.value?.url&&c.value.year&&c.value.year!=='unknown'))),original=[],base=[],pending=new Map(),loading=false,ready=false,notice='',decadeIndex=Math.max(0,Math.floor(Number(read('mb-wikidata-cursor',0))||0)),rankFilter='',rankLimit=60;
 const decades=[2000,2010,1990,2020,1980,1970,1960,1950];
+const discoveryPageSize=180,discoveryPages=2;let discoveryInFlight=null;
 const emailReady=true;
+// Opt in per browser. No analytics requests are made without consent.
+const statsConsentKey='mb-anonymous-stats-consent',statsQueueKey='mb-anonymous-stats-queue';
+let statsSending=false,statsRetryAfter=0;
+function statsEnabled(){return read(statsConsentKey,false)===true;}
+function readStatsQueue(){const q=read(statsQueueKey,[]);return Array.isArray(q)?q.filter(e=>e?.data&&Date.now()-e.at<7*86400000):[];}
+function writeStatsQueue(q){try{localStorage.setItem(statsQueueKey,JSON.stringify(q));return true;}catch{return false;}}
+function queueStats(s,kind,plan=null){
+ if(!statsEnabled()||!s?.initialDraw||s.mode!=='tournament'||s.statsTerminal||
+    (kind==='start'?s.statsStarted:!s.statsStarted))return;
+ if(!globalThis.crypto?.randomUUID)return;
+ const q=readStatsQueue();
+ const data={p_receipt:crypto.randomUUID(),...gameplayCounts(s,kind,plan)};
+ if(!writeStatsQueue([...q,{at:Date.now(),data}].slice(-100)))return;
+ if(kind==='start')s.statsStarted=true;else s.statsTerminal=true;
+ flushStats().catch(()=>{});
+}
+async function flushStats(){
+ if(statsSending||!statsEnabled()||Date.now()<statsRetryAfter)return;
+ if(!readStatsQueue().length)return;
+ statsSending=true;
+ try{
+  const {projectUrl,publishableKey}=await import('./player-store.mjs');
+  while(statsEnabled()){
+   const event=readStatsQueue()[0];if(!event)break;
+   const response=await fetch(projectUrl+'/rest/v1/rpc/record_anonymous_gameplay',{
+    method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+    headers:{apikey:publishableKey,'Content-Type':'application/json'},
+    body:JSON.stringify(event.data),signal:AbortSignal.timeout(8000)
+   });
+   if(!response.ok){statsRetryAfter=Date.now()+300000;break;}
+   if(!writeStatsQueue(readStatsQueue().filter(e=>e.data.p_receipt!==event.data.p_receipt)))break;
+  }
+ }catch{statsRetryAfter=Date.now()+300000;}
+ finally{statsSending=false;}
+}
+function endStats(s){
+ if(!s?.initialDraw||s.statsTerminal)return;
+ const plan=T.plan(s);
+ queueStats(s,plan.phase==='complete'&&plan.champion?'complete':'abandon',plan);
+}
+window.addEventListener('online',()=>flushStats().catch(()=>{}));
+
 let accountApi, cloud=null;
 let friendsMod=null, friendsApi=null, kyfData=null, kyfTab='games', kyfLoading=false, kyfError='', kyfSchemaMissing=false, kyfSearchResults=null, kyfSearchQuery='', kyfSearchLoading=false, kyfSearchError='', kyfSearchTimer=null, kyfSearchSeq=0, kyfScreenActive=false, homeScreenActive=true;
 const kyfScoringInFlight=new Set();
@@ -1171,7 +1278,7 @@ function accountDialog(mode='login',email='',message=''){
 }
 
 const profile=()=>cloud?.profile??profiles[active], game=()=>profile()?.game;
-function save(){syncAccount();try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(cloud?null:active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v6-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
+function save(){syncAccount();flushStats().catch(()=>{});try{localStorage.setItem('mb-v2-profiles',JSON.stringify(profiles));localStorage.setItem('mb-v2-active',JSON.stringify(cloud?null:active));localStorage.setItem('mb-v2-api',JSON.stringify(api));localStorage.setItem('mb-v6-images',JSON.stringify(media));}catch{notice='Device storage is full or unavailable. Export your results before closing.';}}
 function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn);}
 const button=(id,label,cls='')=>`<button id="${id}" class="${cls}">${label}</button>`;
 function set(html){app.innerHTML=html;document.getElementById('header-account').textContent=cloud?'Account':'Sign in';document.querySelector('#player-label').textContent=profile()?.name||'Guest';document.querySelector('#header-progress').textContent=game()?`${game().votes.toLocaleString()} battles`:'Ready to play';updateFriendsHeader();}
@@ -1526,7 +1633,8 @@ function previousTournamentPools(p){
   if(!entry||seenRefs.has(entry)||!entry.movies)continue;
   seenRefs.add(entry);
   const ids=Array.isArray(entry.groups)?entry.groups.flat():Object.keys(entry.movies);
-  const movies=ids.map(id=>entry.movies[id]||(id?{id}:null)).filter(Boolean);
+  const roster=(entry.rosterHistory||[]).flat();
+  const movies=[...new Map([...roster,...ids.map(id=>entry.movies[id]||(id?{id}:null)).filter(Boolean)].map(m=>[m.id,m])).values()];
   if(movies.length)tours.push(movies);
  }
  return tours;
@@ -1538,6 +1646,7 @@ function tournamentNew(p,count,total,groupSize,kyfOptions=null){
  const exclusions=Object.values(excludedFilms(p));
  const prevPools=previousTournamentPools(p);
  if(p.game){
+  endStats(p.game);
   if(p.game.kyfSessionId&&!p.game.kyfScored&&cloud){
    const oldSessionId=p.game.kyfSessionId;
    ensureFriendsApi().then(apiClient=>apiClient.abandonTournament(oldSessionId)).then(()=>refreshKyf(true)).catch(()=>{});
@@ -1546,6 +1655,7 @@ function tournamentNew(p,count,total,groupSize,kyfOptions=null){
  }
  const mustInclude=Array.isArray(kyfOptions?.candidates)?kyfOptions.candidates:[];
  p.lastMode='regular';p.game=T.start(base,api,count,exclusions,Math.random,total,mustInclude,prevPools);
+ queueStats(p.game,'start');
  if(kyfOptions?.sessionId){
   p.game.kyfSessionId=kyfOptions.sessionId;
   p.game.kyfCandidates=mustInclude.map(m=>({id:m.id,title:m.title,year:m.year||''}));
@@ -1557,9 +1667,8 @@ function tournamentNew(p,count,total,groupSize,kyfOptions=null){
  save();render();window.scrollTo({top:0,behavior:'instant'});
  if(isFirstTournament)showHelp(true);
  // Keep the online catalog stocked with fresh films for future draws.
- const playedIds=new Set(prevPools.flat().map(m=>m.id));
- for(const id of Object.keys(p.game.movies||{}))playedIds.add(id);
- const freshLeft=T.uniqueCatalog(base,api,exclusions).filter(m=>!playedIds.has(m.id)).length;
+ const last=T.lastAppearances([...prevPools,Object.values(p.game.movies||{})]);
+ const freshLeft=T.uniqueCatalog(base,api,exclusions).filter(m=>T.lastSeen(m,last)<0).length;
  if(freshLeft<Math.max(total*1.5,80))discoverBatch().catch(()=>{});
 }
 
@@ -1734,7 +1843,7 @@ function endTournamentDialog(){
  if(!p||!s)return;
  const hasVotes=(s.votes||0)>0,isKyfActive=!!(s.kyfSessionId&&!s.kyfScored);
  const kyfWarning=isKyfActive?' This will also cancel your active Know Your Friends game without revealing guesses or awarding points.':'';
- dialogBody.innerHTML='<h2>End tournament?</h2><p class="muted">'+(hasVotes?'Your '+s.votes.toLocaleString()+' decision'+(s.votes===1?'':'s')+' will be saved to Tournament history as an unfinished tournament. No champion will be recorded.':'No picks have been recorded yet. Ending now returns you to setup or home.')+kyfWarning+'</p><div class="settings-links"><button type="button" class="primary wide" id="confirm-end-new">End &amp; start new tournament</button><button type="button" class="ghost wide" id="confirm-end-home">End tournament</button></div>';
+ dialogBody.innerHTML='<h2>End tournament?</h2><p class="muted">'+(hasVotes?'Your '+s.votes.toLocaleString()+' decision'+(s.votes===1?'':'s')+' will be saved to Tournament history as an unfinished tournament. No champion will be recorded.':'No picks have been recorded yet. The draw is saved in history; no champion will be recorded.')+kyfWarning+'</p><div class="settings-links"><button type="button" class="primary wide" id="confirm-end-new">End &amp; start new tournament</button><button type="button" class="ghost wide" id="confirm-end-home">End tournament</button></div>';
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
  const finish=startNewNext=>{
@@ -1743,7 +1852,8 @@ function endTournamentDialog(){
    const sid=s.kyfSessionId;
    ensureFriendsApi().then(apiClient=>apiClient.abandonTournament(sid)).then(()=>refreshKyf(true)).catch(()=>{});
   }
-  if(hasVotes)archiveGame(p);
+  endStats(s);
+  if(s.groups?.length||hasVotes)archiveGame(p);
   p.game=null;p.screen='battle';currentAssetGate=null;notice='';resultTab='champion';
   save();
   if(startNewNext)openSetup(p);
@@ -1827,13 +1937,18 @@ function settingsDialog(){
  const p=profile(),mode=document.documentElement.dataset.theme||'light',custom=prefs.custom?.[mode]||skins.paper[mode];
  dialogBody.innerHTML='<h2>Settings</h2><label>Appearance</label><div class="settings-segment">'+['light','dark','system'].map(x=>'<button data-mode="'+x+'" class="'+(prefs.appearance===x?'selected':'')+'">'+x[0].toUpperCase()+x.slice(1)+'</button>').join('')+'</div><label>Color theme</label><div class="skin-grid">'+Object.entries(skins).map(([id,skin])=>'<button class="skin '+(prefs.skin===id?'selected':'')+'" data-skin="'+id+'"><span class="swatches">'+skin[mode].map(c=>'<i style="background:'+c+'"></i>').join('')+'</span><span>'+skin.name+'</span></button>').join('')+'<button class="skin '+(prefs.skin==='custom'?'selected':'')+'" data-skin="custom"><span class="swatches">'+custom.map(c=>'<i style="background:'+esc(c)+'"></i>').join('')+'</span><span>Custom</span></button></div>'+
  '<div id="custom-colors" '+(prefs.skin==='custom'?'':'hidden')+'><label>Custom colors · '+mode+'</label><div class="color-fields">'+['Background','Card surface','Accent','Secondary'].map((name,i)=>'<label>'+name+'<input type="color" data-color="'+i+'" value="'+esc(custom[i])+'"></label>').join('')+'</div><button class="ghost wide" id="reset-colors">Reset custom colors</button></div>'+
- '<label class="check-setting"><span>Selection animations</span><input id="animate-setting" type="checkbox" '+(prefs.animations?'checked':'')+'></label><div class="settings-links">'+(p?'<button class="ghost wide" id="manage-unseen">Manage unseen movies · '+Object.keys(excludedFilms(p)).length+'</button><button class="ghost wide" id="tour-history">Tournament history</button><button class="ghost wide" id="new-tour-setting">New tournament</button>'+(p.game?'<button class="ghost wide" id="end-tour-setting">End current tournament</button>':'')+'<button class="ghost wide" id="export-current">Export current tournament</button><button class="ghost wide" id="report-repeat">Report a repeated movie</button>':'')+'<button class="ghost wide" id="movie-credits">Movie credits</button>'+(cloud?'<button class="ghost wide" id="change-password">Change password</button><button class="ghost wide" id="manage-players">Sign out</button>':p?'<button class="ghost wide" id="settings-signin">Save guest progress to an account</button>':'<button class="ghost wide" id="settings-signin">Sign in</button>')+'</div>';
+ '<label class="check-setting"><span>Selection animations</span><input id="animate-setting" type="checkbox" '+(prefs.animations?'checked':'')+'></label><label class="check-setting"><span>Share anonymous gameplay statistics</span><input id="stats-setting" type="checkbox" '+(statsEnabled()?'checked':'')+'></label><p class="muted" style="font-size:12px;margin:4px 0 12px">Optional. Shares only counts for new tournaments (completion, comparisons, unseen movies, repeats and replacements). No usernames, movie titles, votes or account IDs are sent. Turn off at any time.</p><div class="settings-links">'+(p?'<button class="ghost wide" id="manage-unseen">Manage unseen movies · '+Object.keys(excludedFilms(p)).length+'</button><button class="ghost wide" id="tour-history">Tournament history</button><button class="ghost wide" id="new-tour-setting">New tournament</button>'+(p.game?'<button class="ghost wide" id="end-tour-setting">End current tournament</button>':'')+'<button class="ghost wide" id="export-current">Export current tournament</button><button class="ghost wide" id="report-repeat">Report a repeated movie</button>':'')+'<button class="ghost wide" id="movie-credits">Movie credits</button>'+(cloud?'<button class="ghost wide" id="change-password">Change password</button><button class="ghost wide" id="manage-players">Sign out</button>':p?'<button class="ghost wide" id="settings-signin">Save guest progress to an account</button>':'<button class="ghost wide" id="settings-signin">Sign in</button>')+'</div>';
  if(!dialog.open)dialog.showModal();
  dialogBody.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{prefs.appearance=btn.dataset.mode;applyTheme();settingsDialog();});
  dialogBody.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{prefs.skin=btn.dataset.skin;applyTheme();settingsDialog();});
  dialogBody.querySelectorAll('[data-color]').forEach(input=>input.oninput=()=>{prefs.custom??={light:[...skins.paper.light],dark:[...skins.paper.dark]};prefs.custom[mode]=[...(prefs.custom[mode]||skins.paper[mode])];prefs.custom[mode][Number(input.dataset.color)]=input.value;prefs.skin='custom';applyTheme();});
  const reset=dialogBody.querySelector('#reset-colors');if(reset)reset.onclick=()=>{prefs.custom[mode]=[...skins.paper[mode]];applyTheme();settingsDialog();};
  dialogBody.querySelector('#animate-setting').onchange=e=>{prefs.animations=e.target.checked;applyTheme();};
+ dialogBody.querySelector('#stats-setting').onchange=e=>{
+  try{localStorage.setItem(statsConsentKey,JSON.stringify(e.target.checked));if(!e.target.checked)localStorage.removeItem(statsQueueKey);}
+  catch{e.target.checked=statsEnabled();return;}
+  if(e.target.checked)flushStats().catch(()=>{});
+ };
  const attach=(id,fn)=>{const btn=dialogBody.querySelector('#'+id);if(btn)btn.onclick=fn;};
  attach('settings-signin',()=>{migrationId=profiles[active]?active:null;accountDialog();});attach('change-password',()=>accountDialog('change'));attach('manage-players',()=>accountDialog('logout'));attach('manage-unseen',unseenDialog);attach('tour-history',tournamentArchive);attach('new-tour-setting',()=>openSetup(p));attach('end-tour-setting',endTournamentDialog);attach('export-current',exportCurrentTournament);attach('report-repeat',reportRepeatDialog);attach('movie-credits',creditsDialog);
 }
@@ -1886,12 +2001,12 @@ function groupLabel(g){return 'Group '+String.fromCharCode(65+g);}
 function tourProgress(s,p){
  const total=s.groups.length,done=p.phase==='prelim'||p.phase==='playin'||p.phase==='confirm'?p.g:p.phase==='reveal'?p.g+1:total;
  const label=p.phase==='runnerup'?'Runner-up playoff':p.phase==='knockout'?p.label:p.phase==='playin'?'Group finale · '+(p.contenders||2)+' contenders':p.phase==='confirm'?'Check eligibility':p.phase==='reveal'?groupLabel(p.g)+' complete':groupLabel(p.g);
- const appeared=new Set(s.log.filter(e=>e.g===p.g&&['prelim','playin','confirm'].includes(e.phase)).flatMap(e=>[e.a,e.b].filter(Boolean)));const groupSize=s.groups[p.g]?.length||0;
+ const activeGroup=new Set((s.groups[p.g]||[]).filter(id=>!p.skipped.includes(id)));const appeared=new Set(s.log.filter(e=>e.g===p.g&&['prelim','playin','confirm'].includes(e.phase)).flatMap(e=>[e.a,e.b].filter(id=>activeGroup.has(id))));const groupSize=s.groups[p.g]?.length||0;
  const progress=p.phase==='knockout'||p.phase==='runnerup'?100:Math.round((done+(p.phase==='prelim'||p.phase==='playin'||p.phase==='confirm'?appeared.size/Math.max(1,groupSize):0))/Math.max(1,total)*100);
  const kyfTag=s.kyfSessionId?' · Know Your Friends (guesses hidden)':'';
  return '<div class="minimal-progress"><div class="progress-track"><span style="width:'+progress+'%"></span></div><div class="progress-details"><span>'+esc(label+kyfTag)+'</span><span>'+ (p.phase==='runnerup'?'Second-chance 2nd place':p.phase==='knockout'?'Playoffs':(groupSize?appeared.size+' / '+groupSize+' films appeared · ':'')+(Math.min(p.g+1,total)+' of '+total+' groups'))+'</span></div></div>';
 }
-function minimalContender(m,side,allowUnseen){
+function minimalContender(m,side,allowUnseen=false){
  return '<section class="contender '+side+'"><button class="choice" data-pick="'+esc(m.id)+'" aria-label="Choose '+esc(m.title)+'">'+art(m)+'<div class="choice-label"><div><h2>'+esc(m.title)+'</h2><span class="movie-year" data-year="'+esc(m.id)+'">'+esc(verifiedYear(m,media[m.id]?.value))+'</span></div><kbd class="pick-key">'+(side==='left'?'1':'2')+'</kbd></div></button><div class="card-bottom">'+(allowUnseen?'<button type="button" class="unseen" data-unseen="'+esc(m.id)+'">Haven’t seen</button>':'')+'<button type="button" class="info-btn" data-info="'+esc(m.id)+'" aria-label="Movie summary for '+esc(m.title)+'" title="Movie info (I)">i</button></div></section>';
 }
 function trimSummary(raw){
@@ -2057,9 +2172,14 @@ function commitChoice(kind,id){
  if(!T.record(s,kind,id))return;
  if(cloud)p.lastMode='regular';
  if(match.phase==='knockout')restorePicks(s);
- for(const excludedId of T.unseenIds(s.log.at(-1)))markUnseen(p,excludedId);
+ const unseen=T.unseenIds(s.log.at(-1));
+ for(const excludedId of unseen)markUnseen(p,excludedId);
+ const replaced=unseen.length?T.replaceUnseen(s,base,api,Object.values(excludedFilms(p)),previousTournamentPools({...p,game:null})):0;
  save();
- if(kind==='tie')notice='Tie recorded — both earn ½ point and remain eligible for the group playoff.';else notice='';
+ if(unseen.length){
+  notice=replaced===unseen.length?'Unseen '+(replaced===1?'movie replaced.':'movies replaced.'):'Unseen movies excluded. No more unused replacements available.';
+  if(replaced<unseen.length||reserveCandidates(s,p).length<80)discoverBatch().catch(()=>{});
+ }else if(kind==='tie')notice='Tie recorded — both earn ½ point and remain eligible for the group playoff.';else notice='';
  if(kind!=='pick'||!prefs.animations||window.matchMedia('(prefers-reduced-motion: reduce)').matches){render();return;}
  selectionLocked=true;
  for(const card of app.querySelectorAll('.contender')){
@@ -2087,7 +2207,7 @@ function tournamentBattle(){
  const l=s.movies[p.match.a],r=s.movies[p.match.b],prelim=p.phase==='prelim',isRunnerUp=p.phase==='runnerup';
  const heading=isRunnerUp?'Who takes 2nd place?':'Which movie do you prefer?';
  const subline=isRunnerUp&&p.champion&&s.movies[p.champion]?'<p class="muted" style="margin-top:6px">Champion: <b>'+esc(s.movies[p.champion].title)+'</b> · Second-chance matchup for runner-up.</p>':'';
- set('<section class="minimal-game">'+tourProgress(s,p)+'<div class="minimal-heading"><h1>'+heading+'</h1>'+subline+'</div><div class="battle-grid">'+minimalContender(l,'left',prelim)+'<div class="versus">vs</div>'+minimalContender(r,'right',prelim)+'</div><div class="controls">'+button('undo','↶ Undo','ghost')+(prelim?button('tie','Tie','ghost')+button('skip-both','Haven’t seen either','ghost'):'')+button('pause','Save & exit','ghost')+button('end-tour','End tournament','ghost')+'</div>'+(notice?'<p class="tie-feedback" role="status">'+esc(notice)+'</p>':'')+'<p class="keyhint"><kbd>1</kbd> Left <kbd>2</kbd> Right '+(prelim?'<kbd>T</kbd> Tie ':'')+'<kbd>I</kbd> Info <kbd>U</kbd> Undo</p></section>');
+ set('<section class="minimal-game">'+tourProgress(s,p)+'<div class="minimal-heading"><h1>'+heading+'</h1>'+subline+'</div><div class="battle-grid">'+minimalContender(l,'left',prelim)+'<div class="versus">vs</div>'+minimalContender(r,'right',prelim)+'</div><div class="controls">'+button('undo','↶ Undo','ghost')+(prelim?button('tie','Tie','ghost'):'')+(prelim?button('skip-both','Haven’t seen either','ghost'):'')+button('pause','Save & exit','ghost')+button('end-tour','End tournament','ghost')+'</div>'+(notice?'<p class="tie-feedback" role="status">'+esc(notice)+'</p>':'')+'<p class="keyhint"><kbd>1</kbd> Left <kbd>2</kbd> Right '+(prelim?'<kbd>T</kbd> Tie ':'')+'<kbd>I</kbd> Info <kbd>U</kbd> Undo</p></section>');
  for(const btn of app.querySelectorAll('[data-pick]'))btn.onclick=()=>commitChoice('pick',btn.dataset.pick);
  for(const btn of app.querySelectorAll('[data-unseen]'))btn.onclick=()=>commitChoice('unseen',btn.dataset.unseen);
  for(const btn of app.querySelectorAll('[data-info]'))btn.onclick=()=>filmInfoDialog([l,r],btn.dataset.info);
@@ -2203,6 +2323,7 @@ function tournamentResults(){
  const s=game(),p=T.plan(s);
  if(p.phase!=='complete'){tournamentBattle();return;}
  const winner=p.champion?s.movies[p.champion]:null;
+ if(!s.statsTerminal){queueStats(s,winner?'complete':'abandon',p);if(s.statsTerminal)save();}
  if(s.kyfSessionId&&winner&&cloud){
   if(s.completedChampionId!==winner.id){s.completedChampionId=winner.id;save();}
   if(!s.kyfScored)settleKyfTournament(s,winner,p);
@@ -2956,14 +3077,22 @@ function battle(){
  bind('review',()=>updateScreen('results'));bind('standings',()=>updateScreen('results'));bind('add-film',addDialog);
  for(const m of [left,right])loadCover(m);
 }
-async function discoverBatch(){
- const decade=decades[decadeIndex++%decades.length];
- const query=`SELECT ?film ?title (YEAR(MIN(?date)) AS ?year) (MAX(?links) AS ?popular) WHERE { VALUES ?kind {wd:Q11424 wd:Q202866} ?film wdt:P31 ?kind; wdt:P577 ?date; wdt:P345 ?imdb; wikibase:sitelinks ?links; rdfs:label ?title. FILTER(LANG(?title)="en" && ?date >= "${decade}-01-01T00:00:00Z"^^xsd:dateTime && ?date < "${decade+10}-01-01T00:00:00Z"^^xsd:dateTime && ?date <= NOW() && ?links >= 30) } GROUP BY ?film ?title ORDER BY DESC(?popular) LIMIT 180`;
+function discoverBatch(){
+ if(discoveryInFlight)return discoveryInFlight;
+ discoveryInFlight=discoverNextBatch().finally(()=>{discoveryInFlight=null;});
+ return discoveryInFlight;
+}
+async function discoverNextBatch(){
+ const cursor=decadeIndex%(decades.length*discoveryPages),decade=decades[cursor%decades.length],page=Math.floor(cursor/decades.length);
+ const query=`SELECT ?film ?title (YEAR(MIN(?date)) AS ?year) (MAX(?links) AS ?popular) WHERE { VALUES ?kind {wd:Q11424 wd:Q202866} ?film wdt:P31 ?kind; wdt:P577 ?date; wdt:P345 ?imdb; wikibase:sitelinks ?links; rdfs:label ?title. FILTER(LANG(?title)="en" && ?date >= "${decade}-01-01T00:00:00Z"^^xsd:dateTime && ?date < "${decade+10}-01-01T00:00:00Z"^^xsd:dateTime && ?date <= NOW() && ?links >= 25) } GROUP BY ?film ?title ORDER BY DESC(?popular) ?film LIMIT ${discoveryPageSize} OFFSET ${page*discoveryPageSize}`;
  for(const host of ['https://query-next.wikidata.org/sparql','https://query.wikidata.org/sparql']){
   try{
    const u=new URL(host);u.searchParams.set('query',query);u.searchParams.set('format','json');u.searchParams.set('timeout','20s');
    const r=await fetch(u,{headers:{Accept:'application/sparql-results+json'},signal:AbortSignal.timeout(24000)});if(!r.ok)continue;
-   const j=await r.json(),rows=j.results.bindings.map(b=>({id:'wd:'+b.film.value.split('/').pop(),title:b.title.value,year:b.year.value,source:'Wikidata'})).filter(m=>!/^Q\d+$/.test(m.title));api=E.merge(api,rows);save();return rows.length;
+   const j=await r.json(),rows=j.results.bindings.map(b=>({id:'wd:'+b.film.value.split('/').pop(),title:b.title.value,year:b.year.value,source:'Wikidata'})).filter(m=>!/^Q\d+$/.test(m.title));api=E.merge(api,rows);
+   decadeIndex=(cursor+1)%(decades.length*discoveryPages);
+   try{localStorage.setItem('mb-wikidata-cursor',JSON.stringify(decadeIndex));}catch{}
+   save();return rows.length;
   }catch{}
  }
  return 0;
@@ -2992,6 +3121,7 @@ document.getElementById('how').onclick=()=>showHelp(false);document.getElementBy
 document.querySelector('#logo').onclick=e=>{e.preventDefault();home();window.scrollTo({top:0,behavior:'instant'});};
 document.addEventListener('keydown',e=>{if(dialog.open||guide.open||kyfGuide.open||selectionLocked||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;if(e.key==='1')app.querySelectorAll('[data-pick]')[0]?.click();if(e.key==='2')app.querySelectorAll('[data-pick]')[1]?.click();if(e.key.toLowerCase()==='u')document.getElementById('undo')?.click();if(e.key.toLowerCase()==='t')document.getElementById('tie')?.click();if(e.key.toLowerCase()==='i')app.querySelector('[data-info]')?.click();});
 async function init(){
+ flushStats().catch(()=>{});
  const readJSON=async url=>{try{const r=await fetch(url);return r.ok?await r.json():[]}catch{return []}};
  const [seed,remote]=await Promise.all([readJSON('./original.json'),readJSON('./api-movies.json')]);
  original=seed.map(hintedMovie);base=E.merge(original,starterMovies);api=E.merge(remote,api).filter(m=>m.source==='Wikidata');ready=true;render();

@@ -42,3 +42,11 @@ npx impeccable doctor --json
 ```
 
 Trust the project hooks in Codex Settings if prompted. Preserve the current visual identity in narrow UI changes.
+
+## Replayability and optional gameplay statistics
+
+Standard group scoring and knockout rules are unchanged. The tournament still targets 10% returning films, but if never-drawn films run short, fallback selection favors the least recently drawn titles. Unseen films in preliminary/eligibility rounds are replaced with unused eligible movies when possible; unaffected comparisons are retained, and the swap is undoable. Unseen buttons are hidden during contender and final rounds.
+
+Online discovery remembers its decade and page between visits. The scheduled Pages catalog refresh queries two pages per decade (180 records per page, at least 25 sitelinks), caching shared results for all players. The expansion target is roughly 2,000 or more recognizable films, not a guaranteed number; live API results and verified artwork determine availability.
+
+Optional aggregate gameplay statistics require the new [Supabase migration](supabase/migrations/007_anonymous_gameplay_stats.sql). See [analytics setup and query](supabase/README.md#anonymous-tournament-statistics). Players opt in via Settings.

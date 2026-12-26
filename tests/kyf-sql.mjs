@@ -15,7 +15,7 @@ const movie=(x)=>({id:x,title:'Film '+x,year:'2000',source:'Catalog'})
 const query=(q,ps=[])=>db.query(q,ps)
 const auth=async u=>{await db.exec("reset role");await query("select set_config('request.jwt.claim.sub',$1,false)",[u]);await db.exec("set role authenticated")}
 const admin=()=>db.exec('reset role')
-const files=fs.readdirSync('supabase/migrations').sort()
+const files=fs.readdirSync('supabase/migrations').filter(file=>/^00[1-6]_/.test(file)).sort()
 for(const file of files.slice(0,-1))await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8'))
 for(let i=0;i<users.length;i++)await query("insert into auth.users values ($1,$2,$3)",[users[i],'user'+i+'@example.test',JSON.stringify({username:'user'+i})])
 await query("insert into public.kyf_sessions(id,host_id,group_count,group_size,candidates,status,champion_movie_id,champion_title,overall_champion_title,scored_at) values($1,$2,4,10,$3,'completed','a','Film a','Film a',now())",[legacy,host,JSON.stringify(['a','b','c','d'].map(movie))])

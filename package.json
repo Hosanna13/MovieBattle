@@ -9,7 +9,7 @@
     "build": "node --check server.js",
     "lint": "node --check server.js",
     "test": "node --test *.test.mjs",
-    "test:sql": "node tests/kyf-sql.mjs"
+    "test:sql": "node tests/kyf-sql.mjs && node tests/gameplay-stats-sql.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"
